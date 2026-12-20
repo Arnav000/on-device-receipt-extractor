@@ -1,0 +1,4 @@
+.venv/
+node_modules/
+data/cord/*/images/
+__pycache__/

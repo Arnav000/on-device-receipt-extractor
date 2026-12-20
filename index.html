@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>On-device receipt extractor</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #1b1b1b; }
+  #drop { border: 2px dashed #999; border-radius: 8px; padding: 2rem; text-align: center; cursor: pointer; }
+  #drop.over { border-color: #2a6; background: #f2fbf5; }
+  img { max-width: 100%; max-height: 360px; display: block; margin: 1rem auto; }
+  table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+  td, th { border-bottom: 1px solid #ddd; padding: .4rem .5rem; text-align: left; }
+  .review { color: #b40; font-weight: 600; }
+  #status { min-height: 1.5em; color: #555; }
+  pre { background: #f5f5f5; padding: .75rem; overflow: auto; font-size: 12px; }
+</style>
+</head>
+<body>
+<h1>Receipt extractor</h1>
+<p>The model runs in this browser. Nothing is uploaded: open the network tab while it works to check.</p>
+<p id="support"></p>
+<button id="prepare" hidden>Download the on-device model</button>
+<div id="drop" tabindex="0">Drop a receipt image here, or click to choose one</div>
+<input id="file" type="file" accept="image/*" hidden>
+<p id="status"></p>
+<img id="preview" alt="" hidden>
+<div id="result"></div>
+
+<script type="module">
+import { FIELDS } from "./src/record.js";
+import { availability, session, extract as runModel } from "./src/chrome.js";
+
+const SAMPLES = 3;
+const REVIEW_BELOW = 0.67; // placeholder: the measured curve decides this
+
+const $ = (id) => document.getElementById(id);
+const schema = await (await fetch("./schema/receipt.schema.json")).json();
+const showProgress = (p) => ($("status").textContent = `Downloading model: ${Math.round(p * 100)}%`);
+
+async function render() {
+  const a = await availability();
+  const text = {
+    missing: "This browser has no Prompt API. Use Chrome 148 or later on desktop. The WebGPU path is not built yet.",
+    unavailable: "Chrome's on-device model can't run on this device. The WebGPU path is not built yet.",
+    downloadable: "The on-device model needs a one-time download. Chrome only starts it after a click.",
+    downloading: "The on-device model is downloading.",
+    available: "The on-device model is ready.",
+  }[a];
+  $("support").textContent = text;
+  $("prepare").hidden = a !== "downloadable";
+}
+
+$("prepare").addEventListener("click", async () => {
+  await session(showProgress);
+  $("status").textContent = "Model ready.";
+  render();
+});
+
+async function extract(file) {
+  $("preview").src = URL.createObjectURL(file);
+  $("preview").hidden = false;
+  $("result").textContent = "";
+  await session(showProgress);
+  const out = await runModel(file, schema, {
+    samples: SAMPLES,
+    onSample: (i) => ($("status").textContent = `Reading the receipt, sample ${i + 1} of ${SAMPLES}...`),
+  });
+  const raw = out.raw;
+  $("status").textContent = `${out.parsed} of ${out.samples} samples parsed.`;
+  const rows = FIELDS.map((f) => {
+    const { value, confidence } = out.fields[f];
+    const flag = confidence < REVIEW_BELOW ? `<span class="review">review</span>` : "ok";
+    return `<tr><td>${f}</td><td>${value ?? "—"}</td><td>${confidence.toFixed(2)}</td><td>${flag}</td></tr>`;
+  }).join("");
+  const checks = out.checks.map((c) => `<li>${c.name}: ${c.ok ? "passes" : "<b>fails</b>"}</li>`).join("");
+  $("result").innerHTML =
+    `<table><tr><th>Field</th><th>Value</th><th>Confidence</th><th></th></tr>${rows}</table>` +
+    (checks ? `<ul>${checks}</ul>` : "") +
+    `<details><summary>Raw samples</summary><pre>${raw.map((r) => r.replace(/</g, "&lt;")).join("\n\n")}</pre></details>`;
+}
+
+const drop = $("drop");
+drop.addEventListener("click", () => $("file").click());
+$("file").addEventListener("change", (e) => e.target.files[0] && extract(e.target.files[0]));
+drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", (e) => {
+  e.preventDefault();
+  drop.classList.remove("over");
+  const f = e.dataTransfer.files[0];
+  if (f) extract(f).catch((err) => ($("status").textContent = `Failed: ${err.message}`));
+});
+render();
+</script>
+</body>
+</html>

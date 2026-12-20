@@ -1,0 +1,15 @@
+{
+  "$id": "receipt.schema.json",
+  "title": "Receipt totals",
+  "description": "Five amounts from a receipt, as plain integers in the receipt's currency units with no separators. null when the receipt does not show the field.",
+  "type": "object",
+  "properties": {
+    "subtotal": { "type": ["integer", "null"] },
+    "tax": { "type": ["integer", "null"] },
+    "total": { "type": ["integer", "null"] },
+    "cash": { "type": ["integer", "null"] },
+    "change": { "type": ["integer", "null"] }
+  },
+  "required": ["subtotal", "tax", "total", "cash", "change"],
+  "additionalProperties": false
+}
