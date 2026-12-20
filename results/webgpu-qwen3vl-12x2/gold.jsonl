@@ -1,0 +1,12 @@
+{"id": "cord-test-0000", "fields": {"subtotal": 60000, "tax": 5455, "total": 60000, "cash": null, "change": null}}
+{"id": "cord-test-0001", "fields": {"subtotal": null, "tax": null, "total": 91000, "cash": 91000, "change": null}}
+{"id": "cord-test-0002", "fields": {"subtotal": 28000, "tax": null, "total": 28000, "cash": 100000, "change": 72000}}
+{"id": "cord-test-0003", "fields": {"subtotal": 11000, "tax": null, "total": 11000, "cash": 11000, "change": null}}
+{"id": "cord-test-0004", "fields": {"subtotal": 194000, "tax": null, "total": 174600, "cash": 200000, "change": 25400}}
+{"id": "cord-test-0005", "fields": {"subtotal": 28182, "tax": 2818, "total": 31000, "cash": 31000, "change": null}}
+{"id": "cord-test-0006", "fields": {"subtotal": null, "tax": null, "total": 46000, "cash": 50000, "change": 4000}}
+{"id": "cord-test-0007", "fields": {"subtotal": 100909, "tax": 10091, "total": 111000, "cash": 111000, "change": null}}
+{"id": "cord-test-0008", "fields": {"subtotal": 45455, "tax": 4545, "total": 50000, "cash": null, "change": null}}
+{"id": "cord-test-0009", "fields": {"subtotal": 36000, "tax": null, "total": null, "cash": 50000, "change": 14000}}
+{"id": "cord-test-0010", "fields": {"subtotal": 17000, "tax": null, "total": 17000, "cash": 20000, "change": 3000}}
+{"id": "cord-test-0011", "fields": {"subtotal": null, "tax": null, "total": 230000, "cash": 230000, "change": 0}}
