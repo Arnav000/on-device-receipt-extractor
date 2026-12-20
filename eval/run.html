@@ -43,7 +43,15 @@ $("go").addEventListener("click", async () => {
   for (const [i, doc] of gold.entries()) {
     $("status").textContent = `Receipt ${i + 1} of ${gold.length}`;
     const image = await (await fetch(`../data/cord/test/images/${doc.id}.png`)).blob();
-    const out = await extract(image, schema, { samples });
+    let out;
+    try {
+      out = await extract(image, schema, { samples });
+    } catch (err) {
+      // A partial run would not be comparable to the gold set, so save nothing.
+      $("status").textContent = `Stopped at ${doc.id}: ${err.message}`;
+      log(`engine failed on ${doc.id}; no predictions saved`);
+      return;
+    }
     lines.push(JSON.stringify({ id: doc.id, fields: out.fields, raw: out.raw }));
     log(`${doc.id}: ${out.parsed}/${out.samples} parsed, total=${out.fields.total.value} (gold ${doc.fields.total})`);
   }

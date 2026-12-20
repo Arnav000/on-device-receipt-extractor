@@ -36,13 +36,12 @@ export async function extract(image, schema, { samples = 3, onSample = () => {} 
   for (let i = 0; i < samples; i++) {
     onSample(i);
     const fresh = await s.clone();
+    // An engine error is not a model answer: let it throw rather than score it as null.
     try {
       raw.push(await fresh.prompt(
         [{ role: "user", content: [{ type: "text", value: PROMPT }, { type: "image", value: image }] }],
         { responseConstraint: schema },
       ));
-    } catch (err) {
-      raw.push(`error: ${err.message}`);
     } finally {
       fresh.destroy();
     }
