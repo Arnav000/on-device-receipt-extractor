@@ -29,7 +29,8 @@
 
 <script type="module">
 import { FIELDS } from "./src/record.js";
-import { availability, session, extract as runModel } from "./src/chrome.js";
+import * as chrome from "./src/chrome.js";
+import * as webgpu from "./src/webgpu.js";
 
 const SAMPLES = 3;
 const REVIEW_BELOW = 0.67; // placeholder: the measured curve decides this
@@ -38,31 +39,45 @@ const $ = (id) => document.getElementById(id);
 const schema = await (await fetch("./schema/receipt.schema.json")).json();
 const showProgress = (p) => ($("status").textContent = `Downloading model: ${Math.round(p * 100)}%`);
 
+// Chrome's built-in model when the device has it, otherwise Qwen3-VL on WebGPU.
+let engine = null;
+
 async function render() {
-  const a = await availability();
-  const text = {
-    missing: "This browser has no Prompt API. Use Chrome 148 or later on desktop. The WebGPU path is not built yet.",
-    unavailable: "Chrome's on-device model can't run on this device. The WebGPU path is not built yet.",
-    downloadable: "The on-device model needs a one-time download. Chrome only starts it after a click.",
-    downloading: "The on-device model is downloading.",
-    available: "The on-device model is ready.",
-  }[a];
-  $("support").textContent = text;
-  $("prepare").hidden = a !== "downloadable";
+  const a = await chrome.availability();
+  if (a !== "missing" && a !== "unavailable") {
+    engine = { name: "chrome", prepare: () => chrome.session(showProgress), extract: chrome.extract };
+    $("support").textContent = {
+      downloadable: "Chrome's on-device model needs a one-time download. Chrome only starts it after a click.",
+      downloading: "Chrome's on-device model is downloading.",
+      available: "Chrome's on-device model is ready.",
+    }[a];
+    $("prepare").hidden = a !== "downloadable";
+  } else if (webgpu.webgpuSupported()) {
+    engine = {
+      name: "webgpu",
+      prepare: () => webgpu.load((file, p) => ($("status").textContent = `Downloading ${file}: ${Math.round(p * 100)}%`)),
+      extract: webgpu.extract,
+    };
+    $("support").textContent = "Chrome's built-in model isn't available here, so this uses Qwen3-VL on WebGPU. It downloads about 1.4 GB the first time.";
+    $("prepare").hidden = false;
+  } else {
+    $("support").textContent = "This browser has neither Chrome's built-in model nor WebGPU. Use a recent desktop Chrome or Edge.";
+  }
 }
 
 $("prepare").addEventListener("click", async () => {
-  await session(showProgress);
+  await engine.prepare();
   $("status").textContent = "Model ready.";
-  render();
+  $("prepare").hidden = true;
 });
 
 async function extract(file) {
+  if (!engine) return;
   $("preview").src = URL.createObjectURL(file);
   $("preview").hidden = false;
   $("result").textContent = "";
-  await session(showProgress);
-  const out = await runModel(file, schema, {
+  await engine.prepare();
+  const out = await engine.extract(file, schema, {
     samples: SAMPLES,
     onSample: (i) => ($("status").textContent = `Reading the receipt, sample ${i + 1} of ${SAMPLES}...`),
   });
