@@ -30,7 +30,10 @@ def amount(value):
         value = value[0] if value else None
         if value is None:
             return None
-    digits = re.sub(r"[^0-9]", "", str(value))
+    # A trailing separator plus exactly two digits is a printed decimal part ("316,017.00"):
+    # amounts are whole rupiah, so drop it before stripping the thousands separators.
+    text = re.sub(r"[.,]\d{2}\s*$", "", str(value).strip())
+    digits = re.sub(r"[^0-9]", "", text)
     return int(digits) if digits else None
 
 
@@ -53,6 +56,10 @@ def main():
     root = Path(__file__).parent / "cord" / args.split
     (root / "images").mkdir(parents=True, exist_ok=True)
     ds = load_dataset("naver-clova-ix/cord-v2", split=args.split)
+    # Hand-checked corrections where CORD's own annotation is wrong (see label_check.md).
+    overrides_path = root / "overrides.json"
+    overrides = json.loads(overrides_path.read_text(encoding="utf-8")) if overrides_path.exists() else {}
+    overrides.pop("_note", None)
     with open(root / "gold.jsonl", "w", encoding="utf-8") as gold:
         for i, row in enumerate(ds):
             if i >= args.limit:
@@ -60,7 +67,9 @@ def main():
             doc_id = f"cord-{args.split}-{i:04d}"
             row["image"].convert("RGB").save(root / "images" / f"{doc_id}.png")
             parse = json.loads(row["ground_truth"])["gt_parse"]
-            gold.write(json.dumps({"id": doc_id, "fields": gold_fields(parse)}) + "\n")
+            fields = gold_fields(parse)
+            fields.update(overrides.get(doc_id, {}))
+            gold.write(json.dumps({"id": doc_id, "fields": fields}) + "\n")
     print(f"wrote {min(args.limit, len(ds))} documents to {root}")
 
 

@@ -1,0 +1,5 @@
+{
+  "_note": "Corrections to CORD's annotations, from the hand-check in label_check.md. Each was read off the receipt image.",
+  "cord-test-0018": { "subtotal": 156000, "total": null },
+  "cord-test-0037": { "total": 20000 }
+}
