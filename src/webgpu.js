@@ -32,10 +32,19 @@ function jsonSpan(text) {
   return start >= 0 && end > start ? text.slice(start, end + 1) : text;
 }
 
+// Qwen-VL turns every 28x28 patch into a vision token, so a full-resolution photo can mean
+// thousands of tokens. On an 8 GB laptop GPU, a 1.2 MP receipt lost the WebGPU device and a
+// 0.3 MP one ran. Downscale anything above about 0.5 MP.
+const MAX_PIXELS = 576 * 864;
+async function capPixels(img) {
+  const scale = Math.sqrt(MAX_PIXELS / (img.width * img.height));
+  return scale >= 1 ? img : await img.resize(Math.round(img.width * scale), Math.round(img.height * scale));
+}
+
 export async function extract(image, schema, { samples = 3, onSample = () => {} } = {}) {
   const { tf, processor, model } = await load();
   const raw = [];
-  const img = await tf.RawImage.fromBlob(image);
+  const img = await capPixels(await tf.RawImage.fromBlob(image));
   const conversation = [{
     role: "user",
     content: [

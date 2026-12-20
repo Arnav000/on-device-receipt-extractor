@@ -19,4 +19,4 @@ Rules:
 3. When CORD lists a key twice in one section, the first occurrence is the label.
 4. A prediction is correct only when it equals the label exactly after rule 1. `null` matches only `null`.
 
-Known gap: these labels are CORD's, not hand-checked. Before publishing a number, hand-check a sample of them and record any disagreements here.
+Hand-check so far: receipts cord-test-0000 to 0011 (60 fields) were checked against the images, and all 60 agree with these rules (`data/cord/test/label_check.md`). Four of them are null where a model is likely to fill something in. On 0000 and 0008 the payment is by card, so there is no cash amount. 0009 prints only a Sub Total, so total is null. On 0001 change is null even though the arithmetic gives 0. Receipts 0012 to 0049 are not checked yet.
