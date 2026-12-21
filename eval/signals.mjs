@@ -19,6 +19,17 @@ const signals = {
 const correct = (g, out, f) => normalizeAmount(out.fields[f].value) === normalizeAmount(g[f]);
 const nWrong = runs.reduce((n, { g, out }) => n + FIELDS.filter((f) => !correct(g, out, f)).length, 0);
 const nFields = runs.length * FIELDS.length;
+// Expected wrong fields that leave with the k lowest-confidence receipts; receipts tied at the
+// cut contribute in proportion, as in accuracyAtReviewShares.
+function wrongReviewed(docs, k) {
+  if (k === 0) return 0;
+  const sorted = [...docs].sort((a, b) => a.docConfidence - b.docConfidence);
+  const wrong = (d) => d.fields.filter((f) => !f.correct).length;
+  const cut = sorted[k - 1].docConfidence;
+  const below = sorted.filter((d) => d.docConfidence < cut);
+  const tied = sorted.filter((d) => d.docConfidence === cut);
+  return below.reduce((n, d) => n + wrong(d), 0) + ((k - below.length) / tied.length) * tied.reduce((n, d) => n + wrong(d), 0);
+}
 for (const [name, conf] of Object.entries(signals)) {
   const docs = runs.map(({ g, out }) => {
     const fields = FIELDS.map((f) => ({ confidence: conf(out, f), correct: correct(g, out, f) }));
@@ -30,6 +41,7 @@ for (const [name, conf] of Object.entries(signals)) {
   const flaggedDocs = docs.filter((d) => d.docConfidence < 1).length;
   console.log(name);
   console.log(`  accuracy at review share  ${at.map((r) => `${Math.round(r.share * 100)}% (${r.reviewed}): ${r.fieldAccuracy.toFixed(3)}`).join("  ")}`);
+  console.log(`  wrong fields taken out  ${at.map((r) => `${Math.round(r.share * 100)}%: ${wrongReviewed(docs, r.reviewed).toFixed(1)}`).join("  ")}`);
   console.log(`  ECE ${calibration(docs).ece.toFixed(3)}`);
   console.log(`  flags (confidence < 1): ${flagged(false)} of ${nWrong} wrong fields, ${flagged(true)} of ${nFields - nWrong} right fields; ${flaggedDocs} of ${docs.length} receipts`);
 }
