@@ -8,6 +8,12 @@
    are free to use now. You are ready for this run when you have decided you are done
    building, and not before.
 
+   The parser work and the measurement script are done in sessions that have never opened
+   `data/cord/holdout/`: not `gold.jsonl`, not the images, not `LABELLING.md` or
+   `label_check.md`. The session that labelled the holdout does neither. Repository-wide
+   searches leave that folder out, because `gold.jsonl` would turn up in the results. The
+   script is tested on the development receipts and first reads the holdout in the run.
+
 2. Commit this plan to the repository before the run. A measurement plan written down
    before the numbers exist is what makes the numbers worth anything.
 
@@ -21,17 +27,45 @@
   resamples receipts rather than fields, since fields on one receipt are not independent.
 - The review curve: accuracy on what remains at 0%, 5%, 10%, 20% and 50% review, with
   the same interval at each point.
+- How many receipts and fields were flagged, printed with the curve. Confidence is only 0,
+  0.5 or 1, so once the flagged receipts are used up, review is choosing at random among
+  receipts it can't tell apart. Every share past that point is marked "random selection, not
+  measurement". `accuracyAtReviewShares` already reports the average over such ties, so
+  those points are an expected value and not the luck of one ordering. On validation 4 of 50
+  receipts were flagged. At that rate about 8 of 94 would be, and the 10%, 20% and 50%
+  points would all be marked.
 - The same curve with review chosen at random, as the floor.
 - Calibration: a reliability diagram and the expected calibration error.
 - Counts: wrong fields flagged, right fields falsely flagged.
 - Accuracy for each of the five fields separately, so the weakest one is visible.
-- An error taxonomy over every wrong field: missed label, wrong value, value copied from
-  another field, unusable transcript.
+- An error taxonomy over every wrong field, for all three systems. The script assigns each
+  one, taking the first line that fits:
+
+  | Category | Test |
+  | --- | --- |
+  | unusable answer | no field could be read from the transcript, or the JSON didn't parse |
+  | invented value | the receipt prints no such field and the system gave an amount. Split into 0, another field's amount, and anything else |
+  | missed label | left blank, and the right amount is in the transcript on a line that filled no field |
+  | never transcribed | left blank, and the right amount is on no such line |
+  | blank, no transcript | left blank by the JSON row, which has no transcript to check |
+  | copied value | the amount given belongs to another field on the receipt |
+  | wrong value | any other amount |
+
+- Invented values as a rate, over the fields the receipts don't print, beside the rate of
+  blanks over the fields they do print. A system that leaves everything blank invents
+  nothing, so the first rate means little without the second.
+
+  **Expected, written before the run:** the JSON row invents more than the line-reading
+  parser. Qwen3-VL-2B filled 79 of 80 absent fields across four JSON prompts, on every one of
+  the 12 receipts, and 0 of 20 when it transcribed. That is one small model, and a frontier
+  model may not do it. The parser can also invent: it needs a labelled line, but it can take
+  the wrong one. On test 0039 it read a card line, `TOTAL MAR : 3,113,800`, as the total. That
+  is 1 of 165 absent fields on the development receipts.
 - The same table for the 6 train-split receipts, kept apart.
 
 ## The cloud baseline, in the same pass
 
-- One frontier model, run two ways on the same images and scored by the same script.
+- One frontier model, not from the maker of the AI assistant that wrote the holdout labels, run two ways on the same images and scored by the same script.
   Nothing in the scoring may differ.
 
   | Row | What the cloud model does | What reads the fields | Question it answers |
@@ -56,12 +90,15 @@
   effect: those labels are the receipts' own wording. They also helped on validation, which
   they were not chosen from (0.928 to 0.960).
 - **Number handling is made equal before the run.** `normalizeAmount` treats a JSON number
-  differently from printed text: 5272.73 becomes 5273 as a number and 5272 as text, and
-  -16000 keeps its minus as a number and loses it as text. Row 1 answers in numbers, so this
+  differently from printed text: 1234.56 becomes 1235 as a number and 1234 as text, and
+  -1500 keeps its minus as a number and loses it as text. Row 1 answers in numbers, so this
   is fixed and tested on development data first.
 - **Bad answers are not retried.** An answer that can't be parsed counts as all blank, as an
   unusable on-device transcript does. Only a failed request (timeout, rate limit, server
   error) is sent again.
+- **The cloud model gets the original images.** The on-device path shrinks anything over
+  about 0.5 megapixels, which is 72 of the 100 development receipts. That loss is recorded as
+  a cost of running on-device. If the provider shrinks images itself, its limit is recorded.
 - Keep the all-blank floor in the table so a reader sees what both models are beating.
 - These are public CORD receipts, so a free API tier is fine for this. It would not be
   fine for a real person's documents, and the write-up should say that is exactly why
@@ -71,8 +108,13 @@
 
 ## Decide what the result means before you see it
 
-- If the on-device model lands within about 2 points of the cloud model (row 1), the claim is
-  that on-device extraction is competitive and the review curve is what makes it usable.
+- The gap is row 1's field accuracy minus the on-device model's, at 0% review on the 94. Its
+  95% interval comes from a paired bootstrap: each resample draws the same receipts for both.
+- If the gap is 2.0 points or less, the claim is that on-device extraction is competitive
+  and the review curve is what makes it usable.
+- If the interval includes 2.0, the write-up adds that 94 receipts can't settle which side of
+  the line it falls on. This is likely. With errors like validation's, a true 2-point gap
+  has an interval of about 0.9 to 3.3 points even if the cloud model adds no errors of its own.
 - If it is further behind, the claim is that on-device costs that many points and the
   curve shows how much human review buys back. That number goes in the first line of the
   write-up either way.
@@ -86,8 +128,7 @@
 - Do not look at individual holdout errors until every number above is committed.
 - Change nothing after the run.
 
-## One open question for the write-up
+## Not in the claim
 
-- The Chrome built-in path has still never been run. Either measure it on the same
-  receipts or drop it from the claim, because a path you have not run is not a path you
-  can report.
+- The Chrome built-in path has never been run against its model. It is left out of the claim,
+  and the write-up says it is unmeasured.
