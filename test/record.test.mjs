@@ -125,6 +125,42 @@ test("label spellings and a currency prefix seen in GLM-OCR transcripts", () => 
     { subtotal: 165000, tax: 15000, total: 165000, cash: 200000, change: 35000 });
 });
 
+test("labels found on development and test receipts the parser used to leave blank", () => {
+  const read = (text, fields) => {
+    const record = recordFromLines(text);
+    for (const [f, v] of Object.entries(fields)) assert.equal(record[f], v, `${f} in ${JSON.stringify(text)}`);
+  };
+  // cord-validation-0021, 0005 (printed NETT AMT), cord-test-0029.
+  read("Net Total: Rp194,726\nSrv Ch Rp9,736\nTAX Rp20,446\nTOTAL: Rp224,908\nVisa Rp224,908", { subtotal: 194726, tax: 20446, total: 224908, cash: null });
+  read("NETL AMT 7,273\nTAX AMT 727\nTOTAL 8,000", { subtotal: 7273, tax: 727, total: 8000 });
+  read("SUB. TOTAL 132,636\nRESTAURANT TAX 13,264", { subtotal: 132636, tax: 13264, total: null });
+  // cord-test-0038: the item count is not the amount.
+  read("ITEMS:13 561,800\nService charge 42,135\nPB1 60,394\nTotal.....664,329", { subtotal: 561800, tax: 60394, total: 664329 });
+  // cord-validation-0048, cord-test-0007, 0028.
+  read("Sub Total 55,908\nP.Rest 10 % 5,592\nTotal 61,500\nCash 70,000\nKemball 8,500", { tax: 5592, change: 8500 });
+  read("Subtotal 100,909\nPBI (10%) 10,091", { tax: 10091 });
+  read("Sub Total 369,000\nService 18,450\nVAT 38,745", { tax: 38745 });
+  // cord-test-0049, 0034, 0027.
+  read("SUBTOTAL 23,000\nDUE 23,000\nCASH 50,000", { subtotal: 23000, total: 23000 });
+  read("Total 93.500\nTuna1 100.000\nKembali 6.500", { cash: 100000, change: 6500 });
+  read("TOTAL 61,600\nCHARGE5 61,600", { total: 61600, cash: 61600 });
+});
+
+test("lines that resemble the added labels claim nothing", () => {
+  // cord-validation-0004: the amount of the ITEMS line was dropped, leaving only the count.
+  assert.equal(recordFromLines("ITEMS:1\nTotal..... 41,000").subtotal, null);
+  // cord-test-0027, cord-validation-0048: item counts.
+  assert.equal(recordFromLines("2.00 ITEMS\n3 Items,\nTOTAL 61,600").subtotal, null);
+  // cord-test-0038, 0041: a service charge is neither cash nor tax.
+  const service = recordFromLines("Service charge 42,135\nService Charge 5% + 48982.68\nTOTAL 365000.00");
+  assert.equal(service.cash, null);
+  assert.equal(service.tax, null);
+  // cord-test-0010: CHANGE DUE is change, not the bill.
+  assert.deepEqual(recordFromLines("CASH IDR 20,000\nCHANGE DUE 3,000"), { subtotal: null, tax: null, total: null, cash: 20000, change: 3000 });
+  // cord-test-0047.
+  assert.equal(recordFromLines("Total quantity 3\nCASH 63,000.00").total, null);
+});
+
 test("rendering disagreement is reported but no longer lowers confidence", () => {
   const page = "COFFEE 20.000\nTOTAL 20.000\nCASH 50.000\nCHANGE 30.000";
   const misread = "COFFEE 20.000\nTOTAL 20.000\nCASH 50.000\nCHANGE 38.000";
@@ -137,9 +173,10 @@ test("rendering disagreement is reported but no longer lowers confidence", () =>
 });
 
 test("a blank field next to an amount no field read is flagged; a fully read receipt is not", () => {
-  // cord-test-0007: the parser doesn't know "PBI", so tax is null and 10,091 is left unread.
-  const missed = "NASI 100,909\nSubtotal 100,909\nPBI (10%) 10,091\nTotal 111,000\nCash Rp.111,000";
-  assert.deepEqual(unclaimedAmounts(missed).map((u) => u.amount), [10091]);
+  // cord-validation-0022, rescaled rendering: PB1 came out as "PPI", which the parser doesn't
+  // know, so tax is null and 28,000 is left unread.
+  const missed = "1 RedVelvet Nutella 280,000\nSUBTOTAL 280,000\nPPI 28,000\nTOTAL 308,000\nBCA Card 308,000";
+  assert.deepEqual(unclaimedAmounts(missed).map((u) => u.amount), [28000]);
   const out = combineRenderings([missed]);
   assert.equal(out.fields.tax.value, null);
   assert.equal(out.fields.tax.blankSuspect, true);
@@ -159,8 +196,9 @@ test("a repeat of a read amount, a service charge or discount that closes the su
   assert.deepEqual(unclaimedAmounts("SUBTTL 117,500\nSVC CHG 6% 11,070\nPB1 10% 19,557\nTOTAL 148,127"), []);
   // A discount: subtotal - discount + tax = total.
   assert.deepEqual(unclaimedAmounts("SUB TOTAL 50,000\nDISKON 5,000\nTAX 4,500\nTOTAL 49,500"), []);
-  // With tax null the gap could be the tax itself, so it stays unclaimed (cord-test-0028).
-  assert.deepEqual(unclaimedAmounts("Sub Total 369,000\nService 18,450\nVAT 38,745\nTOTAL 426,195").map((u) => u.amount), [18450, 38745]);
+  // With tax null the gap could be the tax itself, so it stays unclaimed (the amounts of
+  // cord-test-0028, with its VAT label misread).
+  assert.deepEqual(unclaimedAmounts("Sub Total 369,000\nService 18,450\nVRT 38,745\nTOTAL 426,195").map((u) => u.amount), [18450, 38745]);
   // Item lines above the first label are the item-sum check's, not unclaimed.
   assert.deepEqual(unclaimedAmounts("NASI 30,000\nTEH 5,000\nTOTAL 35,000"), []);
 });

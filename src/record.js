@@ -28,12 +28,28 @@ export function parseRecord(raw) {
 
 // Labels CORD's Indonesian receipts print for each field, checked in this order so that
 // "SUB TOTAL" is not read as a total and "Total Tax Included" is read as tax.
+//
+// A label goes in only when a development or test receipt prints it. The comment above each
+// field names the receipt behind each label ("t" is cord-test, "v" is cord-validation). Where
+// the transcript differs from the print, the printed form is in brackets: GLM-OCR confuses I,
+// l and 1. PPN is the one label no receipt here prints; it was in the first version.
 const LINE_LABELS = [
-  ["subtotal", /\bSUB\s*-?\s*(TOTAL|TTL)\b|\bNET\s+SALES\b/i],
-  ["tax", /\b(TAX|PB\s*-?\s*1|PPN|PAJAK)\b/i],
-  ["total", /\b(GRAND\s*)?TOTAL\b(?!\s*(QTY|ITEM|DISC))|\bAMOUNT\s+DUE\b/i],
-  ["cash", /\b(CASH|TUNAI)\b/i],
-  ["change", /\b(CHANGED?|KEMBALI(AN)?)\b/i],
+  // SUBTTL t05, SUB-TOTAL t32, SUB. TOTAL t29, SUB_TOTAL t04 (transcribed SUB TOTAL).
+  // NET SALES t19, Net Total v21, NETL / NETI / NET1 AMT v05 [NETT AMT].
+  // ITEMS:13 561,800 t38, also t36, v47: the item count, then the sum of the items. With no
+  // amount after the count (v04) it is not a label, or the count would be read as the amount.
+  ["subtotal", /\bSUB[\s._-]*(TOTAL|TTL)\b|\bNET[TLI1]?\s+(SALES|TOTAL|AMT)\b|^ITEMS\s*:\s*\d+(?=\s+\d)/i],
+  // PB-1 t05, PBI t07 and t14 [PB1], P.Rest t42 and v48 (restaurant tax), VAT t28.
+  ["tax", /\b(TAX|PB\s*-?\s*[1I]|P\.\s*REST|VAT|PPN|PAJAK)\b/i],
+  // AMOUNT DUE t19. DUE t49, only at the start of a line: CHANGE DUE (t10) is change.
+  // Not totals: TOTAL DISC t00, TOTAL ITEM and TOTAL QTY t39, Total quantity t47.
+  ["total", /\b(GRAND\s*)?TOTAL\b(?!\s*(QTY|QUANTITY|ITEM|DISC))|\bAMOUNT\s+DUE\b|^DUE\b/i],
+  // Tuna1 t34 [Tunai], Tunal v29 [Tunai]. CHARGE5 t27 [CHARGES], only at the start of a line:
+  // "Service charge" (t38) is not a payment. It is the weakest label here, since the receipt
+  // doesn't say whether CHARGES was cash or card; CORD tags it cash.
+  ["cash", /\b(CASH|TUNA[IL1])\b|^CHARGE[S5]\b/i],
+  // CHANGED t32, Kemball v48 [Kembali].
+  ["change", /\b(CHANGED?|KEMBAL[IL](AN)?)\b/i],
 ];
 
 // The last amount on a line, ignoring percentages like "(10%)" and a currency prefix like "Rp38.000".
