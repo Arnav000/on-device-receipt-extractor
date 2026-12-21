@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { normalizeAmount, parseRecord, combineSamples, unclaimedAmounts, BLANK_WITH_UNCLAIMED, recordFromLines, combineRenderings, itemsSum, ARITHMETIC_FACTOR } from "../src/record.js";
+import { normalizeAmount, parseRecord, combineSamples, unclaimedAmounts, BLANK_WITH_UNCLAIMED, recordFromLines, combineRenderings, itemsSum } from "../src/record.js";
 import { coverageCurve, calibration, fieldRows, accuracyAtReviewShares } from "../eval/curve.mjs";
 
 test("amounts with different separators are the same amount", () => {
@@ -143,7 +143,7 @@ test("a blank field next to an amount no field read is flagged; a fully read rec
   const out = combineRenderings([missed]);
   assert.equal(out.fields.tax.value, null);
   assert.equal(out.fields.tax.blankSuspect, true);
-  assert.equal(out.fields.tax.confidence, ARITHMETIC_FACTOR[out.arithmetic.status] * BLANK_WITH_UNCLAIMED);
+  assert.equal(out.fields.tax.confidence, BLANK_WITH_UNCLAIMED);
   assert.equal(out.fields.change.blankSuspect, true);
   assert.equal(out.fields.total.blankSuspect, false);
   // A receipt that genuinely prints no tax, cash or change, read in full: no flag, full confidence.
@@ -165,18 +165,18 @@ test("a repeat of a read amount, a service charge or discount that closes the su
   assert.deepEqual(unclaimedAmounts("NASI 30,000\nTEH 5,000\nTOTAL 35,000"), []);
 });
 
-test("items and tax that miss the total lower every field, and an unchecked receipt is not a pass", () => {
+test("the arithmetic check is reported, unchecked is not a pass, and neither lowers confidence", () => {
   const wrongTotal = "NASI 30.000\nTEH 5.000\nTAX 3.500\nTOTAL 83.500";
   const out = combineRenderings([wrongTotal, wrongTotal]);
   assert.equal(out.arithmetic.status, "fail");
-  for (const f of ["tax", "total", "cash"]) assert.equal(out.fields[f].confidence, ARITHMETIC_FACTOR.fail);
+  for (const f of ["tax", "total", "cash"]) assert.equal(out.fields[f].confidence, 1);
   assert.equal(combineRenderings(["NASI 30.000\nTEH 5.000\nTAX 3.500\nTOTAL 38.500"]).arithmetic.status, "pass");
   // Tax already in the prices.
   assert.equal(combineRenderings(["NASI 33.000\nPB1 3.000\nTOTAL 33.000"]).arithmetic.status, "pass");
   // No item lines: unchecked, between pass and fail.
   const bare = combineRenderings(["TOTAL 20.000\nCASH 20.000"]);
   assert.equal(bare.arithmetic.status, "unchecked");
-  assert.equal(bare.fields.total.confidence, ARITHMETIC_FACTOR.unchecked);
+  assert.equal(bare.fields.total.confidence, 1);
 });
 
 test("item lines skip receipt numbers, unit prices and barcodes, and subtract discounts", () => {

@@ -1,4 +1,4 @@
-// Aggregate view of a run: how each confidence signal, alone and combined, sorts receipts for
+// Aggregate view of a run: how the committed confidence and the signals it dropped sort receipts for
 // review, and how many right and wrong fields each one flags (confidence below 1).
 // Prints counts only, never which receipt or field: a held-out set stays unread.
 // Usage: node eval/signals.mjs <run folder>
@@ -11,10 +11,10 @@ const runs = readJsonl(`${dir}/predictions.jsonl`).map((p) => ({ g: gold.get(p.i
 const SHARES = [0, 0.05, 0.1, 0.2];
 const arithmetic = (o) => ARITHMETIC_FACTOR[o.arithmetic.status];
 const signals = {
-  "combined (committed): arithmetic x blank-with-unclaimed": (o, f) => o.fields[f].confidence,
+  "committed: blank-with-unclaimed only": (o, f) => o.fields[f].confidence,
   "arithmetic only": (o) => arithmetic(o),
-  "blank-with-unclaimed only": (o, f) => (o.fields[f].blankSuspect ? 0.5 : 1),
-  "previous: rendering agreement x arithmetic": (o, f) => o.fields[f].agreement * arithmetic(o),
+  "previous: arithmetic x blank-with-unclaimed": (o, f) => o.fields[f].confidence * arithmetic(o),
+  "earlier: rendering agreement x arithmetic": (o, f) => o.fields[f].agreement * arithmetic(o),
 };
 const correct = (g, out, f) => normalizeAmount(out.fields[f].value) === normalizeAmount(g[f]);
 const nWrong = runs.reduce((n, { g, out }) => n + FIELDS.filter((f) => !correct(g, out, f)).length, 0);

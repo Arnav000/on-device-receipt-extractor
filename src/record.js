@@ -222,31 +222,30 @@ export function unclaimedAmounts(text) {
   return out;
 }
 
-// One confidence per field (rule below). The rendering-agreement signal of commit 1df6a8e no
-// longer counts: on 50 validation receipts it marked down 0 of the 10 wrong fields and 62 of
-// the 240 right ones, because a parser miss repeats on every rendering. agreement is still
-// computed and returned for analysis.
-//
-// confidence = arithmetic factor x blank factor
-//   arithmetic factor, for every field on the receipt (unchanged): 1 when the item lines and
-//     tax come to the total, 0.5 when that can't be checked (no item lines, no total), 0.25
-//     when it fails.
-//   blank factor, for a field that came back null:
-//     1 when the transcript has no unclaimed amount. Every amount on the receipt is accounted
-//       for, so nothing was left for this field: the receipt lacks it. Many receipts
-//       genuinely print no subtotal, tax, cash or change, and they keep full confidence.
-//     BLANK_WITH_UNCLAIMED when it has one. The transcript then holds an amount no field read,
-//       next to a field with no amount: the signature of a label the parser didn't know.
-//   A field with a value has blank factor 1. Agreement between renderings is no evidence for
-//   a null: a missed label gives the same null on every rendering.
-// The reported value is the first rendering's. With no usable first transcript (no labelled
-// amount) every field is null with confidence 0, as before.
+// One confidence per field, from the unclaimed-amount check alone:
+//   0 for every field when the first transcript is unusable (no labelled amount).
+//   BLANK_WITH_UNCLAIMED for a field that came back null while the transcript holds an
+//     unclaimed amount: an amount no field read, next to a field with no amount, is the
+//     signature of a label the parser didn't know.
+//   1 otherwise. A null on a receipt with every amount accounted for keeps full confidence:
+//     nothing was left over for that field, and many receipts genuinely print no subtotal,
+//     tax, cash or change. A field with a value also gets 1, so this rule cannot flag a
+//     misread amount, only a missed one.
+// The reported value is the first rendering's.
 //
 // BLANK_WITH_UNCLAIMED = 0.5. With an unclaimed amount on the receipt, the transcript is
 // equally consistent with the field being absent (the amount is some other charge) and with it
 // having been missed (the amount is the field's), and nothing in it favours one reading, so
-// the blank is given even odds. Below 1 the value only sets calibration; the review order comes
-// from the product with the arithmetic factor.
+// the blank is given even odds.
+//
+// Two other signals are computed and returned for analysis but do not count:
+//   agreement (between renderings) flagged 0 of 10 wrong validation fields and 62 of 240 right
+//     ones: a parser miss repeats on every rendering.
+//   arithmetic (items + tax = total) flagged 64 of the 240 right fields. Multiplied in, its
+//     failures on correct receipts went to review ahead of flagged blanks, and the product did
+//     worse than the unclaimed-amount check alone (results/README.md).
+// ARITHMETIC_FACTOR is the scale arithmetic had when it counted; eval/signals.mjs uses it to
+// report that signal.
 export const ARITHMETIC_FACTOR = { pass: 1, unchecked: 0.5, fail: 0.25 };
 export const BLANK_WITH_UNCLAIMED = 0.5;
 
@@ -254,14 +253,14 @@ export function combineRenderings(transcripts) {
   const records = transcripts.map(recordFromLines);
   const [base] = records;
   const arithmetic = arithmeticCheck(transcripts[0], base);
-  const factor = ARITHMETIC_FACTOR[arithmetic.status];
   const unclaimed = unclaimedAmounts(transcripts[0]);
   const fields = {};
   for (const f of FIELDS) {
     const value = base?.[f] ?? null;
     const agreement = base === null ? 0 : records.filter((r) => r !== null && r[f] === value).length / records.length;
-    const blank = value === null && unclaimed.length > 0 ? BLANK_WITH_UNCLAIMED : 1;
-    fields[f] = { value, confidence: base === null ? 0 : factor * blank, agreement, blankSuspect: blank < 1 };
+    const blankSuspect = value === null && unclaimed.length > 0;
+    const confidence = base === null ? 0 : blankSuspect ? BLANK_WITH_UNCLAIMED : 1;
+    fields[f] = { value, confidence, agreement, blankSuspect };
   }
   return {
     fields,
