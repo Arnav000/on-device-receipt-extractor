@@ -1,5 +1,7 @@
 # Runs
 
+**Validation is a development set from here on.** See "Which numbers are held out" near the end before quoting any figure below.
+
 All runs: Qwen3-VL-2B q4f16 on WebGPU (`src/webgpu.js`), RTX 4060 laptop GPU (8 GB), images capped at about 0.5 MP, CORD test receipts `cord-test-0000` to `0011`, 2 samples per receipt at temperature 0.7. Each folder holds `predictions.jsonl`, the matching `gold.jsonl`, and the output of `node eval/curve.mjs`.
 
 Answering null for every field scores 0.333 on these 12 receipts (20 of 60 gold fields are null). That is the floor.
@@ -130,3 +132,35 @@ Which signal carried it, and which held it back:
   On test, the flag caught 7 of 13 missed blanks; on validation, 4 of 8.
 
 Nothing was adjusted after this run.
+
+## The unclaimed-amount check alone
+
+Commit `8b562ed` makes the unclaimed-amount check the whole confidence score: a null field gets 0.5 when the transcript holds an amount no field claimed, every other field gets 1, and every field gets 0 when there is no usable transcript. Arithmetic is still computed and reported as `arithmetic`, as rendering agreement is as `agreement`, but neither counts.
+
+It was not measured again. The "blank-with-unclaimed alone" row above is this rule: the committed code gives the same value and confidence on all 250 fields of that run.
+
+| Review | 0% | 5% (3 receipts) | 10% (5) | 20% (10) |
+| --- | --- | --- | --- | --- |
+| Accuracy on the receipts kept | 0.960 | 0.973 | 0.978 | 0.978 |
+| Wrong fields taken out (of 10) | 0 | 3.8 | 5.1 | 5.7 |
+
+ECE 0.024. It flags 4 of the 10 wrong fields and 4 of the 240 right ones. Only 4 receipts carry a flag, so past 4 receipts of review the rest are picked at random, and 6 of the 10 wrong fields keep confidence 1.
+
+The rule was picked because it scored best on these receipts, so these are development figures and probably flatter it.
+
+## Which numbers are held out
+
+None of the confidence figures are. The 50 validation receipts scored two confidence rules, supplied the count of missed blanks that shaped the current one, and then decided which signal to keep. They are a development set from here on, like the 50 test receipts whose misses the parser's labels were tuned on.
+
+- **0.960 field accuracy, no review:** measured on validation with the parser already frozen, and the parser has not changed since. It was held out when it was measured. A parser change scored on validation from now on would not be.
+- **0.973 / 0.978 / 0.978 and ECE 0.024:** development figures. Whether the check holds up on new receipts is not known.
+
+`data/cord/holdout/` is a fresh set of 100 receipts, labelled and checked but not scored. It is to be spent once, on the cloud-baseline comparison. One field there is 0.002 of accuracy, against 0.004 on 50 receipts. It comes from the same dataset, with some of the same shops and layouts, so it tests new receipts, not a new kind of receipt. Its labelling rule and duplicate check are in `data/cord/holdout/LABELLING.md`.
+
+## Limitations
+
+The unclaimed-amount check has three known blind spots. All three leave a missed field at confidence 1. None is fixed.
+
+- **A missed cash amount equal to the total reads as a repeat.** An amount that matches an extracted value counts as claimed, so a card line repeating the total raises no flag. A missed cash line for the exact total looks the same (test 0027).
+- **A missed `CHANGE 0` is not flagged.** Zero is not an amount to the check, so there is nothing unclaimed to find (test 0012).
+- **A missed line above the first labelled line is read as an item.** The check only looks from the first labelled line down.

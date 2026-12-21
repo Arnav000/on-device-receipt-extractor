@@ -33,7 +33,7 @@ import * as chrome from "./src/chrome.js";
 import * as webgpu from "./src/webgpu.js";
 
 const SAMPLES = 3;
-const REVIEW_BELOW = 0.67; // placeholder: the measured curve decides this
+const REVIEW_BELOW = 0.67; // placeholder; WebGPU confidence is 0, 0.5 or 1, so this reviews flagged blanks
 
 const $ = (id) => document.getElementById(id);
 const schema = await (await fetch("./schema/receipt.schema.json")).json();
