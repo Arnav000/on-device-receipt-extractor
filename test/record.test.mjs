@@ -87,6 +87,12 @@ test("printed labels map to fields: sub total before total, Indonesian labels, p
   assert.deepEqual(recordFromLines(text), { subtotal: 60000, tax: 5455, total: 65455, cash: 100000, change: 34545 });
 });
 
+test("a discount line is not the total", () => {
+  // cord-test-0000, as GLM-OCR transcribed it.
+  const text = "TOTAL DISC $ -50.000\nTAX 5.455\nSubtotal 60.000\nTOTAL (Qty 2.00 60.000)";
+  assert.deepEqual(recordFromLines(text), { subtotal: 60000, tax: 5455, total: 60000, cash: null, change: null });
+});
+
 test("a label with no amount on its line or the next claims nothing", () => {
   assert.deepEqual(recordFromLines("TAX\nTOTAL 20000"), { subtotal: null, tax: null, total: 20000, cash: null, change: null });
   // cord-test-0008: the model echoed the prompt before the real Subtotal line.

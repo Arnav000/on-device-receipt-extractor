@@ -1,4 +1,4 @@
-﻿import { readJsonl } from "./curve.mjs";
+import { readJsonl } from "./curve.mjs";
 const d = process.argv[2];
 const p = new Map(readJsonl(`${d}/predictions.jsonl`).map((r) => [r.id, r]));
 const c = { nullOk: 0, valueOk: 0, nullForValue: 0, valueForNull: 0, wrongValue: 0 };

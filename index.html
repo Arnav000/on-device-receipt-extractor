@@ -39,7 +39,7 @@ const $ = (id) => document.getElementById(id);
 const schema = await (await fetch("./schema/receipt.schema.json")).json();
 const showProgress = (p) => ($("status").textContent = `Downloading model: ${Math.round(p * 100)}%`);
 
-// Chrome's built-in model when the device has it, otherwise Qwen3-VL on WebGPU.
+// Chrome's built-in model when the device has it, otherwise GLM-OCR on WebGPU.
 let engine = null;
 
 async function render() {
@@ -58,7 +58,7 @@ async function render() {
       prepare: () => webgpu.load((file, p) => ($("status").textContent = `Downloading ${file}: ${Math.round(p * 100)}%`)),
       extract: webgpu.extract,
     };
-    $("support").textContent = "Chrome's built-in model isn't available here, so this uses Qwen3-VL on WebGPU. It downloads about 1.4 GB the first time.";
+    $("support").textContent = "Chrome's built-in model isn't available here, so this uses GLM-OCR on WebGPU. It downloads about 2.2 GB the first time.";
     $("prepare").hidden = false;
   } else {
     $("support").textContent = "This browser has neither Chrome's built-in model nor WebGPU. Use a recent desktop Chrome or Edge.";

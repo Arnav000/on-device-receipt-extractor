@@ -7,7 +7,7 @@
 </head>
 <body>
 <h1>Batch run</h1>
-<p>Runs every receipt in <code>data/cord/test/gold.jsonl</code> through Chrome's on-device model, or Qwen3-VL on WebGPU when Chrome's model isn't available, then saves <code>predictions.jsonl</code>. Then run <code>node eval/curve.mjs predictions.jsonl data/cord/test/gold.jsonl results</code>.</p>
+<p>Runs every receipt in <code>data/cord/test/gold.jsonl</code> through Chrome's on-device model, or GLM-OCR on WebGPU when Chrome's model isn't available, then saves <code>predictions.jsonl</code>. Then run <code>node eval/curve.mjs predictions.jsonl data/cord/test/gold.jsonl results</code>.</p>
 <p><label>Samples per receipt <input id="samples" type="number" value="3" min="1" max="10"></label></p>
 <button id="go">Start</button>
 <p id="status"></p>
@@ -30,7 +30,7 @@ $("go").addEventListener("click", async () => {
   } else if (webgpu.webgpuSupported()) {
     await webgpu.load((file, p) => ($("status").textContent = `Downloading ${file}: ${Math.round(p * 100)}%`));
     extract = webgpu.extract;
-    log("engine: Qwen3-VL-2B on WebGPU");
+    log("engine: GLM-OCR on WebGPU");
   } else {
     $("status").textContent = "No Prompt API and no WebGPU in this browser.";
     return;

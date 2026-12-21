@@ -30,7 +30,7 @@ export function parseRecord(raw) {
 // "SUB TOTAL" is not read as a total.
 const LINE_LABELS = [
   ["subtotal", /\bSUB\s*-?\s*TOTAL\b/i],
-  ["total", /\b(GRAND\s+)?TOTAL\b(?!\s*(QTY|ITEM))/i],
+  ["total", /\b(GRAND\s+)?TOTAL\b(?!\s*(QTY|ITEM|DISC))/i],
   ["tax", /\b(TAX|PB1|PPN|PAJAK)\b/i],
   ["cash", /\b(CASH|TUNAI)\b/i],
   ["change", /\b(CHANGE|KEMBALI(AN)?)\b/i],
