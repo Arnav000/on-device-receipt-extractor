@@ -130,7 +130,7 @@ test("labels found on development and test receipts the parser used to leave bla
     const record = recordFromLines(text);
     for (const [f, v] of Object.entries(fields)) assert.equal(record[f], v, `${f} in ${JSON.stringify(text)}`);
   };
-  // cord-validation-0021, 0005 (printed NETT AMT), cord-test-0029.
+  // cord-validation-0021, 0005 (printed NET1 AMT), cord-test-0029.
   read("Net Total: Rp194,726\nSrv Ch Rp9,736\nTAX Rp20,446\nTOTAL: Rp224,908\nVisa Rp224,908", { subtotal: 194726, tax: 20446, total: 224908, cash: null });
   read("NETL AMT 7,273\nTAX AMT 727\nTOTAL 8,000", { subtotal: 7273, tax: 727, total: 8000 });
   read("SUB. TOTAL 132,636\nRESTAURANT TAX 13,264", { subtotal: 132636, tax: 13264, total: null });
@@ -140,10 +140,9 @@ test("labels found on development and test receipts the parser used to leave bla
   read("Sub Total 55,908\nP.Rest 10 % 5,592\nTotal 61,500\nCash 70,000\nKemball 8,500", { tax: 5592, change: 8500 });
   read("Subtotal 100,909\nPBI (10%) 10,091", { tax: 10091 });
   read("Sub Total 369,000\nService 18,450\nVAT 38,745", { tax: 38745 });
-  // cord-test-0049, 0034, 0027.
+  // cord-test-0049, 0034.
   read("SUBTOTAL 23,000\nDUE 23,000\nCASH 50,000", { subtotal: 23000, total: 23000 });
   read("Total 93.500\nTuna1 100.000\nKembali 6.500", { cash: 100000, change: 6500 });
-  read("TOTAL 61,600\nCHARGE5 61,600", { total: 61600, cash: 61600 });
 });
 
 test("lines that resemble the added labels claim nothing", () => {
@@ -157,6 +156,16 @@ test("lines that resemble the added labels claim nothing", () => {
   assert.equal(service.tax, null);
   // cord-test-0010: CHANGE DUE is change, not the bill.
   assert.deepEqual(recordFromLines("CASH IDR 20,000\nCHANGE DUE 3,000"), { subtotal: null, tax: null, total: null, cash: 20000, change: 3000 });
+  // cord-test-0027 prints CHARGES for the payment without saying cash or card, and a service
+  // charge can be printed the same way, so it is left blank.
+  assert.equal(recordFromLines("TOTAL 61,600\nCHARGE5 61,600").cash, null);
+  // An Rp prefix (cord-test-0026 prints them) is not a word that disqualifies VAT or DUE.
+  assert.equal(recordFromLines("VAT Rp 38,745").tax, 38745);
+  assert.equal(recordFromLines("DUE Rp23,000").total, 23000);
+  // Made-up lines: the same words with a number that is not the field's amount.
+  assert.equal(recordFromLines("DUE DATE 12/10/2018\nTOTAL 20,000").total, 20000);
+  assert.equal(recordFromLines("VAT REG NO 0123456\nVAT 2,000\nTOTAL 22,000").tax, 2000);
+  assert.equal(recordFromLines("ITEMS:3 2\nTOTAL 20,000").subtotal, null);
   // cord-test-0047.
   assert.equal(recordFromLines("Total quantity 3\nCASH 63,000.00").total, null);
 });
@@ -169,12 +178,23 @@ test("each label on a line takes the amount printed after it", () => {
   assert.deepEqual(recordFromLines("Total 45,500\nCASH 50,000\nCash CHANGE -4,500"),
     { subtotal: null, tax: null, total: 45500, cash: 50000, change: 4500 });
   assert.equal(recordFromLines("Cash CHANGE -4,500").cash, null);
+  // One sample of cord-validation-0048 ran two lines together; the amount is the total's.
+  assert.deepEqual(recordFromLines("Total Cash 61,500\nKemball 8,500"),
+    { subtotal: null, tax: null, total: 61500, cash: null, change: 8500 });
+  // Made-up lines: a second label that only describes the first doesn't take its amount.
+  assert.deepEqual(recordFromLines("SUBTOTAL (EXCL. TAX) 20,000\nPB1 TOTAL 2,000\nTOTAL 22,000 (TAX INCL)"),
+    { subtotal: 20000, tax: 2000, total: 22000, cash: null, change: null });
   // cord-test-0012: a printed 0, on a line that also says Total.
   assert.deepEqual(recordFromLines("TOTAL (2 item) 120,000\nCC.Visa.BCA 120,000\nTotal Kembalian 0"),
     { subtotal: null, tax: null, total: 120000, cash: null, change: 0 });
 });
 
-test("GRAND TOTAL is the bill, and a plain TOTAL above it is the subtotal", () => {
+test("GRAND TOTAL outranks TOTAL, which outranks NET TOTAL; the outranked one is the subtotal", () => {
+  // Made up from cord-validation-0021, without its TOTAL line: Net Total is then the bill.
+  assert.deepEqual(recordFromLines("SUBTOTAL 100,000\nDISCOUNT 10,000\nNet Total: Rp90,000\nVisa Rp90,000"),
+    { subtotal: 100000, tax: null, total: 90000, cash: null, change: null });
+  // A later, smaller TOTAL is a count or a part, not the bill.
+  assert.equal(recordFromLines("Net Total 90,000\nVisa 90,000\nTOTAL PCS 3").total, 90000);
   // cord-test-0013.
   assert.deepEqual(recordFromLines("TOTAL 46.636\nDFP 46.636\nTAX 10.00 % 4.664\nGRAND TOTAL 51.300\nTUNAI 52.000\nKEMBALI 700"),
     { subtotal: 46636, tax: 4664, total: 51300, cash: 52000, change: 700 });
@@ -183,19 +203,16 @@ test("GRAND TOTAL is the bill, and a plain TOTAL above it is the subtotal", () =
     { subtotal: 40000, tax: null, total: 45000, cash: null, change: null });
 });
 
-test("a payment line's amount is not read as the total", () => {
-  // cord-test-0039: the amount after TOTAL HRG is cut off in the photo, and the transcript
-  // repeats the card payment there. It stays blank, and flagged, instead of a confident total.
-  const cutOff = "TOTAL ITEM : 3\nTOTAL QTY : 30\nDAYAL CREDIT CARD : 3,113,800\nTOTAL MAR : 3,113,800";
-  const out = combineRenderings([cutOff]);
-  assert.equal(out.fields.total.value, null);
-  assert.equal(out.fields.total.confidence, BLANK_WITH_UNCLAIMED);
-  // cord-validation-0007: a card line that is a discount doesn't stop the total below it.
+test("a card payment does not disturb the total it repeats", () => {
+  // cord-test-0039's shop prints the total below the card line. This is its layout uncropped.
+  assert.equal(recordFromLines("TOTAL ITEM : 3\nBAYAR CREDIT CARD : 3,112,800\nTOTAL HRG : 3,112,800").total, 3112800);
+  // An item with a payment word in its name, at the same price as the total.
+  assert.equal(recordFromLines("KARTU PERDANA 50.000\nTOTAL 50.000\nTUNAI 50.000").total, 50000);
+  // cord-validation-0007: a card line that is a discount.
   assert.equal(recordFromLines("CP 360 Club Card -9,545\nSubTotal: 63,636\nTotal: 59,500").total, 59500);
-  // cord-test-0029: GRAND TOTAL's amount sits on the card line, next to the card's own.
+  // cord-test-0029: GRAND TOTAL's amount sits on the card line. cord-test-0012: no cash was paid.
   assert.equal(recordFromLines("GRAND TOTAL\n~BCA EDC [145,900] 145,900").total, 145900);
-  // The same line with only the card's own amount has none to give.
-  assert.equal(recordFromLines("SUB. TOTAL 132,636\nGRAND TOTAL\n~BCA EDC [145,900]").total, null);
+  assert.equal(recordFromLines("TOTAL (2 item) 120,000\nCC.Visa.BCA 120,000").cash, null);
 });
 
 test("a label whose amount is missing gives an absent field, never 0", () => {

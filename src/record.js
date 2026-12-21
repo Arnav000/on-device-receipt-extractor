@@ -34,19 +34,21 @@ export function parseRecord(raw) {
 // l and 1. PPN is the one label no receipt here prints; it was in the first version.
 const FIELD_LABELS = {
   // SUBTTL t05, SUB-TOTAL t32, SUB. TOTAL t29, SUB_TOTAL t04 (transcribed SUB TOTAL).
-  // NET SALES t19, Net Total v21, NETL / NETI / NET1 AMT v05 [NETT AMT].
+  // NET SALES t19, NETL / NETI / NET1 AMT v05 [NET1 AMT].
   // ITEMS:13 561,800 t38, also t36, v47: the item count, then the sum of the items. With no
-  // amount after the count (v04) it is not a label, or the count would be read as the amount.
-  subtotal: /\bSUB[\s._-]*(TOTAL|TTL)\b|\bNET[TLI1]?\s+(SALES|TOTAL|AMT)\b|^ITEMS\s*:\s*\d+(?=\s+\d)/,
-  // PB-1 t05, PBI t07 and t14 [PB1], P.Rest t42 and v48 (restaurant tax), VAT t28.
-  tax: /\b(TAX|PB\s*-?\s*[1I]|P\.\s*REST|VAT|PPN|PAJAK)\b/,
-  // AMOUNT DUE t19. DUE t49, only at the start of a line: CHANGE DUE (t10) is change.
+  // grouped amount after the count (v04) it is not a label.
+  subtotal: /\bSUB[\s._-]*(TOTAL|TTL)\b|\bNET[LI1]?\s+(SALES|AMT)\b|^ITEMS\s*:\s*\d+(?=\s+\d{1,3}[.,]\d{3})/,
+  // PB-1 t05, PBI t07 and t14 [PB1], P.Rest t42 and v48 (restaurant tax). VAT t28, not
+  // followed by another word, since "VAT REG NO" is a registration number.
+  tax: /\b(TAX|PB\s*-?\s*[1I]|P\.\s*REST|VAT(?!\s*(?!RP|IDR)[A-Z])|PPN|PAJAK)\b/,
+  // Net Total v21: the bill when it is the only total, the subtotal when a larger TOTAL follows.
+  // AMOUNT DUE t19. DUE t49, only at the start of a line and not followed by another word:
+  // CHANGE DUE (t10) is change and DUE DATE is no amount.
   // Not totals: TOTAL DISC t00, TOTAL ITEM and TOTAL QTY t39, Total quantity t47.
-  total: /\b(GRAND\s*)?TOTAL\b(?!\s*(QTY|QUANTITY|ITEM|DISC))|\bAMOUNT\s+DUE\b|^DUE\b/,
-  // Tuna1 t34 [Tunai], Tunal v29 [Tunai]. CHARGE5 t27 [CHARGES], only at the start of a line:
-  // "Service charge" (t38) is not a payment. It is the weakest label here, since the receipt
-  // doesn't say whether CHARGES was cash or card; CORD tags it cash.
-  cash: /\b(CASH|TUNA[IL1])\b|^CHARGE[S5]\b/,
+  total: /\b(GRAND\s*|NET\s+)?TOTAL\b(?!\s*(QTY|QUANTITY|ITEM|DISC))|\bAMOUNT\s+DUE\b|^DUE\b(?!\s*(?!RP|IDR)[A-Z])/,
+  // Tuna1 t34 [Tunai], Tunal v29 [Tunai]. CHARGES (t27) is left out: the receipt doesn't say
+  // whether it was cash or card, and other receipts print service charges.
+  cash: /\b(CASH|TUNA[IL1])\b/,
   // CHANGED t32, CHANGE DUE t10, Kemball v48 [Kembali].
   change: /\b(CHANGED?|KEMBAL[IL](AN)?)\b/,
 };
@@ -55,10 +57,6 @@ const FIELD_LABELS = {
 // overlapping, so "SUB TOTAL" is a subtotal and leaves no TOTAL behind.
 const ANY_LABEL = new RegExp(FIELDS.map((f) => `(?<${f}>${FIELD_LABELS[f].source})`).join("|"), "gi");
 
-// Lines that show a payment by card or e-wallet, which fills no field. CARD v06, KARTU v11,
-// VISA v21, DEBIT t17, DEBET t24, EDC t29, GOPAY v12, GO-PAY v32.
-const PAYMENT = /\b(CARD|KARTU|VISA|DEBIT|DEBET|EDC|GO-?PAY)\b/i;
-
 // The last amount in a piece of text, ignoring percentages like "(10%)" and a currency prefix like "Rp38.000".
 function lineAmount(line) {
   const numbers = line.replace(/\d+([.,]\d+)?\s*%/g, "").replace(/\bRp\.?\s*/gi, " ").match(/(?<![A-Za-z\d])\d[\d.,]*/g);
@@ -66,26 +64,29 @@ function lineAmount(line) {
   return normalizeAmount(numbers.at(-1).replace(/[.,]+$/, ""));
 }
 
-// The labels on a line, each with the amount printed between it and the next label, so
-// "Pay Cash 50,000 Change:8,000" gives cash and change their own amounts (v47, t36). A label
-// with no amount before the next one only qualifies it: "Cash CHANGE -4,500" (v13) and
-// "Total Kembalian 0" (t12) are change, "Total Tax Included: Rp15000.00" (t43) is tax.
+// When several labels share one amount, the first of these fields it names takes the amount and
+// the other labels only describe it: "Cash CHANGE -4,500" (v13) and "Total Kembalian 0" (t12)
+// are change, "Total Tax Included: Rp15000.00" (t43) is tax.
+const MOST_SPECIFIC = ["subtotal", "change", "tax", "total", "cash"];
+
+// The fields a line gives an amount to. A label takes the amount printed after it, so
+// "Pay Cash 50,000 Change:8,000" fills both (v47, t36). A line with labels but no amount after
+// any of them gives one field with a null amount.
 function readLabels(line) {
   const hits = [...line.matchAll(ANY_LABEL)];
-  return hits.map((hit, k) => ({
-    field: FIELDS.find((f) => hit.groups[f] !== undefined),
-    grand: /^GRAND/i.test(hit[0]),
-    amount: lineAmount(line.slice(hit.index + hit[0].length, hits[k + 1]?.index)),
-  }));
-}
-
-// The amount a label standing alone takes from the line below it, or null. A payment line keeps
-// one amount for the payment itself, so it has one to give only when it shows two: "GRAND TOTAL"
-// above "~BCA EDC [145,900] 145,900" (t29).
-function amountBelow(line) {
-  if (line === undefined || readLabels(line).length > 0) return null;
-  if (PAYMENT.test(line) && moneyAmounts(line).length < 2) return null;
-  return lineAmount(line);
+  const claims = [];
+  let sharing = [];
+  hits.forEach((hit, k) => {
+    sharing.push(hit);
+    const amount = lineAmount(line.slice(hit.index + hit[0].length, hits[k + 1]?.index));
+    if (amount === null && (k < hits.length - 1 || claims.length > 0)) return;
+    const field = MOST_SPECIFIC.find((f) => sharing.some((h) => h.groups[f] !== undefined));
+    const label = sharing.find((h) => h.groups[field] !== undefined)[0];
+    // Only totals are ranked: GRAND TOTAL over TOTAL (t13) over NET TOTAL (v21).
+    claims.push({ field, amount, rank: /^GRAND/i.test(label) ? 2 : /^NET/i.test(label) ? 0 : 1 });
+    sharing = [];
+  });
+  return claims;
 }
 
 // Turn a model's transcript of a receipt's printed lines into a record. A field is null when
@@ -93,13 +94,13 @@ function amountBelow(line) {
 // transcribed, not from the model choosing to write null or 0. A label claims its field only
 // with an amount after it on its line or, when alone, on the next line; so a preamble like
 // "from the first subtotal line down:" claims nothing. The first claim wins (LABELLING.md
-// rule 3), with two exceptions for the total:
-//   - GRAND TOTAL is the bill. A plain TOTAL above it is the amount before tax or charges, so it
-//     becomes the subtotal unless the receipt printed one (t13).
-//   - A total below a payment line that repeats the payment's amount is not taken. The bill is
-//     printed above what paid it; on t39 the total's own amount is cut off in the photo and the
-//     transcript copies the card payment into its place. Being below a card line is not enough:
-//     v07 prints a "Club Card" discount above its total.
+// rule 3), except that GRAND TOTAL outranks TOTAL (t13), and TOTAL outranks a NET TOTAL that is
+// not larger (v21). The outranked total is the amount before tax or charges, so it becomes the
+// subtotal unless the receipt printed one.
+//
+// Card payments get no rule. On every development and test receipt that prints both, the card
+// amount equals the total, so repeating it says nothing against a total. t39 is a known miss:
+// its total is cut off in the photo and labelled absent, and the model reads the half-cut line.
 // Returns null when no label has an amount: a looping or unlabelled transcript is not a usable
 // answer and must lower confidence, not count as a confident all-null record.
 export function recordFromLines(text) {
@@ -113,27 +114,22 @@ function readLines(text) {
   const lines = String(text).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   const record = Object.fromEntries(FIELDS.map((f) => [f, null]));
   const used = new Set();
-  const payments = new Set();
   let usable = false;
-  let totalIsGrand = false;
+  let totalRank = 0;
   lines.forEach((line, i) => {
-    const labels = readLabels(line);
-    if (labels.length === 0) {
-      if (PAYMENT.test(line)) payments.add(lineAmount(line));
-      return;
-    }
-    let claims = labels.filter((l) => l.amount !== null);
-    const alone = claims.length === 0;
-    if (alone) claims = [{ ...labels.at(-1), amount: amountBelow(lines[i + 1]) }].filter((l) => l.amount !== null);
-    for (const { field, grand, amount } of claims) {
+    let claims = readLabels(line);
+    const next = lines[i + 1];
+    const alone = claims.length === 1 && claims[0].amount === null;
+    if (alone) claims = next && readLabels(next).length === 0 ? [{ ...claims[0], amount: lineAmount(next) }] : [];
+    for (const { field, rank, amount } of claims) {
+      if (amount === null) continue;
       usable = true;
       if (field === "total") {
-        if (payments.has(amount)) continue;
-        if (grand && !totalIsGrand) {
+        if (record.total !== null && rank > totalRank && (rank === 2 || amount >= record.total)) {
           record.subtotal ??= record.total;
           record.total = null;
-          totalIsGrand = true;
         }
+        if (record.total === null) totalRank = rank;
       }
       if (record[field] !== null) continue;
       record[field] = amount;

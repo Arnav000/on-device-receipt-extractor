@@ -163,22 +163,30 @@ Commit `cfd99fa` of `results/HOLDOUT_PLAN.md` used two amounts from holdout rece
 
 ## Parser changes from the development misses
 
-These are development numbers, not a result. The labels and rules below were written by reading the misses on the same 100 receipts that score them, so the figures say the known misses are fixed and nothing about new receipts.
+These are development numbers, not a result. The labels and rules were written by reading the misses on the same 100 receipts that score them, so the figures say the known misses are fixed and little about new receipts.
 
 The model was not run again. Both rows re-read saved GLM-OCR transcripts with the current `recordFromLines` (`eval/rescore-renderings.mjs` on `webgpu-glmocr-validation-unclaimed`, `eval/rescore.mjs` on `webgpu-glmocr-50x3`).
 
-| Receipts | Before | Labels added | Amounts and totals attributed | Wrong fields left |
-| --- | --- | --- | --- | --- |
-| validation, 250 fields | 240 (0.960) | 246 (0.984) | 249 (0.996) | 1 |
-| test, 250 fields | 230 (0.920) | 241 (0.964) | 247 (0.988) | 3 |
+| Receipts | Before | After | Same rules, without the labels only this split shows |
+| --- | --- | --- | --- |
+| validation, 250 fields | 240 (0.960) | 249 (0.996) | 245 (0.980) |
+| test, 250 fields | 230 (0.920) | 245 (0.980) | 236 (0.944) |
 
-All four fields left are transcription errors, which the parser can't mend: validation 0004's ITEMS amount is missing from the transcript, and test 0004 change, 0014 subtotal and 0020 total are misread digits.
+The last column is the nearest thing here to a transfer estimate: some of the gain carries from one split to the other, and the rest comes from having read that split's own misses. It is still optimistic, because both splits were read before the rules were written.
 
-- **Labels.** Each one cites its receipt in `src/record.js`.
-- **Attribution.** A label takes the amount printed after it, so two fields can share a line. GRAND TOTAL outranks a plain TOTAL above it. A total below a card payment that repeats the payment's amount is left blank (test 0039). A receipt that prints a real, equal total below its card line would lose that total too; none of these 100 shows one in full.
-- **Zero for an absent field.** None of the saved GLM-OCR or Qwen 50-receipt transcripts gave one, before or after. A test now covers it.
+What changed, in `src/record.js`:
 
-The confidence rule is unchanged, but it has less to act on. Receipts with an unclaimed amount fell from 4 to 1 on validation and from 8 to 3 on test. No wrong field that is left carries a flag, and 2 right fields on validation and 6 on test do. On these receipts the rule no longer separates wrong from right, so the review figures above describe the old parser.
+- **Labels.** Each one cites the receipt that prints it. Net Total, NET1 AMT, VAT and DUE rest on one receipt each.
+- **Attribution.** A label takes the amount printed after it, so two fields can share a line. GRAND TOTAL outranks TOTAL, which outranks a Net Total that is not larger; the outranked one becomes the subtotal if none is printed.
+- **Zero for an absent field.** None of the saved GLM-OCR or Qwen 50-receipt transcripts gave one, before or after. A test covers it.
+
+Six wrong fields are left:
+
+- Validation 0004 subtotal is missing from the transcript. Test 0004 change, 0014 subtotal and 0020 total are misread digits. The parser can't mend these.
+- Test 0027 cash is printed as CHARGES. The receipt doesn't say whether that was cash or card, and most charge lines on these receipts are service charges, so it is left blank.
+- Test 0039 total is labelled absent because the photo cuts through the amount. The model reads the half-cut line. A rule that dropped a total repeating the card payment above it fixed this field and was removed: on all 16 receipts that print a card payment and a labelled total, the two are equal, so the rule would blank correct totals.
+
+The confidence rule is unchanged, but it has less to act on. Receipts with an unclaimed amount fell from 4 to 1 on validation and from 8 to 2 on test. None of the six wrong fields carries a flag; 2 right fields on validation and 1 on test do. The review figures above describe the old parser.
 
 ## Limitations
 
