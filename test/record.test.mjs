@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { normalizeAmount, parseRecord, combineSamples } from "../src/record.js";
+import { normalizeAmount, parseRecord, combineSamples, recordFromLines } from "../src/record.js";
 import { coverageCurve, calibration, fieldRows } from "../eval/curve.mjs";
 
 test("amounts with different separators are the same amount", () => {
@@ -60,4 +60,45 @@ test("calibration error is zero when confidence matches accuracy", () => {
   assert.equal(calibration(docs).ece, 0);
   const over = [{ fields: [{ confidence: 0.95, correct: false }] }];
   assert.ok(Math.abs(calibration(over).ece - 0.95) < 1e-9);
+});
+
+test("a field is null when no printed line carries its label, and a printed 0 stays 0", () => {
+  // cord-test-0001 prints no subtotal, tax or change line.
+  assert.deepEqual(recordFromLines("J.BAS 17500\nY.BAS 17500\nTOTAL 91000\nCASH 91000"),
+    { subtotal: null, tax: null, total: 91000, cash: 91000, change: null });
+  // cord-test-0011 prints CHANGE 0: a real zero.
+  assert.deepEqual(recordFromLines("1 BANABERRY FRESH CREAM CAK 230,000\nCASH 230,000\nCHANGE 0"),
+    { subtotal: null, tax: null, total: null, cash: 230000, change: 0 });
+});
+
+test("printed labels map to fields: sub total before total, Indonesian labels, percentages and decimals", () => {
+  const text = [
+    "SUB TOTAL 60,000",
+    "PB1 (10%) 5,455.00",
+    "GRAND TOTAL",
+    "65.455",
+    "TOTAL QTY 3",
+    "TUNAI Rp 100.000",
+    "KEMBALIAN 34,545",
+    "TOTAL 1",
+  ].join("\n");
+  assert.deepEqual(recordFromLines(text), { subtotal: 60000, tax: 5455, total: 65455, cash: 100000, change: 34545 });
+});
+
+test("a label with no amount on its line or the next claims nothing", () => {
+  assert.deepEqual(recordFromLines("TAX\nTOTAL 20000"), { subtotal: null, tax: null, total: 20000, cash: null, change: null });
+  // cord-test-0008: the model echoed the prompt before the real Subtotal line.
+  const echoed = "Here are the lines from the bottom of the receipt, starting from the first subtotal or total line down:\n\n- Subtotal 45,455";
+  assert.equal(recordFromLines(echoed).subtotal, 45455);
+});
+
+test("a transcript with no labelled amount is not a usable answer and lowers confidence", () => {
+  assert.equal(recordFromLines("11,000"), null);
+  assert.equal(recordFromLines("- 0.00 60.000 2 5.000 60.000 2 0.00"), null);
+  const out = combineSamples([recordFromLines("TOTAL 20000"), recordFromLines("- - - - -")]);
+  assert.equal(out.parsed, 1);
+  assert.equal(out.fields.total.confidence, 0.5);
+  assert.equal(out.fields.tax.confidence, 0.5);
+  const junk = combineSamples([recordFromLines("11,000"), recordFromLines("11.000")]);
+  assert.equal(junk.fields.total.confidence, 0);
 });

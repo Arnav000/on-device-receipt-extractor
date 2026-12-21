@@ -24,6 +24,48 @@ export function parseRecord(raw) {
   return record;
 }
 
+// Labels CORD's Indonesian receipts print for each field, checked in this order so that
+// "SUB TOTAL" is not read as a total.
+const LINE_LABELS = [
+  ["subtotal", /\bSUB\s*-?\s*TOTAL\b/i],
+  ["total", /\b(GRAND\s+)?TOTAL\b(?!\s*(QTY|ITEM))/i],
+  ["tax", /\b(TAX|PB1|PPN|PAJAK)\b/i],
+  ["cash", /\b(CASH|TUNAI)\b/i],
+  ["change", /\b(CHANGE|KEMBALI(AN)?)\b/i],
+];
+
+// The last amount on a line, ignoring percentages like "(10%)".
+// A trailing separator and exactly two digits is a decimal part and is dropped (LABELLING.md rule 1).
+function lineAmount(line) {
+  const numbers = line.replace(/\d+([.,]\d+)?\s*%/g, "").match(/(?<![A-Za-z\d])\d[\d.,]*/g);
+  if (!numbers) return null;
+  return normalizeAmount(numbers.at(-1).replace(/[.,]+$/, "").replace(/[.,]\d{2}$/, ""));
+}
+
+// Turn a model's transcript of a receipt's printed lines into a record. A field is null when
+// no transcribed line carries its label with an amount, so null comes from what the model
+// transcribed, not from the model choosing to write null or 0. A label claims its field only
+// with an amount on its line or, when alone, on the next line; so a preamble like "from the
+// first subtotal line down:" claims nothing. The first claim wins (LABELLING.md rule 3).
+// Returns null when no field is claimed: a looping or unlabelled transcript is not a usable
+// answer and must lower confidence, not count as a confident all-null record.
+export function recordFromLines(text) {
+  const lines = String(text).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const labelOf = (line) => LINE_LABELS.find(([, re]) => re.test(line))?.[0];
+  const record = Object.fromEntries(FIELDS.map((f) => [f, null]));
+  let claimed = false;
+  lines.forEach((line, i) => {
+    const field = labelOf(line);
+    if (!field || record[field] !== null) return;
+    const next = lines[i + 1];
+    const amount = lineAmount(line) ?? (next && !labelOf(next) ? lineAmount(next) : null);
+    if (amount === null) return;
+    record[field] = amount;
+    claimed = true;
+  });
+  return claimed ? record : null;
+}
+
 // Arithmetic the receipt must satisfy. A check is skipped when a field it needs is missing.
 export function crossChecks(r) {
   const checks = [];

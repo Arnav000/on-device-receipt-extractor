@@ -36,7 +36,10 @@ $("go").addEventListener("click", async () => {
     return;
   }
   const schema = await (await fetch("../schema/receipt.schema.json")).json();
-  const gold = (await (await fetch("../data/cord/test/gold.jsonl")).text()).split("\n").filter(Boolean).map(JSON.parse);
+  const all = (await (await fetch("../data/cord/test/gold.jsonl")).text()).split("\n").filter(Boolean).map(JSON.parse);
+  // ?n=12 runs only the first 12 receipts, to repeat an earlier run on the same documents.
+  const n = Number(new URLSearchParams(location.search).get("n")) || all.length;
+  const gold = all.slice(0, n);
   const samples = Number($("samples").value);
   const lines = [];
   const started = performance.now();
