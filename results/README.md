@@ -47,3 +47,20 @@ Probes on `cord-test-0000`, a 432 × 648 receipt whose TOTAL, TAX and Subtotal l
 | q4 for every part, text only | the same | `1111…` |
 
 The text-only prompt is tokenised correctly (`<|im_start|>user\n…<|im_end|>\n<|im_start|>assistant\n`), so a 2B instruct model should answer it. Short answers come out fluent; anything list-shaped collapses. The likeliest cause is the ONNX export or onnxruntime-web's WebGPU kernels for this model, not the prompt or the image size. Others report the same pattern for Qwen ONNX builds on WebGPU (q4f16 producing repeated or NaN tokens). The next test is fp16 for every part (about 4.7 GB) on the same receipt. If that reads the lines, the fix is a dtype change; if not, the model choice for the WebGPU path needs another look.
+
+## GLM-OCR
+
+`src/webgpu.js` now runs `onnx-community/GLM-OCR-ONNX` in fp16 (about 2.2 GB; its q4f16 files don't load because the repo's config doesn't declare their external data). Prompt: `Text Recognition:`, 3 samples at temperature 0.7, up to 512 new tokens. Fields come from the transcript through `recordFromLines`, as before. About 30 s per receipt for 3 samples.
+
+On `cord-test-0000`, where Qwen3-VL looped on `60.000`, GLM-OCR transcribed every line correctly in 11.7 s.
+
+| Folder | Receipts | Parser | Correct null | Correct amount | Null for an amount | Amount for a null | Wrong amount | Accuracy, no review | All-null floor | ECE |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `webgpu-glmocr-12x3` | test 0000–0011 | before the label fixes | 20 | 36 | 3 | 0 | 1 | 0.933 | 0.333 | 0.096 |
+| `webgpu-glmocr-50x3` | test 0000–0049 | before the label fixes | 84 | 126 | 26 | 1 | 13 | 0.840 | 0.340 | 0.171 |
+| `webgpu-glmocr-50x3-rescored` | the same transcripts | after the label fixes | 84 | 146 | 13 | 1 | 6 | 0.920 | 0.340 | 0.097 |
+| `webgpu-glmocr-validation-50x3` | validation 0000–0049, a fresh run | after the label fixes | 80 | 160 | 8 | 0 | 2 | **0.960** | 0.320 | 0.057 |
+
+The label fixes (SUBTTL, PB-1, NET SALES, AMOUNT DUE, GRANDTOTAL, CHANGED, an `Rp` prefix, "Total Tax Included" read as tax) came from reading the test run's misses, so the rescored test figure, 0.920, is tuned on its own data. The validation figure, 0.960, is the honest one: the parser was frozen before that run, and the validation labels were hand-checked against the images (`data/cord/validation/label_check.md`, 250 of 250 agree). Two caveats: validation 0027 and 0044 are the same image, and 0016 and 0038 are two photos of one receipt, so they count twice.
+
+What the curve shows now: review buys little. Most remaining errors come with confidence 1.0, because GLM-OCR transcribes the same way on all three samples and the parser misses the same label every time (`webgpu-glmocr-validation-50x3/curve.csv`: 0.960 at no review, 0.970 at 8% review). Sampling agreement measured the old model's instability; with a stable OCR model, the errors it needs to catch are parser misses, which agreement cannot see. The cross-field checks (total ≥ subtotal and the others) are the signal that can still catch them.

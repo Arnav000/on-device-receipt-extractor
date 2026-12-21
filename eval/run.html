@@ -36,16 +36,19 @@ $("go").addEventListener("click", async () => {
     return;
   }
   const schema = await (await fetch("../schema/receipt.schema.json")).json();
-  const all = (await (await fetch("../data/cord/test/gold.jsonl")).text()).split("\n").filter(Boolean).map(JSON.parse);
+  // ?split=validation runs CORD's validation receipts instead of the test ones.
   // ?n=12 runs only the first 12 receipts, to repeat an earlier run on the same documents.
-  const n = Number(new URLSearchParams(location.search).get("n")) || all.length;
+  const params = new URLSearchParams(location.search);
+  const split = params.get("split") === "validation" ? "validation" : "test";
+  const all = (await (await fetch(`../data/cord/${split}/gold.jsonl`)).text()).split("\n").filter(Boolean).map(JSON.parse);
+  const n = Number(params.get("n")) || all.length;
   const gold = all.slice(0, n);
   const samples = Number($("samples").value);
   const lines = [];
   const started = performance.now();
   for (const [i, doc] of gold.entries()) {
     $("status").textContent = `Receipt ${i + 1} of ${gold.length}`;
-    const image = await (await fetch(`../data/cord/test/images/${doc.id}.png`)).blob();
+    const image = await (await fetch(`../data/cord/${split}/images/${doc.id}.png`)).blob();
     let out;
     try {
       out = await extract(image, schema, { samples });
