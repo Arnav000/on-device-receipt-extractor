@@ -152,7 +152,7 @@ The rule was picked because it scored best on these receipts, so these are devel
 
 None of the confidence figures are. The 50 validation receipts scored two confidence rules, supplied the count of missed blanks that shaped the current one, and then decided which signal to keep. They are a development set from here on, like the 50 test receipts whose misses the parser's labels were tuned on.
 
-- **0.960 field accuracy, no review:** measured on validation with the parser already frozen, and the parser has not changed since. It was held out when it was measured. A parser change scored on validation from now on would not be.
+- **0.960 field accuracy, no review:** measured on validation with the parser already frozen. It was held out when it was measured. The parser has since been changed by reading validation's misses ("Parser changes from the development misses" below), so any later validation figure is not held out.
 - **0.973 / 0.978 / 0.978 and ECE 0.024:** development figures. Whether the check holds up on new receipts is not known.
 
 `data/cord/holdout/` is a fresh set of 100 receipts, labelled and checked but not scored. It is to be spent once, on the cloud-baseline comparison. One field there is 0.002 of accuracy, against 0.004 on 50 receipts. It comes from the same dataset, with some of the same shops and layouts, so it tests new receipts, not a new kind of receipt. Its labelling rule and duplicate check are in `data/cord/holdout/LABELLING.md`.
@@ -160,6 +160,25 @@ None of the confidence figures are. The 50 validation receipts scored two confid
 ### Disclosure: two holdout amounts reached the plan
 
 Commit `cfd99fa` of `results/HOLDOUT_PLAN.md` used two amounts from holdout receipts as examples of number formatting. They named no receipt or field. The next commit, `ed396cc`, replaced them with made-up ones, but they remain in the git history. The same AI session that labelled the holdout wrote them. No model had been run on the holdout, nothing had been scored on it, and no code, parser label or prompt was changed because of them. Sessions doing the parser work and the measurement script are to leave that file's history unread.
+
+## Parser changes from the development misses
+
+These are development numbers, not a result. The labels and rules below were written by reading the misses on the same 100 receipts that score them, so the figures say the known misses are fixed and nothing about new receipts.
+
+The model was not run again. Both rows re-read saved GLM-OCR transcripts with the current `recordFromLines` (`eval/rescore-renderings.mjs` on `webgpu-glmocr-validation-unclaimed`, `eval/rescore.mjs` on `webgpu-glmocr-50x3`).
+
+| Receipts | Before | Labels added | Amounts and totals attributed | Wrong fields left |
+| --- | --- | --- | --- | --- |
+| validation, 250 fields | 240 (0.960) | 246 (0.984) | 249 (0.996) | 1 |
+| test, 250 fields | 230 (0.920) | 241 (0.964) | 247 (0.988) | 3 |
+
+All four fields left are transcription errors, which the parser can't mend: validation 0004's ITEMS amount is missing from the transcript, and test 0004 change, 0014 subtotal and 0020 total are misread digits.
+
+- **Labels.** Each one cites its receipt in `src/record.js`.
+- **Attribution.** A label takes the amount printed after it, so two fields can share a line. GRAND TOTAL outranks a plain TOTAL above it. A total below a card payment that repeats the payment's amount is left blank (test 0039). A receipt that prints a real, equal total below its card line would lose that total too; none of these 100 shows one in full.
+- **Zero for an absent field.** None of the saved GLM-OCR or Qwen 50-receipt transcripts gave one, before or after. A test now covers it.
+
+The confidence rule is unchanged, but it has less to act on. Receipts with an unclaimed amount fell from 4 to 1 on validation and from 8 to 3 on test. No wrong field that is left carries a flag, and 2 right fields on validation and 6 on test do. On these receipts the rule no longer separates wrong from right, so the review figures above describe the old parser.
 
 ## Limitations
 
