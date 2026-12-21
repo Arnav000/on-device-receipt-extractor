@@ -88,7 +88,8 @@ async function extract(file) {
     const flag = confidence < REVIEW_BELOW ? `<span class="review">review</span>` : "ok";
     return `<tr><td>${f}</td><td>${value ?? "—"}</td><td>${confidence.toFixed(2)}</td><td>${flag}</td></tr>`;
   }).join("");
-  const checks = out.checks.map((c) => `<li>${c.name}: ${c.ok ? "passes" : "<b>fails</b>"}</li>`).join("");
+  const checks = out.checks.map((c) => `<li>${c.name}: ${c.ok ? "passes" : "<b>fails</b>"}</li>`).join("") +
+    (out.arithmetic ? `<li>item lines + tax = total: ${out.arithmetic.status === "fail" ? "<b>fails</b>" : out.arithmetic.status === "pass" ? "passes" : `not checked (${out.arithmetic.reason})`}</li>` : "");
   $("result").innerHTML =
     `<table><tr><th>Field</th><th>Value</th><th>Confidence</th><th></th></tr>${rows}</table>` +
     (checks ? `<ul>${checks}</ul>` : "") +

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { normalizeAmount, parseRecord, combineSamples, recordFromLines } from "../src/record.js";
-import { coverageCurve, calibration, fieldRows } from "../eval/curve.mjs";
+import { normalizeAmount, parseRecord, combineSamples, recordFromLines, combineRenderings, itemsSum, ARITHMETIC_FACTOR } from "../src/record.js";
+import { coverageCurve, calibration, fieldRows, accuracyAtReviewShares } from "../eval/curve.mjs";
 
 test("amounts with different separators are the same amount", () => {
   assert.equal(normalizeAmount("1,591,600"), 1591600);
@@ -123,4 +123,46 @@ test("label spellings and a currency prefix seen in GLM-OCR transcripts", () => 
     { subtotal: 24000, tax: null, total: 24000, cash: 50000, change: 26000 });
   assert.deepEqual(recordFromLines("Subtotal: Rp165000.00\nTotal Tax Included: Rp15000.00\nTotal: Rp165000.00\nCustomer Paid Cash: Rp200000.00\nCustomer Change: Rp35000.00"),
     { subtotal: 165000, tax: 15000, total: 165000, cash: 200000, change: 35000 });
+});
+
+test("a field that changes between renderings loses confidence", () => {
+  const page = "COFFEE 20.000\nTOTAL 20.000\nCASH 50.000\nCHANGE 30.000";
+  const misread = "COFFEE 20.000\nTOTAL 20.000\nCASH 50.000\nCHANGE 38.000";
+  const out = combineRenderings([page, page, misread]);
+  assert.equal(out.arithmetic.status, "pass");
+  assert.equal(out.fields.total.confidence, 1);
+  assert.equal(out.fields.change.value, 30000);
+  assert.ok(Math.abs(out.fields.change.confidence - 2 / 3) < 1e-9);
+  assert.ok(Math.abs(combineRenderings([page, "- - -", page]).fields.total.confidence - 2 / 3) < 1e-9);
+});
+
+test("items and tax that miss the total lower every field, and an unchecked receipt is not a pass", () => {
+  const wrongTotal = "NASI 30.000\nTEH 5.000\nTAX 3.500\nTOTAL 83.500";
+  const out = combineRenderings([wrongTotal, wrongTotal]);
+  assert.equal(out.arithmetic.status, "fail");
+  for (const f of ["tax", "total", "cash"]) assert.equal(out.fields[f].confidence, ARITHMETIC_FACTOR.fail);
+  assert.equal(combineRenderings(["NASI 30.000\nTEH 5.000\nTAX 3.500\nTOTAL 38.500"]).arithmetic.status, "pass");
+  // Tax already in the prices.
+  assert.equal(combineRenderings(["NASI 33.000\nPB1 3.000\nTOTAL 33.000"]).arithmetic.status, "pass");
+  // No item lines: unchecked, between pass and fail.
+  const bare = combineRenderings(["TOTAL 20.000\nCASH 20.000"]);
+  assert.equal(bare.arithmetic.status, "unchecked");
+  assert.equal(bare.fields.total.confidence, ARITHMETIC_FACTOR.unchecked);
+});
+
+test("item lines skip receipt numbers, unit prices and barcodes, and subtract discounts", () => {
+  assert.equal(itemsSum("No 901016\n1X @11000\nDONAT 11,000\nTOTAL 11,000"), 11000);
+  assert.equal(itemsSum("COPIA 45,000.00\n2100252000358 45,000.00\nTotal 45,000.00"), 45000);
+  assert.equal(itemsSum("SALMON 85,500\nSALMON 85,500\nDisc -85,500\nSUBTTL 85,500"), 85500);
+  assert.equal(itemsSum("TOTAL 20.000"), null);
+});
+
+test("accuracy at a review share splits a tie at the cut by its expected value", () => {
+  const doc = (c, ok) => ({ docConfidence: c, fields: [{ confidence: c, correct: ok }] });
+  const docs = [doc(0.2, false), doc(0.5, false), doc(0.5, true), doc(1, true)];
+  const [none, one, two] = accuracyAtReviewShares(docs, [0, 0.25, 0.5]);
+  assert.equal(none.fieldAccuracy, 0.5);
+  assert.equal(one.fieldAccuracy, 2 / 3);
+  // One of the two tied 0.5 documents goes to review: half the time the wrong one stays.
+  assert.equal(two.fieldAccuracy, 0.75);
 });

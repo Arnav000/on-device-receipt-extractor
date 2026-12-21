@@ -4,7 +4,7 @@
 // output (q4f16, q4 and fp16 all loop on one number), so it read 26 of 165 printed amounts
 // (results/README.md). GLM-OCR's q4f16 files don't load (their external data isn't declared in
 // the repo's config), so it runs in fp16.
-import { combineSamples, recordFromLines } from "./record.js";
+import { combineRenderings } from "./record.js";
 
 const MODEL_ID = "onnx-community/GLM-OCR-ONNX";
 const CDN = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4";
@@ -39,12 +39,40 @@ async function capPixels(img) {
 // print, so a missing field stays null instead of becoming 0 (results/webgpu-qwen3vl-12x2-*).
 const TRANSCRIBE_PROMPT = "Text Recognition:";
 
-// schema is unused here: the fields come from recordFromLines. Kept so both engines share one signature.
-export async function extract(image, schema, { samples = 3, onSample = () => {} } = {}) {
+// Binarise at Otsu's threshold: the grey level that best splits the page into ink and paper.
+// It is computed from each image, so nothing here is a tuned constant.
+function binarise(tf, img) {
+  const grey = img.clone().grayscale(); // grayscale() converts in place
+  const histogram = new Array(256).fill(0);
+  for (const v of grey.data) histogram[v]++;
+  const total = grey.data.length;
+  const sumAll = histogram.reduce((s, n, v) => s + n * v, 0);
+  let best = 0, threshold = 128, below = 0, sumBelow = 0;
+  for (let t = 0; t < 256; t++) {
+    below += histogram[t];
+    sumBelow += t * histogram[t];
+    const above = total - below;
+    if (below === 0 || above === 0) continue;
+    const between = below * above * (sumBelow / below - (sumAll - sumBelow) / above) ** 2;
+    if (between > best) [best, threshold] = [between, t];
+  }
+  const data = grey.data.map((v) => (v > threshold ? 255 : 0));
+  return new tf.RawImage(data, grey.width, grey.height, 1).rgb();
+}
+
+// The same page three ways. A field that changes between them gets low confidence
+// (combineRenderings in record.js); resampling one rendering only repeats the model's mistakes.
+const RESCALE = 0.75;
+async function renderings(tf, img) {
+  const page = await capPixels(img);
+  const rescaled = await page.resize(Math.round(page.width * RESCALE), Math.round(page.height * RESCALE));
+  return [page, rescaled, binarise(tf, page)];
+}
+
+// schema is unused here: the fields come from recordFromLines. Kept so both engines share one
+// signature, as is the options object; onSample(i) fires before each rendering is read.
+export async function extract(image, schema, { onSample = () => {} } = {}) {
   const { tf, processor, model } = await load();
-  const raw = [];
-  const records = [];
-  const img = await capPixels(await tf.RawImage.fromBlob(image));
   const conversation = [{
     role: "user",
     content: [
@@ -53,16 +81,15 @@ export async function extract(image, schema, { samples = 3, onSample = () => {} 
     ],
   }];
   const text = processor.apply_chat_template(conversation, { add_generation_prompt: true });
-  const inputs = await processor(text, img);
+  const raw = [];
   // An engine failure (e.g. the GPU device is lost) is not a model answer: let it throw,
   // or the harness would score it as null on every field.
-  for (let i = 0; i < samples; i++) {
+  for (const [i, img] of (await renderings(tf, await tf.RawImage.fromBlob(image))).entries()) {
     onSample(i);
-    const ids = await model.generate({ ...inputs, max_new_tokens: 512, do_sample: true, temperature: 0.7 });
+    const inputs = await processor(text, img);
+    const ids = await model.generate({ ...inputs, max_new_tokens: 512, do_sample: false });
     const fresh = ids.slice(null, [inputs.input_ids.dims.at(-1), null]);
-    const [answer] = processor.batch_decode(fresh, { skip_special_tokens: true });
-    raw.push(answer);
-    records.push(recordFromLines(answer));
+    raw.push(processor.batch_decode(fresh, { skip_special_tokens: true })[0]);
   }
-  return { raw, ...combineSamples(records) };
+  return { raw, ...combineRenderings(raw) };
 }

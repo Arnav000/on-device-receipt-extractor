@@ -54,6 +54,27 @@ export function coverageCurve(docs) {
   });
 }
 
+// Field accuracy on the documents kept when a fixed share goes to review, lowest confidence first.
+// round(share x documents) go to review. Documents tied at the cut are chosen at random, and the
+// result is the exact expected accuracy over that choice, so ties don't depend on file order.
+export function accuracyAtReviewShares(docs, shares) {
+  const sorted = [...docs].sort((a, b) => a.docConfidence - b.docConfidence);
+  const correct = (d) => d.fields.filter((f) => f.correct).length;
+  return shares.map((share) => {
+    const k = Math.round(share * docs.length);
+    const keptFields = docs.reduce((n, d) => n + d.fields.length, 0) - sorted.slice(0, k).reduce((n, d) => n + d.fields.length, 0);
+    if (k === 0) return { share, reviewed: 0, fieldAccuracy: docs.reduce((n, d) => n + correct(d), 0) / keptFields };
+    if (k === docs.length) return { share, reviewed: k, fieldAccuracy: null };
+    const cut = sorted[k - 1].docConfidence;
+    const below = sorted.filter((d) => d.docConfidence < cut).length;
+    const tied = sorted.filter((d) => d.docConfidence === cut);
+    const above = sorted.filter((d) => d.docConfidence > cut);
+    const keptFromTied = tied.length - (k - below);
+    const expectedCorrect = above.reduce((n, d) => n + correct(d), 0) + (keptFromTied / tied.length) * tied.reduce((n, d) => n + correct(d), 0);
+    return { share, reviewed: k, fieldAccuracy: expectedCorrect / keptFields };
+  });
+}
+
 export function calibration(docs, buckets = 10) {
   const all = docs.flatMap((d) => d.fields);
   const bins = Array.from({ length: buckets }, (_, i) => ({ lo: i / buckets, hi: (i + 1) / buckets, n: 0, conf: 0, correct: 0 }));
@@ -90,11 +111,19 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       "\n",
   );
   writeFileSync(join(outDir, "calibration.json"), JSON.stringify(cal, null, 2) + "\n");
+  const atShares = accuracyAtReviewShares(docs, [0, 0.05, 0.1, 0.2]);
+  writeFileSync(
+    join(outDir, "review_shares.csv"),
+    "review_share,receipts_reviewed,field_accuracy\n" +
+      atShares.map((r) => [r.share, r.reviewed, r.fieldAccuracy?.toFixed(4) ?? ""].join(",")).join("\n") +
+      "\n",
+  );
   const noReview = curve[0];
   console.log(`documents: ${docs.length}`);
   console.log(`field accuracy with no review: ${noReview.fieldAccuracy?.toFixed(3)}`);
   console.log(`expected calibration error: ${cal.ece.toFixed(3)}`);
-  console.log(`wrote ${join(outDir, "curve.csv")} and ${join(outDir, "calibration.json")}`);
+  for (const r of atShares) console.log(`review ${Math.round(r.share * 100)}% (${r.reviewed} receipts): field accuracy ${r.fieldAccuracy?.toFixed(3)}`);
+  console.log(`wrote curve.csv, calibration.json and review_shares.csv in ${outDir}`);
 }
 
 export { fieldRows };
