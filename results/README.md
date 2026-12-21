@@ -157,6 +157,10 @@ None of the confidence figures are. The 50 validation receipts scored two confid
 
 `data/cord/holdout/` is a fresh set of 100 receipts, labelled and checked but not scored. It is to be spent once, on the cloud-baseline comparison. One field there is 0.002 of accuracy, against 0.004 on 50 receipts. It comes from the same dataset, with some of the same shops and layouts, so it tests new receipts, not a new kind of receipt. Its labelling rule and duplicate check are in `data/cord/holdout/LABELLING.md`.
 
+### Disclosure: two holdout amounts reached the plan
+
+Commit `cfd99fa` of `results/HOLDOUT_PLAN.md` used two amounts from holdout receipts as examples of number formatting. They named no receipt or field. The next commit, `ed396cc`, replaced them with made-up ones, but they remain in the git history. The same AI session that labelled the holdout wrote them. No model had been run on the holdout, nothing had been scored on it, and no code, parser label or prompt was changed because of them. Sessions doing the parser work and the measurement script are to leave that file's history unread.
+
 ## Limitations
 
 The unclaimed-amount check has three known blind spots. All three leave a missed field at confidence 1. None is fixed.

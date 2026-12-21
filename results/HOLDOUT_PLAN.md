@@ -44,13 +44,20 @@
   | Category | Test |
   | --- | --- |
   | unusable answer | no field could be read from the transcript, or the JSON didn't parse |
-  | invented value | the receipt prints no such field and the system gave an amount. Split into 0, another field's amount, and anything else |
+  | invented value | the receipt prints no such field and the system gave an amount. Split into the three kinds below |
   | missed label | left blank, and the right amount is in the transcript on a line that filled no field |
   | never transcribed | left blank, and the right amount is on no such line |
   | blank, no transcript | left blank by the JSON row, which has no transcript to check |
   | copied value | the amount given belongs to another field on the receipt |
   | wrong value | any other amount |
 
+- Invented values are split by whether a reviewer could trace them to a printed line:
+  - **zero**: the system gave 0. Counted apart, because a 0 can be matched almost anywhere.
+  - **misattributed**: the amount is on a line of at least one transcript of that receipt, from
+    the on-device model or from row 2, but it isn't this field's.
+  - **not found in any transcript**: no transcript has it. It may be fabricated, or it may be a
+    misread digit. The JSON row has no transcript of its own and the labels cover five fields,
+    so the script can't tell which, and the write-up doesn't call these fabricated.
 - Invented values as a rate, over the fields the receipts don't print, beside the rate of
   blanks over the fields they do print. A system that leaves everything blank invents
   nothing, so the first rate means little without the second.
@@ -75,24 +82,29 @@
 
 - **Row 1 decides the claim.** The 2-point rule below compares the on-device model with row 1
   only, whichever row turns out kinder.
-- **Row 1's prompt states the labelling rule**: which printed line is which field, card
-  payments are not cash, service charge is not tax, decimals are dropped, nothing is computed.
-  The schema alone says none of this. Our parser has the rule built in, so without it the
+- **Row 1's prompt states the conventions a reader would recognise as conventions**: card
+  payments are not cash, service charge is not tax, decimals are dropped, a field the receipt
+  doesn't print is null, nothing is computed. It leaves out the judgement calls that decide
+  what counts as right, such as which unusual label belongs to which field, and the write-up
+  says it does. The schema alone says little of this. Our parser has the rule built in, so without it the
   cloud model would lose points for not knowing our conventions. On the development sets, 16
   of 50 test and 12 of 50 validation receipts touch at least one of them.
 - **Both prompts are written and frozen on the development receipts**, and committed with the
-  model's name and settings before the run. The holdout's own notes are not used to write them.
+  model's name and settings before the run. They are not changed after it. The holdout's own
+  notes are not used to write them.
 - **Row 1 has no confidence score, so it has no review curve.** It is compared at 0% review.
   Row 2 goes through the same unclaimed-amount check, so it gets a curve.
+- **Row 2 holds the parser's label coverage fixed**, so it compares transcripts. It isn't
+  transcript quality alone, because the cloud model also gets larger images (below).
 - **Row 2 understates the gap**, and the write-up says so. Both sides share the parser, so a
   label it doesn't know is lost for both, however well the cloud model reads. The parser's
   labels were also chosen by reading misses on GLM-OCR transcripts, but that is the smaller
   effect: those labels are the receipts' own wording. They also helped on validation, which
   they were not chosen from (0.928 to 0.960).
-- **Number handling is made equal before the run.** `normalizeAmount` treats a JSON number
+- **A scoring bug is fixed before the run.** `normalizeAmount`, which every row shares, treats a JSON number
   differently from printed text: 1234.56 becomes 1235 as a number and 1234 as text, and
-  -1500 keeps its minus as a number and loses it as text. Row 1 answers in numbers, so this
-  is fixed and tested on development data first.
+  -1500 keeps its minus as a number and loses it as text. Only row 1
+  answers in numbers, so only its score would move. The fix is tested on development data.
 - **Bad answers are not retried.** An answer that can't be parsed counts as all blank, as an
   unusable on-device transcript does. Only a failed request (timeout, rate limit, server
   error) is sent again.
