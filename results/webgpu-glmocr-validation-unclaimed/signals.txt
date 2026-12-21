@@ -1,0 +1,32 @@
+combined (committed): arithmetic x blank-with-unclaimed
+  accuracy at review share  0% (0): 0.960  5% (3): 0.968  10% (5): 0.970  20% (10): 0.976
+  wrong fields taken out  0%: 0.0  5%: 2.4  10%: 3.2  20%: 5.2
+  ECE 0.186
+  flags (confidence < 1): 8 of 10 wrong fields, 66 of 240 right fields; 16 of 50 receipts
+arithmetic only
+  accuracy at review share  0% (0): 0.960  5% (3): 0.964  10% (5): 0.967  20% (10): 0.975
+  wrong fields taken out  0%: 0.0  5%: 1.5  10%: 2.5  20%: 5.0
+  ECE 0.192
+  flags (confidence < 1): 6 of 10 wrong fields, 64 of 240 right fields; 14 of 50 receipts
+blank-with-unclaimed only
+  accuracy at review share  0% (0): 0.960  5% (3): 0.973  10% (5): 0.978  20% (10): 0.978
+  wrong fields taken out  0%: 0.0  5%: 3.8  10%: 5.1  20%: 5.7
+  ECE 0.024
+  flags (confidence < 1): 4 of 10 wrong fields, 4 of 240 right fields; 4 of 50 receipts
+previous: rendering agreement x arithmetic
+  accuracy at review share  0% (0): 0.960  5% (3): 0.962  10% (5): 0.960  20% (10): 0.970
+  wrong fields taken out  0%: 0.0  5%: 1.0  10%: 1.0  20%: 4.0
+  ECE 0.257
+  flags (confidence < 1): 6 of 10 wrong fields, 103 of 240 right fields; 28 of 50 receipts
+random review (expected)
+  accuracy 0.960 at every share; wrong fields taken out at 0%: 0.0  5%: 0.6  10%: 1.0  20%: 2.0
+receipts by outcome:
+  8  arithmetic fail, no unclaimed amount, no blank flagged: all fields right
+  2  arithmetic fail, no unclaimed amount, no blank flagged: some field wrong
+  1  arithmetic fail, unclaimed amount, blank flagged: all fields right
+  1  arithmetic fail, unclaimed amount, blank flagged: some field wrong
+  33  arithmetic pass, no unclaimed amount, no blank flagged: all fields right
+  1  arithmetic pass, no unclaimed amount, no blank flagged: some field wrong
+  2  arithmetic pass, unclaimed amount, blank flagged: some field wrong
+  2  arithmetic unchecked, no unclaimed amount, no blank flagged: all fields right
+blanks: 4 of 8 missed blanks flagged; 4 of 80 genuinely absent blanks flagged

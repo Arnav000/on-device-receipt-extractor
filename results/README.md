@@ -93,3 +93,40 @@ Which signal failed, and how it shows:
 - **Combining made it worse than arithmetic alone**, because rendering noise on correct fields pushes clean receipts into review ahead of the arithmetic failures.
 
 Nothing was adjusted after this run.
+
+## Blanks next to unclaimed amounts
+
+8 of the 10 validation errors above are fields left null because the parser didn't know the line's label. A miss like that reads the same on every rendering, so rendering agreement can't see it. Commit `a19c798` changes the confidence rule (`combineRenderings`, `src/record.js`) and leaves the field parser alone: `recordFromLines` gives the same record on all 486 saved transcripts.
+
+- **Rendering agreement no longer counts.** It is still computed and reported as `agreement`.
+- **Arithmetic check: unchanged.** Factor for every field on the receipt: pass 1, unchecked 0.5, fail 0.25.
+- **Unconsumed content (`unclaimedAmounts`).** An amount is a money-shaped number: digits grouped in threes, or a plain number of at least 100 that is a multiple of 100, after percentages and an `Rp` prefix are removed. Only lines from the first labelled line down count; the item lines above belong to the item-sum check. An amount is claimed when it sits on a line that filled a field, when it equals an extracted field's value (a card payment repeating the total), or, when subtotal, tax and total were all read, when it is the service charge or discount that closes subtotal ± amount + tax = total within 1%. Anything else is unclaimed.
+- **Blank factor.** A null field gets 0.5 when the transcript holds an unclaimed amount, and 1 otherwise. A receipt read in full raises no flag, so the many receipts that genuinely print no subtotal, tax, cash or change keep full confidence. The 0.5 is even odds by reasoning, not a fitted value: with an unread amount on the receipt, the transcript is equally consistent with the field being absent and with it having been missed. On the test split, 6 of the 13 flagged blanks were right (0.46).
+- **Combined:** confidence = arithmetic factor x blank factor. With no usable transcript every field is 0, as before.
+
+Developed on the test split's transcripts only. The target, missed labels, came from validation's aggregate count of 8 nulls for an amount; no individual validation miss was read, before or after. Then the code was committed (`a19c798`, plus `8dcf781` for a reporting line) and the 50 validation receipts were scored once.
+
+`webgpu-glmocr-validation-unclaimed`: the transcripts saved in `webgpu-glmocr-validation-renderings`, re-scored with `eval/rescore-renderings.mjs`. The model was not run again. The fields and the 0.960 accuracy with no review are unchanged by construction; only the review order and calibration can move. These 50 receipts have now scored two confidence rules. Full output: `signals.txt`.
+
+| Confidence | 0% | 5% (3 receipts) | 10% (5) | 20% (10) | Wrong fields taken out at 5 / 10 / 20% | ECE | Wrong fields flagged (of 10) | Right fields flagged (of 240) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **combined: arithmetic x blank-with-unclaimed** | 0.960 | **0.968** | **0.970** | **0.976** | 2.4 / 3.2 / 5.2 | 0.186 | 8 | 66 |
+| arithmetic alone | 0.960 | 0.964 | 0.967 | 0.975 | 1.5 / 2.5 / 5.0 | 0.192 | 6 | 64 |
+| blank-with-unclaimed alone | 0.960 | 0.973 | 0.978 | 0.978 | 3.8 / 5.1 / 5.7 | 0.024 | 4 | 4 |
+| previous: rendering agreement x arithmetic | 0.960 | 0.962 | 0.960 | 0.970 | 1.0 / 1.0 / 4.0 | 0.257 | 6 | 103 |
+| random review (expected) | 0.960 | 0.960 | 0.960 | 0.960 | 0.6 / 1.0 / 2.0 | | | |
+
+**The curve rises, a little.** At every share the combined rule takes out more wrong fields than random review (2.4 against 0.6 at 5%, 5.2 against 2.0 at 20%) and more than the rule it replaces (1.0 and 4.0). Calibration error fell from 0.257 to 0.186. Against arithmetic alone, the best rule so far, the gain is slight: 0.976 against 0.975 at 20%, 0.968 against 0.964 at 5%. With 10 wrong fields among 250, one field is 0.004, so these differences are a field or two.
+
+Which signal carried it, and which held it back:
+
+- **Blank-with-unclaimed works as aimed.** It flagged 4 of the 8 missed blanks and 4 of the 80 genuinely absent blanks. It flagged 4 receipts: 3 with a wrong field and 1 entirely right, so among the 44 all-right receipts, one raised a flag. Alone it gives the best curve (0.973 at 5%, 0.978 at 10%) and an ECE of 0.024.
+- **Arithmetic holds the combined rule back.** It fails 8 receipts whose fields are all right. At factor 0.25, those rank ahead of a flagged blank on a receipt that passes arithmetic (0.5 x 1). So the combined rule spends review on false alarms before it reaches 2 of the 3 receipts the blank flag caught. The same factor puts 0.5 or 0.25 on every correct field of an unchecked or failed receipt, which is why combined ECE (0.186) stays far above the blank flag's (0.024). The factor values were kept as they were, as asked.
+- **Blind spots, seen on test, not fixed:**
+  - A missed cash amount equal to the total is read as a repeat of the total and raises no flag (test 0027).
+  - A printed 0 is not an amount, so a missed `CHANGE 0` raises no flag (test 0012).
+  - A missed line above the first labelled line is read as an item.
+
+  On test, the flag caught 7 of 13 missed blanks; on validation, 4 of 8.
+
+Nothing was adjusted after this run.
