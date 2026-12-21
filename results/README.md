@@ -20,3 +20,30 @@ What the transcribe run shows:
 - No 0-for-null and no copied values: every gold-null field is null.
 - It is at the floor, not clearly above it: 24 correct is the 20 nulls plus 4 real amounts (0001 total and cash, 0009 subtotal, 0010 total). The JSON prompts found 12 to 14 real amounts.
 - At temperature 0.7, 7 of the 12 receipts gave transcripts that loop or carry no labels (for example `- 28.182` repeated). Those now get confidence 0, so confidence carries information: ECE fell from 0.498 to 0.217, and sending the 6 lowest-confidence receipts (50%) to review leaves 0.500 accuracy on the rest, against 0.286 at 42% review for the original run.
+
+## All 50 receipts
+
+`webgpu-qwen3vl-50x3-transcribe`: the committed code (transcribe prompt, `recordFromLines`) on `cord-test-0000` to `0049`, 3 samples per receipt at temperature 0.7, 1775 s in all. Answering null everywhere scores 0.340 here (85 of 250 gold fields are null).
+
+| Correct null | Correct amount | Null for an amount | Amount for a null | Wrong amount | Accuracy, no review | ECE |
+| --- | --- | --- | --- | --- | --- | --- |
+| 84 | 26 | 106 | 1 | 33 | 0.440 | 0.216 |
+
+Curve (`curve.csv`): 0.440 with no review, 0.478 at 28% review, 0.485 at 34%, 0.686 at 86%. Counts come from `node eval/breakdown.mjs <run folder>`.
+
+## Why so few amounts: the decoder, not the prompt
+
+Probes on `cord-test-0000`, a 432 × 648 receipt whose TOTAL, TAX and Subtotal lines are legible at full size, with greedy decoding (`do_sample: false`):
+
+| Weights | Prompt | Output |
+| --- | --- | --- |
+| q4f16 (the committed setting) | the transcribe prompt | `60.000` repeated until the token limit |
+| q4f16 | "Read all the text in this image." | `60.000` repeated |
+| q4f16, `repetition_penalty: 1.15` | both of the above | numbers only, no labels, then a loop |
+| q4f16 | "Describe this image in one sentence." | a fluent sentence that mentions a total and tax |
+| q4f16 | "Which amounts does this receipt print next to TOTAL, TAX, Subtotal, CASH and CHANGE? …" | `TOTAL 60.000`, `TAX 5.000`, `Subtotal 60.000`, `CASH 0.000`, `CHANGE 0.000` |
+| q4f16 decoder, fp16 vision encoder | transcribe and read-all | the same loops |
+| q4f16, text only | "List the first eight planets …, one per line" | `1111…` |
+| q4 for every part, text only | the same | `1111…` |
+
+The text-only prompt is tokenised correctly (`<|im_start|>user\n…<|im_end|>\n<|im_start|>assistant\n`), so a 2B instruct model should answer it. Short answers come out fluent; anything list-shaped collapses. The likeliest cause is the ONNX export or onnxruntime-web's WebGPU kernels for this model, not the prompt or the image size. Others report the same pattern for Qwen ONNX builds on WebGPU (q4f16 producing repeated or NaN tokens). The next test is fp16 for every part (about 4.7 GB) on the same receipt. If that reads the lines, the fix is a dtype change; if not, the model choice for the WebGPU path needs another look.
