@@ -1,0 +1,6 @@
+threshold,review_share,kept_docs,field_accuracy
+0,0.0000,50,0.8400
+0.25,0.0000,50,0.8400
+0.5,0.0200,49,0.8408
+1,0.0800,46,0.8478
+Infinity,1.0000,0,
