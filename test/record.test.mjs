@@ -110,3 +110,17 @@ test("a transcript with no labelled amount is not a usable answer and lowers con
   const junk = combineSamples([recordFromLines("11,000"), recordFromLines("11.000")]);
   assert.equal(junk.fields.total.confidence, 0);
 });
+
+test("label spellings and a currency prefix seen in GLM-OCR transcripts", () => {
+  // cord-test-0005, 0019, 0021, 0032, 0043.
+  assert.deepEqual(recordFromLines("SUBTTL 28.182\nPB-1 10% 2.818\nTOTAL 31.000"),
+    { subtotal: 28182, tax: 2818, total: 31000, cash: null, change: null });
+  assert.deepEqual(recordFromLines("NET SALES 160000\nTAX 16000\nAMOUNT DUE 176000"),
+    { subtotal: 160000, tax: 16000, total: 176000, cash: null, change: null });
+  assert.deepEqual(recordFromLines("***TOTAL Rp38.000\nCASH Rp50.000\nCHANGE Rp12.000"),
+    { subtotal: null, tax: null, total: 38000, cash: 50000, change: 12000 });
+  assert.deepEqual(recordFromLines("SUB-TOTAL 24.000\nGRANDTOTAL 24.000\nCASH 50.000\nCHANGED 26.000"),
+    { subtotal: 24000, tax: null, total: 24000, cash: 50000, change: 26000 });
+  assert.deepEqual(recordFromLines("Subtotal: Rp165000.00\nTotal Tax Included: Rp15000.00\nTotal: Rp165000.00\nCustomer Paid Cash: Rp200000.00\nCustomer Change: Rp35000.00"),
+    { subtotal: 165000, tax: 15000, total: 165000, cash: 200000, change: 35000 });
+});

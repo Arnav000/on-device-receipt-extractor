@@ -27,18 +27,18 @@ export function parseRecord(raw) {
 }
 
 // Labels CORD's Indonesian receipts print for each field, checked in this order so that
-// "SUB TOTAL" is not read as a total.
+// "SUB TOTAL" is not read as a total and "Total Tax Included" is read as tax.
 const LINE_LABELS = [
-  ["subtotal", /\bSUB\s*-?\s*TOTAL\b/i],
-  ["total", /\b(GRAND\s+)?TOTAL\b(?!\s*(QTY|ITEM|DISC))/i],
-  ["tax", /\b(TAX|PB1|PPN|PAJAK)\b/i],
+  ["subtotal", /\bSUB\s*-?\s*(TOTAL|TTL)\b|\bNET\s+SALES\b/i],
+  ["tax", /\b(TAX|PB\s*-?\s*1|PPN|PAJAK)\b/i],
+  ["total", /\b(GRAND\s*)?TOTAL\b(?!\s*(QTY|ITEM|DISC))|\bAMOUNT\s+DUE\b/i],
   ["cash", /\b(CASH|TUNAI)\b/i],
-  ["change", /\b(CHANGE|KEMBALI(AN)?)\b/i],
+  ["change", /\b(CHANGED?|KEMBALI(AN)?)\b/i],
 ];
 
-// The last amount on a line, ignoring percentages like "(10%)".
+// The last amount on a line, ignoring percentages like "(10%)" and a currency prefix like "Rp38.000".
 function lineAmount(line) {
-  const numbers = line.replace(/\d+([.,]\d+)?\s*%/g, "").match(/(?<![A-Za-z\d])\d[\d.,]*/g);
+  const numbers = line.replace(/\d+([.,]\d+)?\s*%/g, "").replace(/\bRp\.?\s*/gi, " ").match(/(?<![A-Za-z\d])\d[\d.,]*/g);
   if (!numbers) return null;
   return normalizeAmount(numbers.at(-1).replace(/[.,]+$/, ""));
 }
