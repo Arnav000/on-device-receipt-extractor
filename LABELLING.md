@@ -21,4 +21,4 @@ Rules:
 
 Hand-check so far: receipts cord-test-0000 to 0011 (60 fields) were checked against the images, and all 60 agree with these rules (`data/cord/test/label_check.md`). Four of them are null where a model is likely to fill something in. On 0000 and 0008 the payment is by card, so there is no cash amount. 0009 prints only a Sub Total, so total is null. On 0001 change is null even though the arithmetic gives 0. Receipts 0012 to 0049 were then checked too: 250 fields across all 50 receipts. 11 disagreed. 8 of those were the decimal bug above, now fixed in `data/prepare_cord.py`. The other 3 were errors in CORD's own annotation (0018 has subtotal and total swapped; 0037 is missing its total), corrected in `data/cord/test/overrides.json`. One field is unreadable: 0039's total is cut off at the photo edge, so it stays null.
 
-Known gap: `normalizeAmount` in `src/record.js` must apply the same decimal rule to predictions (rule 4). Until it does, a model answer of "316,017.00" scores wrong.
+`normalizeAmount` in `src/record.js` applies the same decimal rule to predictions, so a model answer of "316,017.00" scores as 316017.

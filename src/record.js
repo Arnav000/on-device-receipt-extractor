@@ -3,10 +3,12 @@
 export const FIELDS = ["subtotal", "tax", "total", "cash", "change"];
 
 // Amounts are compared as integers. "1,591,600", "1.591.600" and 1591600 are the same amount.
+// A separator and exactly two final digits is a printed decimal part and is dropped, so
+// "316,017.00" is 316017 (LABELLING.md rule 1).
 export function normalizeAmount(value) {
   if (value === null || value === undefined || value === "") return null;
   if (typeof value === "number") return Number.isFinite(value) ? Math.round(value) : null;
-  const digits = String(value).replace(/[^0-9]/g, "");
+  const digits = String(value).trim().replace(/[.,]\d{2}$/, "").replace(/[^0-9]/g, "");
   return digits === "" ? null : Number(digits);
 }
 
@@ -35,11 +37,10 @@ const LINE_LABELS = [
 ];
 
 // The last amount on a line, ignoring percentages like "(10%)".
-// A trailing separator and exactly two digits is a decimal part and is dropped (LABELLING.md rule 1).
 function lineAmount(line) {
   const numbers = line.replace(/\d+([.,]\d+)?\s*%/g, "").match(/(?<![A-Za-z\d])\d[\d.,]*/g);
   if (!numbers) return null;
-  return normalizeAmount(numbers.at(-1).replace(/[.,]+$/, "").replace(/[.,]\d{2}$/, ""));
+  return normalizeAmount(numbers.at(-1).replace(/[.,]+$/, ""));
 }
 
 // Turn a model's transcript of a receipt's printed lines into a record. A field is null when

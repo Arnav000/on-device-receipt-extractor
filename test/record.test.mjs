@@ -7,6 +7,8 @@ test("amounts with different separators are the same amount", () => {
   assert.equal(normalizeAmount("1,591,600"), 1591600);
   assert.equal(normalizeAmount("1.591.600"), 1591600);
   assert.equal(normalizeAmount(1591600), 1591600);
+  assert.equal(normalizeAmount("316,017.00"), 316017);
+  assert.equal(normalizeAmount("Rp 5.455,00"), 5455);
   assert.equal(normalizeAmount(""), null);
   assert.equal(normalizeAmount(null), null);
 });
