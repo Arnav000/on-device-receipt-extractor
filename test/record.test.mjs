@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { normalizeAmount, parseRecord, combineSamples, recordFromLines, combineRenderings, itemsSum, ARITHMETIC_FACTOR } from "../src/record.js";
+import { normalizeAmount, parseRecord, combineSamples, unclaimedAmounts, BLANK_WITH_UNCLAIMED, recordFromLines, combineRenderings, itemsSum, ARITHMETIC_FACTOR } from "../src/record.js";
 import { coverageCurve, calibration, fieldRows, accuracyAtReviewShares } from "../eval/curve.mjs";
 
 test("amounts with different separators are the same amount", () => {
@@ -125,15 +125,44 @@ test("label spellings and a currency prefix seen in GLM-OCR transcripts", () => 
     { subtotal: 165000, tax: 15000, total: 165000, cash: 200000, change: 35000 });
 });
 
-test("a field that changes between renderings loses confidence", () => {
+test("rendering disagreement is reported but no longer lowers confidence", () => {
   const page = "COFFEE 20.000\nTOTAL 20.000\nCASH 50.000\nCHANGE 30.000";
   const misread = "COFFEE 20.000\nTOTAL 20.000\nCASH 50.000\nCHANGE 38.000";
   const out = combineRenderings([page, page, misread]);
-  assert.equal(out.arithmetic.status, "pass");
-  assert.equal(out.fields.total.confidence, 1);
   assert.equal(out.fields.change.value, 30000);
-  assert.ok(Math.abs(out.fields.change.confidence - 2 / 3) < 1e-9);
-  assert.ok(Math.abs(combineRenderings([page, "- - -", page]).fields.total.confidence - 2 / 3) < 1e-9);
+  assert.ok(Math.abs(out.fields.change.agreement - 2 / 3) < 1e-9);
+  assert.equal(out.fields.change.confidence, 1);
+  // An unusable first transcript still gives every field confidence 0.
+  assert.equal(combineRenderings(["- - -", page]).fields.total.confidence, 0);
+});
+
+test("a blank field next to an amount no field read is flagged; a fully read receipt is not", () => {
+  // cord-test-0007: the parser doesn't know "PBI", so tax is null and 10,091 is left unread.
+  const missed = "NASI 100,909\nSubtotal 100,909\nPBI (10%) 10,091\nTotal 111,000\nCash Rp.111,000";
+  assert.deepEqual(unclaimedAmounts(missed).map((u) => u.amount), [10091]);
+  const out = combineRenderings([missed]);
+  assert.equal(out.fields.tax.value, null);
+  assert.equal(out.fields.tax.blankSuspect, true);
+  assert.equal(out.fields.tax.confidence, ARITHMETIC_FACTOR[out.arithmetic.status] * BLANK_WITH_UNCLAIMED);
+  assert.equal(out.fields.change.blankSuspect, true);
+  assert.equal(out.fields.total.blankSuspect, false);
+  // A receipt that genuinely prints no tax, cash or change, read in full: no flag, full confidence.
+  const clean = "KOPI 20.000\nTEH 26.000\nTOTAL 46.000\nCASH 50.000\nCHANGE 4.000\nQueue No: 102";
+  assert.deepEqual(unclaimedAmounts(clean), []);
+  for (const f of ["subtotal", "tax", "total"]) assert.equal(combineRenderings([clean]).fields[f].confidence, 1);
+});
+
+test("a repeat of a read amount, a service charge or discount that closes the sum, and a printed 0 are claimed", () => {
+  // cord-test-0008: card payment repeats the total; "Rounding 0" is not an amount.
+  assert.deepEqual(unclaimedAmounts("Sub Total 45,455\nPB1 (10%) 4,545\nRounding 0\nTotal 50,000\nCard Payment 50,000"), []);
+  // cord-test-0033: subtotal + service + tax = total, so the service charge is accounted for.
+  assert.deepEqual(unclaimedAmounts("SUBTTL 117,500\nSVC CHG 6% 11,070\nPB1 10% 19,557\nTOTAL 148,127"), []);
+  // A discount: subtotal - discount + tax = total.
+  assert.deepEqual(unclaimedAmounts("SUB TOTAL 50,000\nDISKON 5,000\nTAX 4,500\nTOTAL 49,500"), []);
+  // With tax null the gap could be the tax itself, so it stays unclaimed (cord-test-0028).
+  assert.deepEqual(unclaimedAmounts("Sub Total 369,000\nService 18,450\nVAT 38,745\nTOTAL 426,195").map((u) => u.amount), [18450, 38745]);
+  // Item lines above the first label are the item-sum check's, not unclaimed.
+  assert.deepEqual(unclaimedAmounts("NASI 30,000\nTEH 5,000\nTOTAL 35,000"), []);
 });
 
 test("items and tax that miss the total lower every field, and an unchecked receipt is not a pass", () => {

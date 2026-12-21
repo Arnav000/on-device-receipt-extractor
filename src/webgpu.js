@@ -60,8 +60,10 @@ function binarise(tf, img) {
   return new tf.RawImage(data, grey.width, grey.height, 1).rgb();
 }
 
-// The same page three ways. A field that changes between them gets low confidence
-// (combineRenderings in record.js); resampling one rendering only repeats the model's mistakes.
+// The same page three ways. Fields come from the first; the other two only feed the
+// agreement figure combineRenderings (record.js) reports for analysis, which no longer
+// counts toward confidence: a parser miss repeats on every rendering. They triple the reading
+// time, so they can go once that analysis is done.
 const RESCALE = 0.75;
 async function renderings(tf, img) {
   const page = await capPixels(img);

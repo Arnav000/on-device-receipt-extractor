@@ -51,20 +51,33 @@ function lineAmount(line) {
 // Returns null when no field is claimed: a looping or unlabelled transcript is not a usable
 // answer and must lower confidence, not count as a confident all-null record.
 export function recordFromLines(text) {
+  return readLines(text).record;
+}
+
+// recordFromLines, plus which lines it read: the index of every line whose amount filled a
+// field (the labelled line, or the next line when the label stood alone). record is null when
+// no field was claimed.
+function readLines(text) {
   const lines = String(text).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   const labelOf = (line) => LINE_LABELS.find(([, re]) => re.test(line))?.[0];
   const record = Object.fromEntries(FIELDS.map((f) => [f, null]));
+  const used = new Set();
   let claimed = false;
   lines.forEach((line, i) => {
     const field = labelOf(line);
     if (!field || record[field] !== null) return;
     const next = lines[i + 1];
-    const amount = lineAmount(line) ?? (next && !labelOf(next) ? lineAmount(next) : null);
-    if (amount === null) return;
+    let amount = lineAmount(line);
+    used.add(i);
+    if (amount === null && next && !labelOf(next)) {
+      amount = lineAmount(next);
+      if (amount !== null) used.add(i + 1);
+    }
+    if (amount === null) return used.delete(i);
     record[field] = amount;
     claimed = true;
   });
-  return claimed ? record : null;
+  return { lines, record: claimed ? record : null, used, firstLabelled: lines.findIndex(labelOf) };
 }
 
 // An item price: the last number on a line, negative when printed with a leading minus
@@ -162,31 +175,98 @@ export function combineSamples(rawSamples) {
   return { fields, checks, samples: rawSamples.length, parsed: parsed.length };
 }
 
-// One confidence per field from two signals that can disagree with the model, where resampling
-// a near-deterministic OCR model only agrees with its own mistakes:
-//   rendering agreement: the share of renderings (the page at its own scale, rescaled,
-//     binarised) whose transcript gives the same value for the field as the first one does.
-//     An unusable transcript agrees with nothing.
-//   arithmetic factor, for every field on the receipt: 1 when the item lines and tax come to the
-//     total, 0.5 when that can't be checked (no item lines, no total), 0.25 when it fails.
-// confidence = rendering agreement x arithmetic factor. The reported value is the first
-// rendering's. With no usable first transcript every field is null with confidence 0.
+// Unconsumed content: amounts the transcript holds that no extracted field accounts for.
+// 8 of the 10 validation errors under the previous confidence were fields left null because the
+// parser didn't know the line's label. Such a miss reads the same on every rendering and can
+// pass the item-sum check (a null field drops out of the sum), but it leaves its amount behind
+// in the transcript, unread.
+//
+// An amount: a number on a line, after percentages ("10%") and an "Rp" prefix are removed,
+// that looks like money: digits grouped in threes ("10,091", "1.250.000"), or a plain number of
+// at least 100 that is a whole multiple of 100 ("50000"). So a queue number, a quantity, a
+// date part or a printed 0 is not an amount.
+//
+// Only lines from the first labelled line down count; the priced lines above it are the items,
+// which the item-sum check already reads. An amount there is claimed when:
+//   - it sits on a line that filled a field (or is the next line a lone label took its amount
+//     from), or
+//   - it equals an extracted field's value: a repeat of an amount already read, such as
+//     "Card Payment 50,000" under "Total 50,000", or
+//   - subtotal, tax and total were all extracted and it is the gap between them, a service
+//     charge or discount: |subtotal ± amount + tax - total| within the item-sum tolerance
+//     (1% of the total). When tax is null the gap could be the tax itself, so it stays unclaimed.
+// A receipt whose transcript was fully read has no unclaimed amount, so it raises no flag.
+function moneyAmounts(line) {
+  const cleaned = line.replace(/\d+([.,]\d+)?\s*%/g, "").replace(/\bRp\.?\s*/gi, " ");
+  return (cleaned.match(/(?<![A-Za-z\d])\d[\d.,]*/g) ?? []).flatMap((token) => {
+    const digits = token.replace(/[.,]+$/, "");
+    const grouped = /^\d{1,3}([.,]\d{3})+([.,]\d{2})?$/.test(digits);
+    const amount = normalizeAmount(digits);
+    return amount !== null && (grouped || (amount >= 100 && amount % 100 === 0)) ? [amount] : [];
+  });
+}
+
+export function unclaimedAmounts(text) {
+  const { lines, record, used, firstLabelled } = readLines(text);
+  if (record === null) return [];
+  const values = new Set(FIELDS.map((f) => record[f]).filter((v) => v !== null));
+  const { subtotal, tax, total } = record;
+  const gapCheckable = subtotal !== null && tax !== null && total !== null;
+  const tolerance = gapCheckable ? Math.max(0.01 * Math.abs(total), 1) : 0;
+  const isGap = (a) => gapCheckable && (Math.abs(subtotal + a + tax - total) <= tolerance || Math.abs(subtotal - a + tax - total) <= tolerance);
+  const out = [];
+  lines.forEach((line, i) => {
+    if (i < firstLabelled || used.has(i)) return;
+    for (const amount of moneyAmounts(line)) if (!values.has(amount) && !isGap(amount)) out.push({ line: i, amount });
+  });
+  return out;
+}
+
+// One confidence per field (rule below). The rendering-agreement signal of commit 1df6a8e no
+// longer counts: on 50 validation receipts it marked down 0 of the 10 wrong fields and 62 of
+// the 240 right ones, because a parser miss repeats on every rendering. agreement is still
+// computed and returned for analysis.
+//
+// confidence = arithmetic factor x blank factor
+//   arithmetic factor, for every field on the receipt (unchanged): 1 when the item lines and
+//     tax come to the total, 0.5 when that can't be checked (no item lines, no total), 0.25
+//     when it fails.
+//   blank factor, for a field that came back null:
+//     1 when the transcript has no unclaimed amount. Every amount on the receipt is accounted
+//       for, so nothing was left for this field: the receipt lacks it. Many receipts
+//       genuinely print no subtotal, tax, cash or change, and they keep full confidence.
+//     BLANK_WITH_UNCLAIMED when it has one. The transcript then holds an amount no field read,
+//       next to a field with no amount: the signature of a label the parser didn't know.
+//   A field with a value has blank factor 1. Agreement between renderings is no evidence for
+//   a null: a missed label gives the same null on every rendering.
+// The reported value is the first rendering's. With no usable first transcript (no labelled
+// amount) every field is null with confidence 0, as before.
+//
+// BLANK_WITH_UNCLAIMED = 0.5. With an unclaimed amount on the receipt, the transcript is
+// equally consistent with the field being absent (the amount is some other charge) and with it
+// having been missed (the amount is the field's), and nothing in it favours one reading, so
+// the blank is given even odds. Below 1 the value only sets calibration; the review order comes
+// from the product with the arithmetic factor.
 export const ARITHMETIC_FACTOR = { pass: 1, unchecked: 0.5, fail: 0.25 };
+export const BLANK_WITH_UNCLAIMED = 0.5;
 
 export function combineRenderings(transcripts) {
   const records = transcripts.map(recordFromLines);
   const [base] = records;
   const arithmetic = arithmeticCheck(transcripts[0], base);
   const factor = ARITHMETIC_FACTOR[arithmetic.status];
+  const unclaimed = unclaimedAmounts(transcripts[0]);
   const fields = {};
   for (const f of FIELDS) {
     const value = base?.[f] ?? null;
-    const agree = base === null ? 0 : records.filter((r) => r !== null && r[f] === value).length / records.length;
-    fields[f] = { value, confidence: agree * factor, agreement: agree };
+    const agreement = base === null ? 0 : records.filter((r) => r !== null && r[f] === value).length / records.length;
+    const blank = value === null && unclaimed.length > 0 ? BLANK_WITH_UNCLAIMED : 1;
+    fields[f] = { value, confidence: base === null ? 0 : factor * blank, agreement, blankSuspect: blank < 1 };
   }
   return {
     fields,
     arithmetic,
+    unclaimed: unclaimed.map((u) => u.amount),
     checks: base ? crossChecks(base) : [],
     samples: transcripts.length,
     parsed: records.filter(Boolean).length,
