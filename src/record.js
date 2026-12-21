@@ -26,45 +26,81 @@ export function parseRecord(raw) {
   return record;
 }
 
-// Labels CORD's Indonesian receipts print for each field, checked in this order so that
-// "SUB TOTAL" is not read as a total and "Total Tax Included" is read as tax.
+// Labels CORD's Indonesian receipts print for each field.
 //
 // A label goes in only when a development or test receipt prints it. The comment above each
 // field names the receipt behind each label ("t" is cord-test, "v" is cord-validation). Where
 // the transcript differs from the print, the printed form is in brackets: GLM-OCR confuses I,
 // l and 1. PPN is the one label no receipt here prints; it was in the first version.
-const LINE_LABELS = [
+const FIELD_LABELS = {
   // SUBTTL t05, SUB-TOTAL t32, SUB. TOTAL t29, SUB_TOTAL t04 (transcribed SUB TOTAL).
   // NET SALES t19, Net Total v21, NETL / NETI / NET1 AMT v05 [NETT AMT].
   // ITEMS:13 561,800 t38, also t36, v47: the item count, then the sum of the items. With no
   // amount after the count (v04) it is not a label, or the count would be read as the amount.
-  ["subtotal", /\bSUB[\s._-]*(TOTAL|TTL)\b|\bNET[TLI1]?\s+(SALES|TOTAL|AMT)\b|^ITEMS\s*:\s*\d+(?=\s+\d)/i],
+  subtotal: /\bSUB[\s._-]*(TOTAL|TTL)\b|\bNET[TLI1]?\s+(SALES|TOTAL|AMT)\b|^ITEMS\s*:\s*\d+(?=\s+\d)/,
   // PB-1 t05, PBI t07 and t14 [PB1], P.Rest t42 and v48 (restaurant tax), VAT t28.
-  ["tax", /\b(TAX|PB\s*-?\s*[1I]|P\.\s*REST|VAT|PPN|PAJAK)\b/i],
+  tax: /\b(TAX|PB\s*-?\s*[1I]|P\.\s*REST|VAT|PPN|PAJAK)\b/,
   // AMOUNT DUE t19. DUE t49, only at the start of a line: CHANGE DUE (t10) is change.
   // Not totals: TOTAL DISC t00, TOTAL ITEM and TOTAL QTY t39, Total quantity t47.
-  ["total", /\b(GRAND\s*)?TOTAL\b(?!\s*(QTY|QUANTITY|ITEM|DISC))|\bAMOUNT\s+DUE\b|^DUE\b/i],
+  total: /\b(GRAND\s*)?TOTAL\b(?!\s*(QTY|QUANTITY|ITEM|DISC))|\bAMOUNT\s+DUE\b|^DUE\b/,
   // Tuna1 t34 [Tunai], Tunal v29 [Tunai]. CHARGE5 t27 [CHARGES], only at the start of a line:
   // "Service charge" (t38) is not a payment. It is the weakest label here, since the receipt
   // doesn't say whether CHARGES was cash or card; CORD tags it cash.
-  ["cash", /\b(CASH|TUNA[IL1])\b|^CHARGE[S5]\b/i],
-  // CHANGED t32, Kemball v48 [Kembali].
-  ["change", /\b(CHANGED?|KEMBAL[IL](AN)?)\b/i],
-];
+  cash: /\b(CASH|TUNA[IL1])\b|^CHARGE[S5]\b/,
+  // CHANGED t32, CHANGE DUE t10, Kemball v48 [Kembali].
+  change: /\b(CHANGED?|KEMBAL[IL](AN)?)\b/,
+};
 
-// The last amount on a line, ignoring percentages like "(10%)" and a currency prefix like "Rp38.000".
+// Every label in one pattern, one named group per field. Matches run left to right without
+// overlapping, so "SUB TOTAL" is a subtotal and leaves no TOTAL behind.
+const ANY_LABEL = new RegExp(FIELDS.map((f) => `(?<${f}>${FIELD_LABELS[f].source})`).join("|"), "gi");
+
+// Lines that show a payment by card or e-wallet, which fills no field. CARD v06, KARTU v11,
+// VISA v21, DEBIT t17, DEBET t24, EDC t29, GOPAY v12, GO-PAY v32.
+const PAYMENT = /\b(CARD|KARTU|VISA|DEBIT|DEBET|EDC|GO-?PAY)\b/i;
+
+// The last amount in a piece of text, ignoring percentages like "(10%)" and a currency prefix like "Rp38.000".
 function lineAmount(line) {
   const numbers = line.replace(/\d+([.,]\d+)?\s*%/g, "").replace(/\bRp\.?\s*/gi, " ").match(/(?<![A-Za-z\d])\d[\d.,]*/g);
   if (!numbers) return null;
   return normalizeAmount(numbers.at(-1).replace(/[.,]+$/, ""));
 }
 
+// The labels on a line, each with the amount printed between it and the next label, so
+// "Pay Cash 50,000 Change:8,000" gives cash and change their own amounts (v47, t36). A label
+// with no amount before the next one only qualifies it: "Cash CHANGE -4,500" (v13) and
+// "Total Kembalian 0" (t12) are change, "Total Tax Included: Rp15000.00" (t43) is tax.
+function readLabels(line) {
+  const hits = [...line.matchAll(ANY_LABEL)];
+  return hits.map((hit, k) => ({
+    field: FIELDS.find((f) => hit.groups[f] !== undefined),
+    grand: /^GRAND/i.test(hit[0]),
+    amount: lineAmount(line.slice(hit.index + hit[0].length, hits[k + 1]?.index)),
+  }));
+}
+
+// The amount a label standing alone takes from the line below it, or null. A payment line keeps
+// one amount for the payment itself, so it has one to give only when it shows two: "GRAND TOTAL"
+// above "~BCA EDC [145,900] 145,900" (t29).
+function amountBelow(line) {
+  if (line === undefined || readLabels(line).length > 0) return null;
+  if (PAYMENT.test(line) && moneyAmounts(line).length < 2) return null;
+  return lineAmount(line);
+}
+
 // Turn a model's transcript of a receipt's printed lines into a record. A field is null when
 // no transcribed line carries its label with an amount, so null comes from what the model
 // transcribed, not from the model choosing to write null or 0. A label claims its field only
-// with an amount on its line or, when alone, on the next line; so a preamble like "from the
-// first subtotal line down:" claims nothing. The first claim wins (LABELLING.md rule 3).
-// Returns null when no field is claimed: a looping or unlabelled transcript is not a usable
+// with an amount after it on its line or, when alone, on the next line; so a preamble like
+// "from the first subtotal line down:" claims nothing. The first claim wins (LABELLING.md
+// rule 3), with two exceptions for the total:
+//   - GRAND TOTAL is the bill. A plain TOTAL above it is the amount before tax or charges, so it
+//     becomes the subtotal unless the receipt printed one (t13).
+//   - A total below a payment line that repeats the payment's amount is not taken. The bill is
+//     printed above what paid it; on t39 the total's own amount is cut off in the photo and the
+//     transcript copies the card payment into its place. Being below a card line is not enough:
+//     v07 prints a "Club Card" discount above its total.
+// Returns null when no label has an amount: a looping or unlabelled transcript is not a usable
 // answer and must lower confidence, not count as a confident all-null record.
 export function recordFromLines(text) {
   return readLines(text).record;
@@ -72,28 +108,40 @@ export function recordFromLines(text) {
 
 // recordFromLines, plus which lines it read: the index of every line whose amount filled a
 // field (the labelled line, or the next line when the label stood alone). record is null when
-// no field was claimed.
+// no label has an amount.
 function readLines(text) {
   const lines = String(text).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  const labelOf = (line) => LINE_LABELS.find(([, re]) => re.test(line))?.[0];
   const record = Object.fromEntries(FIELDS.map((f) => [f, null]));
   const used = new Set();
-  let claimed = false;
+  const payments = new Set();
+  let usable = false;
+  let totalIsGrand = false;
   lines.forEach((line, i) => {
-    const field = labelOf(line);
-    if (!field || record[field] !== null) return;
-    const next = lines[i + 1];
-    let amount = lineAmount(line);
-    used.add(i);
-    if (amount === null && next && !labelOf(next)) {
-      amount = lineAmount(next);
-      if (amount !== null) used.add(i + 1);
+    const labels = readLabels(line);
+    if (labels.length === 0) {
+      if (PAYMENT.test(line)) payments.add(lineAmount(line));
+      return;
     }
-    if (amount === null) return used.delete(i);
-    record[field] = amount;
-    claimed = true;
+    let claims = labels.filter((l) => l.amount !== null);
+    const alone = claims.length === 0;
+    if (alone) claims = [{ ...labels.at(-1), amount: amountBelow(lines[i + 1]) }].filter((l) => l.amount !== null);
+    for (const { field, grand, amount } of claims) {
+      usable = true;
+      if (field === "total") {
+        if (payments.has(amount)) continue;
+        if (grand && !totalIsGrand) {
+          record.subtotal ??= record.total;
+          record.total = null;
+          totalIsGrand = true;
+        }
+      }
+      if (record[field] !== null) continue;
+      record[field] = amount;
+      used.add(i);
+      if (alone) used.add(i + 1);
+    }
   });
-  return { lines, record: claimed ? record : null, used, firstLabelled: lines.findIndex(labelOf) };
+  return { lines, record: usable ? record : null, used, firstLabelled: lines.findIndex((l) => readLabels(l).length > 0) };
 }
 
 // An item price: the last number on a line, negative when printed with a leading minus
@@ -120,8 +168,7 @@ function itemAmount(line) {
 // Returns the sum of their prices, or null when there is no priced line there.
 export function itemsSum(text) {
   const lines = String(text).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  const labelOf = (line) => LINE_LABELS.find(([, re]) => re.test(line))?.[0];
-  const firstLabelled = lines.findIndex(labelOf);
+  const firstLabelled = lines.findIndex((l) => readLabels(l).length > 0);
   const above = firstLabelled === -1 ? [] : lines.slice(0, firstLabelled);
   const prices = above.map(itemAmount).filter((a) => a !== null);
   return prices.length === 0 ? null : prices.reduce((a, b) => a + b, 0);

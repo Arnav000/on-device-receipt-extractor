@@ -161,6 +161,51 @@ test("lines that resemble the added labels claim nothing", () => {
   assert.equal(recordFromLines("Total quantity 3\nCASH 63,000.00").total, null);
 });
 
+test("each label on a line takes the amount printed after it", () => {
+  // cord-validation-0047, cord-test-0036.
+  assert.deepEqual(recordFromLines("ITEMS:1 42,000\nTotal..... 42,000\nPay Cash 50,000 Change:8,000"),
+    { subtotal: 42000, tax: null, total: 42000, cash: 50000, change: 8000 });
+  // cord-validation-0013: "Cash" only qualifies CHANGE. The CASH line above it is the payment.
+  assert.deepEqual(recordFromLines("Total 45,500\nCASH 50,000\nCash CHANGE -4,500"),
+    { subtotal: null, tax: null, total: 45500, cash: 50000, change: 4500 });
+  assert.equal(recordFromLines("Cash CHANGE -4,500").cash, null);
+  // cord-test-0012: a printed 0, on a line that also says Total.
+  assert.deepEqual(recordFromLines("TOTAL (2 item) 120,000\nCC.Visa.BCA 120,000\nTotal Kembalian 0"),
+    { subtotal: null, tax: null, total: 120000, cash: null, change: 0 });
+});
+
+test("GRAND TOTAL is the bill, and a plain TOTAL above it is the subtotal", () => {
+  // cord-test-0013.
+  assert.deepEqual(recordFromLines("TOTAL 46.636\nDFP 46.636\nTAX 10.00 % 4.664\nGRAND TOTAL 51.300\nTUNAI 52.000\nKEMBALI 700"),
+    { subtotal: 46636, tax: 4664, total: 51300, cash: 52000, change: 700 });
+  // A printed subtotal keeps its own amount, and a second GRAND TOTAL changes nothing.
+  assert.deepEqual(recordFromLines("SUB TOTAL 40,000\nTOTAL 44,000\nGRAND TOTAL 45,000\nGRAND TOTAL 1,000"),
+    { subtotal: 40000, tax: null, total: 45000, cash: null, change: null });
+});
+
+test("a payment line's amount is not read as the total", () => {
+  // cord-test-0039: the amount after TOTAL HRG is cut off in the photo, and the transcript
+  // repeats the card payment there. It stays blank, and flagged, instead of a confident total.
+  const cutOff = "TOTAL ITEM : 3\nTOTAL QTY : 30\nDAYAL CREDIT CARD : 3,113,800\nTOTAL MAR : 3,113,800";
+  const out = combineRenderings([cutOff]);
+  assert.equal(out.fields.total.value, null);
+  assert.equal(out.fields.total.confidence, BLANK_WITH_UNCLAIMED);
+  // cord-validation-0007: a card line that is a discount doesn't stop the total below it.
+  assert.equal(recordFromLines("CP 360 Club Card -9,545\nSubTotal: 63,636\nTotal: 59,500").total, 59500);
+  // cord-test-0029: GRAND TOTAL's amount sits on the card line, next to the card's own.
+  assert.equal(recordFromLines("GRAND TOTAL\n~BCA EDC [145,900] 145,900").total, 145900);
+  // The same line with only the card's own amount has none to give.
+  assert.equal(recordFromLines("SUB. TOTAL 132,636\nGRAND TOTAL\n~BCA EDC [145,900]").total, null);
+});
+
+test("a label whose amount is missing gives an absent field, never 0", () => {
+  // cord-validation-0002, cord-validation-0023, cord-test-0009, and a lone label at the end.
+  for (const line of ["10% Tax Included", "PAJAK 10%", "TAX (0 %)", "TAX", "TAX -", "TAX Rp"])
+    assert.equal(recordFromLines(`TOTAL 20,000\n${line}`).tax, null, line);
+  // cord-validation-0003 prints PB1 0: a real zero.
+  assert.equal(recordFromLines("TOTAL 28,000\nPB1 0").tax, 0);
+});
+
 test("rendering disagreement is reported but no longer lowers confidence", () => {
   const page = "COFFEE 20.000\nTOTAL 20.000\nCASH 50.000\nCHANGE 30.000";
   const misread = "COFFEE 20.000\nTOTAL 20.000\nCASH 50.000\nCHANGE 38.000";
