@@ -64,3 +64,32 @@ On `cord-test-0000`, where Qwen3-VL looped on `60.000`, GLM-OCR transcribed ever
 The label fixes (SUBTTL, PB-1, NET SALES, AMOUNT DUE, GRANDTOTAL, CHANGED, an `Rp` prefix, "Total Tax Included" read as tax) came from reading the test run's misses, so the rescored test figure, 0.920, is tuned on its own data. The validation figure, 0.960, is the honest one: the parser was frozen before that run, and the validation labels were hand-checked against the images (`data/cord/validation/label_check.md`, 250 of 250 agree). Two caveats: validation 0027 and 0044 are the same image, and 0016 and 0038 are two photos of one receipt, so they count twice.
 
 What the curve shows now: review buys little. Most remaining errors come with confidence 1.0, because GLM-OCR transcribes the same way on all three samples and the parser misses the same label every time (`webgpu-glmocr-validation-50x3/curve.csv`: 0.960 at no review, 0.970 at 8% review). Sampling agreement measured the old model's instability; with a stable OCR model, the errors it needs to catch are parser misses, which agreement cannot see. The cross-field checks (total ≥ subtotal and the others) are the signal that can still catch them.
+
+## Confidence that can disagree with the model
+
+Sampling GLM-OCR three times made it agree with its own mistakes: on `webgpu-glmocr-validation-50x3` the wrong fields came back with confidence 1.0 and review bought almost nothing. Commit `1df6a8e` replaces resampling with two signals (rule in `combineRenderings`, `src/record.js`):
+
+- **Rendering agreement.** Each receipt is read three times with greedy decoding: at its own scale (capped at about 0.5 MP), rescaled to 75%, and binarised at Otsu's threshold. A field's agreement is the share of the three transcripts that give the first one's value; an unusable transcript agrees with nothing.
+- **Arithmetic.** The item lines (priced lines above the first labelled line; unit-price, barcode-led and non-money numbers skipped; discounts subtracted) plus tax must come to the total within 1%, or the items alone must (tax already in the prices). A failed cross-field check also fails it. No tax line means tax 0. No item lines or no total means *unchecked*, which is not a pass. Factor for every field on the receipt: pass 1, unchecked 0.5, fail 0.25.
+- **Combined:** confidence = agreement x arithmetic factor. The reported value is the first rendering's.
+
+The item-line reader and the "tax included" form of the cross-field check were developed on the test split's GLM-OCR transcripts only. The field parser (`recordFromLines`) did not change. The 50 validation receipts were then run once, and only aggregate counts were read from the result (`node eval/signals.mjs`); no validation miss was looked at.
+
+`webgpu-glmocr-validation-renderings`: 50 validation receipts x 3 renderings, 2095 s. Field accuracy with no review 0.960 (8 null for an amount, 2 wrong amounts, the same counts as before). Review takes the lowest-confidence receipts first, round(share x 50) of them; receipts tied at the cut count by their expected value (`accuracyAtReviewShares` in `eval/curve.mjs`). Accuracy is over the receipts kept.
+
+| Confidence | 0% | 5% (3 receipts) | 10% (5) | 20% (10) |
+| --- | --- | --- | --- | --- |
+| self-consistency, 3 samples at T 0.7 (`webgpu-glmocr-validation-50x3`) | 0.960 | 0.964 | 0.970 | 0.970 |
+| **combined: rendering agreement x arithmetic** | 0.960 | 0.962 | 0.960 | 0.970 |
+| rendering agreement alone | 0.960 | 0.962 | 0.963 | 0.960 |
+| arithmetic alone | 0.960 | 0.964 | 0.967 | 0.975 |
+
+**The curve does not rise.** At 20% review the combined confidence keeps 0.970: 10 receipts reviewed take out 4 of the 10 wrong fields, where 10 receipts chosen at random would take out 2 on average. That is no better than the self-consistency it replaces. Calibration got worse (ECE 0.257, from 0.057), because correct fields now carry lower confidence.
+
+Which signal failed, and how it shows:
+
+- **Rendering agreement failed outright.** It marked 0 of the 10 wrong fields below 1, and 62 of the 240 right ones. On 22 of the 50 receipts some field changed between renderings, and every one of those changes landed on a field the first rendering had right. 8 of the 10 errors are fields left null, and they stay null in all three renderings. A label the parser doesn't know is missed the same way however the page is drawn, so perturbing the input cannot make those errors disagree.
+- **Arithmetic is a weak signal, not no signal.** It failed 3 of the 6 receipts that have a wrong field, and 9 of the 44 receipts that are entirely right (7 where items and tax don't meet the total, 2 where a cross-field check fails). It passed the other 3 receipts with wrong fields: a field left null drops out of the sum, so items + tax can still meet the total. Alone it gives the best tail (0.975 at 20%), but 9 false alarms among 44 receipts crowd the review budget.
+- **Combining made it worse than arithmetic alone**, because rendering noise on correct fields pushes clean receipts into review ahead of the arithmetic failures.
+
+Nothing was adjusted after this run.
