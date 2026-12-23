@@ -1,0 +1,507 @@
+{
+  "committed": {
+    "flaggedReceipts": 12,
+    "wrongFlagged": 11,
+    "rightFlagged": 15,
+    "curve": [
+      {
+        "share": 0,
+        "k": 0,
+        "accuracy": {
+          "point": 0.942,
+          "lo": 0.916,
+          "hi": 0.966,
+          "undefinedDraws": 0
+        },
+        "wrongReviewed": 0,
+        "randomWrongReviewed": 0,
+        "randomSelection": false
+      },
+      {
+        "share": 0.05,
+        "k": 5,
+        "accuracy": {
+          "point": 0.9504306220095693,
+          "lo": 0.9225256578947368,
+          "hi": 0.974970760233918,
+          "undefinedDraws": 0
+        },
+        "wrongReviewed": 5.454545454545455,
+        "randomWrongReviewed": 1.4500000000000002,
+        "randomSelection": false
+      },
+      {
+        "share": 0.1,
+        "k": 10,
+        "accuracy": {
+          "point": 0.9628282828282828,
+          "lo": 0.9339654528478059,
+          "hi": 0.9844444444444445,
+          "undefinedDraws": 0
+        },
+        "wrongReviewed": 12.272727272727273,
+        "randomWrongReviewed": 2.9000000000000004,
+        "randomSelection": false
+      },
+      {
+        "share": 0.2,
+        "k": 20,
+        "accuracy": {
+          "point": 0.9681818181818181,
+          "lo": 0.9444395833333333,
+          "hi": 0.9870967741935485,
+          "undefinedDraws": 0
+        },
+        "wrongReviewed": 16.272727272727273,
+        "randomWrongReviewed": 5.800000000000001,
+        "randomSelection": true
+      },
+      {
+        "share": 0.5,
+        "k": 50,
+        "accuracy": {
+          "point": 0.9681818181818183,
+          "lo": 0.9444444444444444,
+          "hi": 0.9870967741935485,
+          "undefinedDraws": 0
+        },
+        "wrongReviewed": 21.045454545454547,
+        "randomWrongReviewed": 14.5,
+        "randomSelection": true
+      }
+    ],
+    "ece": {
+      "point": 0.04699999999999998,
+      "lo": 0.024000000000000042,
+      "hi": 0.07902499999999969,
+      "undefinedDraws": 0
+    },
+    "reliability": [
+      {
+        "lo": 0,
+        "hi": 0.1,
+        "n": 5,
+        "meanConfidence": 0,
+        "accuracy": 1
+      },
+      {
+        "lo": 0.5,
+        "hi": 0.6,
+        "n": 21,
+        "meanConfidence": 0.5,
+        "accuracy": 0.47619047619047616
+      },
+      {
+        "lo": 0.9,
+        "hi": 1,
+        "n": 474,
+        "meanConfidence": 1,
+        "accuracy": 0.9620253164556962
+      }
+    ]
+  },
+  "agreement": {
+    "flaggedReceipts": 52,
+    "wrongFlagged": 11,
+    "rightFlagged": 167,
+    "curve": [
+      {
+        "share": 0,
+        "k": 0,
+        "accuracy": {
+          "point": 0.942,
+          "lo": 0.916,
+          "hi": 0.966,
+          "undefinedDraws": 0
+        },
+        "wrongReviewed": 0,
+        "randomWrongReviewed": 0,
+        "randomSelection": false
+      },
+      {
+        "share": 0.05,
+        "k": 5,
+        "accuracy": {
+          "point": 0.9454251012145749,
+          "lo": 0.9178947368421052,
+          "hi": 0.9697607655502393,
+          "undefinedDraws": 0
+        },
+        "wrongReviewed": 3.076923076923077,
+        "randomWrongReviewed": 1.4500000000000002,
+        "randomSelection": false
+      },
+      {
+        "share": 0.1,
+        "k": 10,
+        "accuracy": {
+          "point": 0.9509401709401709,
+          "lo": 0.9225730994152046,
+          "hi": 0.9755555555555555,
+          "undefinedDraws": 0
+        },
+        "wrongReviewed": 6.923076923076923,
+        "randomWrongReviewed": 2.9000000000000004,
+        "randomSelection": false
+      },
+      {
+        "share": 0.2,
+        "k": 20,
+        "accuracy": {
+          "point": 0.9552631578947368,
+          "lo": 0.9257754049111808,
+          "hi": 0.9802276884700666,
+          "undefinedDraws": 0
+        },
+        "wrongReviewed": 11.105263157894736,
+        "randomWrongReviewed": 5.800000000000001,
+        "randomSelection": false
+      },
+      {
+        "share": 0.5,
+        "k": 50,
+        "accuracy": {
+          "point": 0.9505263157894738,
+          "lo": 0.9092307692307693,
+          "hi": 0.9851851851851852,
+          "undefinedDraws": 0
+        },
+        "wrongReviewed": 16.63157894736842,
+        "randomWrongReviewed": 14.5,
+        "randomSelection": false
+      }
+    ],
+    "ece": {
+      "point": 0.15199999999999964,
+      "lo": 0.11666666666666642,
+      "hi": 0.18933333333333283,
+      "undefinedDraws": 0
+    },
+    "reliability": [
+      {
+        "lo": 0,
+        "hi": 0.1,
+        "n": 5,
+        "meanConfidence": 0,
+        "accuracy": 1
+      },
+      {
+        "lo": 0.3,
+        "hi": 0.4,
+        "n": 19,
+        "meanConfidence": 0.3333333333333332,
+        "accuracy": 0.8947368421052632
+      },
+      {
+        "lo": 0.6,
+        "hi": 0.7,
+        "n": 154,
+        "meanConfidence": 0.6666666666666679,
+        "accuracy": 0.9415584415584416
+      },
+      {
+        "lo": 0.9,
+        "hi": 1,
+        "n": 322,
+        "meanConfidence": 1,
+        "accuracy": 0.9440993788819876
+      }
+    ]
+  },
+  "committed x agreement": {
+    "flaggedReceipts": 56,
+    "wrongFlagged": 18,
+    "rightFlagged": 174,
+    "curve": [
+      {
+        "share": 0,
+        "k": 0,
+        "accuracy": {
+          "point": 0.942,
+          "lo": 0.916,
+          "hi": 0.966,
+          "undefinedDraws": 0
+        },
+        "wrongReviewed": 0,
+        "randomWrongReviewed": 0,
+        "randomSelection": false
+      },
+      {
+        "share": 0.05,
+        "k": 5,
+        "accuracy": {
+          "point": 0.9461654135338347,
+          "lo": 0.9188300438596492,
+          "hi": 0.9703397129186602,
+          "undefinedDraws": 0
+        },
+        "wrongReviewed": 3.4285714285714284,
+        "randomWrongReviewed": 1.4500000000000002,
+        "randomSelection": false
+      },
+      {
+        "share": 0.1,
+        "k": 10,
+        "accuracy": {
+          "point": 0.9526984126984127,
+          "lo": 0.9244444444444444,
+          "hi": 0.9777777777777777,
+          "undefinedDraws": 0
+        },
+        "wrongReviewed": 7.714285714285715,
+        "randomWrongReviewed": 2.9000000000000004,
+        "randomSelection": false
+      },
+      {
+        "share": 0.2,
+        "k": 20,
+        "accuracy": {
+          "point": 0.9720833333333333,
+          "lo": 0.9397616071428572,
+          "hi": 0.9925,
+          "undefinedDraws": 0
+        },
+        "wrongReviewed": 17.833333333333336,
+        "randomWrongReviewed": 5.800000000000001,
+        "randomSelection": false
+      },
+      {
+        "share": 0.5,
+        "k": 50,
+        "accuracy": {
+          "point": 0.9732571428571428,
+          "lo": 0.9374036036036036,
+          "hi": 0.999225806451613,
+          "undefinedDraws": 0
+        },
+        "wrongReviewed": 22.314285714285713,
+        "randomWrongReviewed": 14.5,
+        "randomSelection": false
+      }
+    ],
+    "ece": {
+      "point": 0.14266666666666636,
+      "lo": 0.1106666666666665,
+      "hi": 0.18233333333333288,
+      "undefinedDraws": 0
+    },
+    "reliability": [
+      {
+        "lo": 0,
+        "hi": 0.1,
+        "n": 5,
+        "meanConfidence": 0,
+        "accuracy": 1
+      },
+      {
+        "lo": 0.3,
+        "hi": 0.4,
+        "n": 26,
+        "meanConfidence": 0.33333333333333326,
+        "accuracy": 0.7692307692307693
+      },
+      {
+        "lo": 0.5,
+        "hi": 0.6,
+        "n": 14,
+        "meanConfidence": 0.5,
+        "accuracy": 0.5
+      },
+      {
+        "lo": 0.6,
+        "hi": 0.7,
+        "n": 147,
+        "meanConfidence": 0.6666666666666676,
+        "accuracy": 0.9659863945578231
+      },
+      {
+        "lo": 0.9,
+        "hi": 1,
+        "n": 308,
+        "meanConfidence": 1,
+        "accuracy": 0.9642857142857143
+      }
+    ]
+  },
+  "committed, agreement breaks ties": {
+    "flaggedReceipts": 56,
+    "wrongFlagged": 18,
+    "rightFlagged": 174,
+    "curve": [
+      {
+        "share": 0,
+        "k": 0,
+        "accuracy": {
+          "point": 0.942,
+          "lo": 0.916,
+          "hi": 0.966,
+          "undefinedDraws": 0
+        },
+        "wrongReviewed": 0,
+        "randomWrongReviewed": 0,
+        "randomSelection": false
+      },
+      {
+        "share": 0.05,
+        "k": 5,
+        "accuracy": {
+          "point": 0.952421052631579,
+          "lo": 0.9242105263157895,
+          "hi": 0.9768421052631578,
+          "undefinedDraws": 0
+        },
+        "wrongReviewed": 6.4,
+        "randomWrongReviewed": 1.4500000000000002,
+        "randomSelection": false
+      },
+      {
+        "share": 0.1,
+        "k": 10,
+        "accuracy": {
+          "point": 0.9637037037037037,
+          "lo": 0.9355555555555556,
+          "hi": 0.985,
+          "undefinedDraws": 0
+        },
+        "wrongReviewed": 12.666666666666666,
+        "randomWrongReviewed": 2.9000000000000004,
+        "randomSelection": false
+      },
+      {
+        "share": 0.2,
+        "k": 20,
+        "accuracy": {
+          "point": 0.9738888888888888,
+          "lo": 0.9475,
+          "hi": 0.9927421370967743,
+          "undefinedDraws": 0
+        },
+        "wrongReviewed": 18.555555555555557,
+        "randomWrongReviewed": 5.800000000000001,
+        "randomSelection": false
+      },
+      {
+        "share": 0.5,
+        "k": 50,
+        "accuracy": {
+          "point": 0.9732571428571428,
+          "lo": 0.9374036036036036,
+          "hi": 0.999225806451613,
+          "undefinedDraws": 0
+        },
+        "wrongReviewed": 22.314285714285713,
+        "randomWrongReviewed": 14.5,
+        "randomSelection": false
+      }
+    ],
+    "ece": {
+      "point": 0.04687433333333037,
+      "lo": 0.023905791666664462,
+      "hi": 0.07892483333333057,
+      "undefinedDraws": 0
+    },
+    "reliability": [
+      {
+        "lo": 0,
+        "hi": 0.1,
+        "n": 5,
+        "meanConfidence": 0,
+        "accuracy": 1
+      },
+      {
+        "lo": 0.5,
+        "hi": 0.6,
+        "n": 21,
+        "meanConfidence": 0.49994444444444436,
+        "accuracy": 0.47619047619047616
+      },
+      {
+        "lo": 0.9,
+        "hi": 1,
+        "n": 474,
+        "meanConfidence": 0.9998699015471136,
+        "accuracy": 0.9620253164556962
+      }
+    ]
+  },
+  "paired": {
+    "agreement": [
+      {
+        "point": -2.377622377622378,
+        "lo": -4.886426767676768,
+        "hi": -0.3374849598930483,
+        "undefinedDraws": 0
+      },
+      {
+        "point": -5.34965034965035,
+        "lo": -9.417857142857141,
+        "hi": -0.5159917638984229,
+        "undefinedDraws": 0
+      },
+      {
+        "point": -5.167464114832537,
+        "lo": -12.767144929108824,
+        "hi": 1.4595942336647991,
+        "undefinedDraws": 0
+      },
+      {
+        "point": -4.4138755980861255,
+        "lo": -11.552969176160463,
+        "hi": 1.9769882500610108,
+        "undefinedDraws": 0
+      }
+    ],
+    "committed x agreement": [
+      {
+        "point": -2.0259740259740266,
+        "lo": -4.333333333333334,
+        "hi": -0.12112299465240847,
+        "undefinedDraws": 0
+      },
+      {
+        "point": -4.558441558441558,
+        "lo": -8.055964052287582,
+        "hi": 0.35483870967741993,
+        "undefinedDraws": 0
+      },
+      {
+        "point": 1.5606060606060623,
+        "lo": -6.492261904761906,
+        "hi": 4.682496108990897,
+        "undefinedDraws": 0
+      },
+      {
+        "point": 1.2688311688311664,
+        "lo": -3.254619698852212,
+        "hi": 5.112256391570184,
+        "undefinedDraws": 0
+      }
+    ],
+    "committed, agreement breaks ties": [
+      {
+        "point": 0.9454545454545453,
+        "lo": -0.5,
+        "hi": 2.3999999999999995,
+        "undefinedDraws": 0
+      },
+      {
+        "point": 0.3939393939393927,
+        "lo": -0.23931623931623852,
+        "hi": 2.444444444444443,
+        "undefinedDraws": 0
+      },
+      {
+        "point": 2.2828282828282838,
+        "lo": -0.2757015967094192,
+        "hi": 4.798018795787674,
+        "undefinedDraws": 0
+      },
+      {
+        "point": 1.2688311688311664,
+        "lo": -3.254619698852212,
+        "hi": 5.112256391570184,
+        "undefinedDraws": 0
+      }
+    ]
+  }
+}

@@ -7,7 +7,9 @@ export const FIELDS = ["subtotal", "tax", "total", "cash", "change"];
 // "316,017.00" is 316017 (LABELLING.md rule 1).
 export function normalizeAmount(value) {
   if (value === null || value === undefined || value === "") return null;
-  if (typeof value === "number") return Number.isFinite(value) ? Math.round(value) : null;
+  // A number gets the same treatment as text: decimals dropped, not rounded, and no sign, so a
+  // JSON answer of 1234.56 or -1500 scores as the printed "1234.56" or "-1500" would.
+  if (typeof value === "number") return Number.isFinite(value) ? Math.trunc(Math.abs(value)) : null;
   const digits = String(value).trim().replace(/[.,]\d{2}$/, "").replace(/[^0-9]/g, "");
   return digits === "" ? null : Number(digits);
 }
@@ -110,7 +112,7 @@ export function recordFromLines(text) {
 // recordFromLines, plus which lines it read: the index of every line whose amount filled a
 // field (the labelled line, or the next line when the label stood alone). record is null when
 // no label has an amount.
-function readLines(text) {
+export function readLines(text) {
   const lines = String(text).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   const record = Object.fromEntries(FIELDS.map((f) => [f, null]));
   const used = new Set();

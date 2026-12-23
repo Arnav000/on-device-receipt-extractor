@@ -144,3 +144,51 @@
 
 - The Chrome built-in path has never been run against its model. It is left out of the claim,
   and the write-up says it is unmeasured.
+
+## Amendments before the run (harness build, written on development receipts only)
+
+The scorer is `eval/score.mjs` (shared logic in `eval/metrics.mjs`). These changes to the plan
+above were made while building it, before any holdout number exists. Each was decided on the
+development receipts.
+
+- **Taxonomy, three refinements.** Each wrong field still gets exactly one category, and the
+  script throws if one is left over.
+  - *Missed label* also counts the right amount on a line that filled a *wrong* field: "SUB.
+    TOTAL 132,636" read as the total (test 0029) left the subtotal blank, and under the wording
+    above that would be "never transcribed" although the line was transcribed.
+  - Above the first line the parser recognises, a line carrying the right amount is a missed
+    label only when that amount totals the lines above it (an unknown subtotal label such as
+    `ITEMS:1 40,000`). Otherwise it is counted as **missed label or item line (ambiguous)**: on a
+    one-item receipt the item's own price equals the subtotal (validation 0004), and the
+    transcript can't say which it is. On 30 development errors checked by hand, 28 categories
+    were right and 2 fell in this bucket, one of each kind.
+  - Every wrong *amount* (not a blank) also gets a trace: zero, another field's amount, on a line
+    of some transcript, or in no transcript. This extends "misattributed" and "not found in any
+    transcript" beyond invented values.
+  - Known looseness: a gold 0 matches any printed 0, so a blank change of 0 is a missed label if
+    any line prints 0.
+- **Which transcripts count as "any transcript"** is every transcript of the receipt from every
+  row scored in the same call. Score the on-device row, both cloud rows and nothing else
+  together, as the plan intends; the report names the rows it searched.
+- **JSON answers, frozen before any cloud run:** one surrounding code fence is removed; a bare
+  number grouped with dots (`"total": 50.000`) is read as the text `50.000`, as printed; a field
+  whose value is an array or object counts as blank. Nothing else is repaired.
+- **Cloud prompts** are frozen in `eval/cloud-config.json`. Its model is deliberately unset: no
+  provider key existed when the harness was built, so the model is chosen, written there and
+  committed before the first cloud request, and `eval/cloud.mjs` refuses to run until then.
+  Each saved answer records the model, settings and a hash of the prompt. A 200 response whose
+  body can't be read counts as a failed request and is retried.
+- **Gap verdict** follows "Decide what the result means" above: the point estimate decides,
+  and an interval containing 2.0 adds that 94 receipts can't settle it.
+- **Train split by id.** Holdout ids are `cord-<split>-NNNN` (`data/prepare_holdout.py`); the
+  scorer keeps `cord-train-*` apart and, with `--holdout`, stops unless the split is 94 + 6.
+- **Guards.** `eval/serve.mjs`, `eval/score.mjs` and `eval/confidence.mjs` refuse
+  `data/cord/holdout/` (any case, trailing dots, relative detours) unless started with
+  `--holdout`.
+- **Confidence, two curves.** The primary review curve, calibration and flag counts use the
+  shipped rule (`--signal committed`, the default). A second curve uses
+  `--signal "committed, agreement breaks ties"`: the shipped order, with rendering agreement
+  only breaking its ties. It was chosen after measuring four signals on the development receipts
+  (`results/README.md`, "Confidence: which signal earns a place"), and is reported as a
+  development-chosen secondary, never as the headline. If `src/record.js` adopts it before the
+  run, it becomes the primary, and this line is changed in the same commit.

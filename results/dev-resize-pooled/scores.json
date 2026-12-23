@@ -1,0 +1,610 @@
+{
+  "Headline set": {
+    "receipts": 100,
+    "fields": 500,
+    "bootstrap": 10000,
+    "signal": "committed",
+    "rows": {
+      "canvas-0.5MP": {
+        "accuracy": {
+          "point": 0.988,
+          "lo": 0.978,
+          "hi": 0.996,
+          "undefinedDraws": 0
+        },
+        "perField": {
+          "subtotal": {
+            "point": 0.98,
+            "lo": 0.95,
+            "hi": 1,
+            "undefinedDraws": 0
+          },
+          "tax": {
+            "point": 1,
+            "lo": 1,
+            "hi": 1,
+            "undefinedDraws": 0
+          },
+          "total": {
+            "point": 0.99,
+            "lo": 0.97,
+            "hi": 1,
+            "undefinedDraws": 0
+          },
+          "cash": {
+            "point": 0.99,
+            "lo": 0.97,
+            "hi": 1,
+            "undefinedDraws": 0
+          },
+          "change": {
+            "point": 0.98,
+            "lo": 0.95,
+            "hi": 1,
+            "undefinedDraws": 0
+          }
+        },
+        "inventedRate": {
+          "point": 0,
+          "lo": 0,
+          "hi": 0,
+          "undefinedDraws": 0
+        },
+        "blankRate": {
+          "point": 0.008955223880597015,
+          "lo": 0,
+          "hi": 0.02023121387283237,
+          "undefinedDraws": 0
+        },
+        "unusable": 1,
+        "categories": {
+          "unusable answer": 0,
+          "invented value: zero": 0,
+          "invented value: misattributed": 0,
+          "invented value: not found in any transcript": 0,
+          "missed label": 2,
+          "missed label or item line (ambiguous)": 1,
+          "never transcribed": 0,
+          "blank, no transcript": 0,
+          "copied value": 1,
+          "wrong value": 2
+        },
+        "traces": {
+          "zero": 0,
+          "another field's amount": 1,
+          "on a line of a transcript": 2,
+          "in no transcript": 0
+        },
+        "flaggedReceipts": 4,
+        "wrongFlagged": 1,
+        "rightFlagged": 8,
+        "curve": [
+          {
+            "share": 0,
+            "k": 0,
+            "accuracy": {
+              "point": 0.988,
+              "lo": 0.978,
+              "hi": 0.996,
+              "undefinedDraws": 0
+            },
+            "wrongReviewed": 0,
+            "randomWrongReviewed": 0,
+            "randomSelection": false
+          },
+          {
+            "share": 0.05,
+            "k": 5,
+            "accuracy": {
+              "point": 0.9916666666666667,
+              "lo": 0.9817543859649123,
+              "hi": 0.9979591836734694,
+              "undefinedDraws": 0
+            },
+            "wrongReviewed": 2.0416666666666665,
+            "randomWrongReviewed": 0.30000000000000004,
+            "randomSelection": true
+          },
+          {
+            "share": 0.1,
+            "k": 10,
+            "accuracy": {
+              "point": 0.9916666666666667,
+              "lo": 0.9831578947368421,
+              "hi": 0.9979591836734695,
+              "undefinedDraws": 0
+            },
+            "wrongReviewed": 2.25,
+            "randomWrongReviewed": 0.6000000000000001,
+            "randomSelection": true
+          },
+          {
+            "share": 0.2,
+            "k": 20,
+            "accuracy": {
+              "point": 0.9916666666666667,
+              "lo": 0.983157894736842,
+              "hi": 0.9979591836734695,
+              "undefinedDraws": 0
+            },
+            "wrongReviewed": 2.6666666666666665,
+            "randomWrongReviewed": 1.2000000000000002,
+            "randomSelection": true
+          },
+          {
+            "share": 0.5,
+            "k": 50,
+            "accuracy": {
+              "point": 0.9916666666666666,
+              "lo": 0.9831578947368422,
+              "hi": 0.9979591836734694,
+              "undefinedDraws": 0
+            },
+            "wrongReviewed": 3.916666666666667,
+            "randomWrongReviewed": 3,
+            "randomSelection": true
+          }
+        ],
+        "ece": {
+          "point": 0.022000000000000047,
+          "lo": 0.005999999999999964,
+          "hi": 0.04700000000000005,
+          "undefinedDraws": 0
+        },
+        "reliability": [
+          {
+            "lo": 0,
+            "hi": 0.1,
+            "n": 5,
+            "meanConfidence": 0,
+            "accuracy": 1
+          },
+          {
+            "lo": 0.5,
+            "hi": 0.6,
+            "n": 4,
+            "meanConfidence": 0.5,
+            "accuracy": 0.75
+          },
+          {
+            "lo": 0.9,
+            "hi": 1,
+            "n": 491,
+            "meanConfidence": 1,
+            "accuracy": 0.9898167006109979
+          }
+        ]
+      },
+      "bicubic-0.5MP": {
+        "accuracy": {
+          "point": 0.99,
+          "lo": 0.98,
+          "hi": 0.998,
+          "undefinedDraws": 0
+        },
+        "perField": {
+          "subtotal": {
+            "point": 0.98,
+            "lo": 0.95,
+            "hi": 1,
+            "undefinedDraws": 0
+          },
+          "tax": {
+            "point": 1,
+            "lo": 1,
+            "hi": 1,
+            "undefinedDraws": 0
+          },
+          "total": {
+            "point": 0.99,
+            "lo": 0.97,
+            "hi": 1,
+            "undefinedDraws": 0
+          },
+          "cash": {
+            "point": 0.99,
+            "lo": 0.97,
+            "hi": 1,
+            "undefinedDraws": 0
+          },
+          "change": {
+            "point": 0.99,
+            "lo": 0.97,
+            "hi": 1,
+            "undefinedDraws": 0
+          }
+        },
+        "inventedRate": {
+          "point": 0.006060606060606061,
+          "lo": 0,
+          "hi": 0.01852139406487228,
+          "undefinedDraws": 0
+        },
+        "blankRate": {
+          "point": 0.005970149253731343,
+          "lo": 0,
+          "hi": 0.015060240963855422,
+          "undefinedDraws": 0
+        },
+        "unusable": 0,
+        "categories": {
+          "unusable answer": 0,
+          "invented value: zero": 0,
+          "invented value: misattributed": 1,
+          "invented value: not found in any transcript": 0,
+          "missed label": 1,
+          "missed label or item line (ambiguous)": 1,
+          "never transcribed": 0,
+          "blank, no transcript": 0,
+          "copied value": 1,
+          "wrong value": 1
+        },
+        "traces": {
+          "zero": 0,
+          "another field's amount": 1,
+          "on a line of a transcript": 2,
+          "in no transcript": 0
+        },
+        "flaggedReceipts": 2,
+        "wrongFlagged": 0,
+        "rightFlagged": 3,
+        "curve": [
+          {
+            "share": 0,
+            "k": 0,
+            "accuracy": {
+              "point": 0.99,
+              "lo": 0.98,
+              "hi": 0.998,
+              "undefinedDraws": 0
+            },
+            "wrongReviewed": 0,
+            "randomWrongReviewed": 0,
+            "randomSelection": false
+          },
+          {
+            "share": 0.05,
+            "k": 5,
+            "accuracy": {
+              "point": 0.9918367346938775,
+              "lo": 0.9835051546391752,
+              "hi": 0.9979999999999999,
+              "undefinedDraws": 0
+            },
+            "wrongReviewed": 1.1224489795918366,
+            "randomWrongReviewed": 0.25,
+            "randomSelection": true
+          },
+          {
+            "share": 0.1,
+            "k": 10,
+            "accuracy": {
+              "point": 0.9918367346938776,
+              "lo": 0.9835051546391753,
+              "hi": 0.998,
+              "undefinedDraws": 0
+            },
+            "wrongReviewed": 1.3265306122448979,
+            "randomWrongReviewed": 0.5,
+            "randomSelection": true
+          },
+          {
+            "share": 0.2,
+            "k": 20,
+            "accuracy": {
+              "point": 0.9918367346938776,
+              "lo": 0.9835051546391752,
+              "hi": 0.9980000000000001,
+              "undefinedDraws": 0
+            },
+            "wrongReviewed": 1.7346938775510203,
+            "randomWrongReviewed": 1,
+            "randomSelection": true
+          },
+          {
+            "share": 0.5,
+            "k": 50,
+            "accuracy": {
+              "point": 0.9918367346938776,
+              "lo": 0.9835051546391753,
+              "hi": 0.998,
+              "undefinedDraws": 0
+            },
+            "wrongReviewed": 2.9591836734693877,
+            "randomWrongReviewed": 2.5,
+            "randomSelection": true
+          }
+        ],
+        "ece": {
+          "point": 0.012999999999999956,
+          "lo": 0.0040000000000000036,
+          "hi": 0.023999999999999983,
+          "undefinedDraws": 0
+        },
+        "reliability": [
+          {
+            "lo": 0.5,
+            "hi": 0.6,
+            "n": 3,
+            "meanConfidence": 0.5,
+            "accuracy": 1
+          },
+          {
+            "lo": 0.9,
+            "hi": 1,
+            "n": 497,
+            "meanConfidence": 1,
+            "accuracy": 0.9899396378269618
+          }
+        ]
+      },
+      "full-2MP": {
+        "accuracy": {
+          "point": 0.988,
+          "lo": 0.976,
+          "hi": 0.998,
+          "undefinedDraws": 0
+        },
+        "perField": {
+          "subtotal": {
+            "point": 0.99,
+            "lo": 0.97,
+            "hi": 1,
+            "undefinedDraws": 0
+          },
+          "tax": {
+            "point": 0.99,
+            "lo": 0.97,
+            "hi": 1,
+            "undefinedDraws": 0
+          },
+          "total": {
+            "point": 1,
+            "lo": 1,
+            "hi": 1,
+            "undefinedDraws": 0
+          },
+          "cash": {
+            "point": 0.98,
+            "lo": 0.95,
+            "hi": 1,
+            "undefinedDraws": 0
+          },
+          "change": {
+            "point": 0.98,
+            "lo": 0.95,
+            "hi": 1,
+            "undefinedDraws": 0
+          }
+        },
+        "inventedRate": {
+          "point": 0,
+          "lo": 0,
+          "hi": 0,
+          "undefinedDraws": 0
+        },
+        "blankRate": {
+          "point": 0.008955223880597015,
+          "lo": 0,
+          "hi": 0.02029132962588471,
+          "undefinedDraws": 0
+        },
+        "unusable": 1,
+        "categories": {
+          "unusable answer": 0,
+          "invented value: zero": 0,
+          "invented value: misattributed": 0,
+          "invented value: not found in any transcript": 0,
+          "missed label": 2,
+          "missed label or item line (ambiguous)": 1,
+          "never transcribed": 0,
+          "blank, no transcript": 0,
+          "copied value": 1,
+          "wrong value": 2
+        },
+        "traces": {
+          "zero": 0,
+          "another field's amount": 1,
+          "on a line of a transcript": 2,
+          "in no transcript": 0
+        },
+        "flaggedReceipts": 3,
+        "wrongFlagged": 0,
+        "rightFlagged": 8,
+        "curve": [
+          {
+            "share": 0,
+            "k": 0,
+            "accuracy": {
+              "point": 0.988,
+              "lo": 0.976,
+              "hi": 0.998,
+              "undefinedDraws": 0
+            },
+            "wrongReviewed": 0,
+            "randomWrongReviewed": 0,
+            "randomSelection": false
+          },
+          {
+            "share": 0.05,
+            "k": 5,
+            "accuracy": {
+              "point": 0.9896907216494845,
+              "lo": 0.9775510204081632,
+              "hi": 0.997979797979798,
+              "undefinedDraws": 0
+            },
+            "wrongReviewed": 1.1030927835051547,
+            "randomWrongReviewed": 0.30000000000000004,
+            "randomSelection": true
+          },
+          {
+            "share": 0.1,
+            "k": 10,
+            "accuracy": {
+              "point": 0.9896907216494846,
+              "lo": 0.9775510204081633,
+              "hi": 0.997979797979798,
+              "undefinedDraws": 0
+            },
+            "wrongReviewed": 1.3608247422680413,
+            "randomWrongReviewed": 0.6000000000000001,
+            "randomSelection": true
+          },
+          {
+            "share": 0.2,
+            "k": 20,
+            "accuracy": {
+              "point": 0.9896907216494845,
+              "lo": 0.9775510204081632,
+              "hi": 0.997979797979798,
+              "undefinedDraws": 0
+            },
+            "wrongReviewed": 1.8762886597938144,
+            "randomWrongReviewed": 1.2000000000000002,
+            "randomSelection": true
+          },
+          {
+            "share": 0.5,
+            "k": 50,
+            "accuracy": {
+              "point": 0.9896907216494846,
+              "lo": 0.9775510204081632,
+              "hi": 0.997979797979798,
+              "undefinedDraws": 0
+            },
+            "wrongReviewed": 3.422680412371134,
+            "randomWrongReviewed": 3,
+            "randomSelection": true
+          }
+        ],
+        "ece": {
+          "point": 0.025000000000000012,
+          "lo": 0.0060000000000000496,
+          "hi": 0.05000000000000003,
+          "undefinedDraws": 0
+        },
+        "reliability": [
+          {
+            "lo": 0,
+            "hi": 0.1,
+            "n": 5,
+            "meanConfidence": 0,
+            "accuracy": 1
+          },
+          {
+            "lo": 0.5,
+            "hi": 0.6,
+            "n": 3,
+            "meanConfidence": 0.5,
+            "accuracy": 1
+          },
+          {
+            "lo": 0.9,
+            "hi": 1,
+            "n": 492,
+            "meanConfidence": 1,
+            "accuracy": 0.9878048780487805
+          }
+        ]
+      },
+      "all blank (floor)": {
+        "accuracy": {
+          "point": 0.33,
+          "lo": 0.29,
+          "hi": 0.37,
+          "undefinedDraws": 0
+        },
+        "perField": {
+          "subtotal": {
+            "point": 0.36,
+            "lo": 0.27,
+            "hi": 0.45,
+            "undefinedDraws": 0
+          },
+          "tax": {
+            "point": 0.55,
+            "lo": 0.45,
+            "hi": 0.65,
+            "undefinedDraws": 0
+          },
+          "total": {
+            "point": 0.05,
+            "lo": 0.01,
+            "hi": 0.1,
+            "undefinedDraws": 0
+          },
+          "cash": {
+            "point": 0.32,
+            "lo": 0.23,
+            "hi": 0.41,
+            "undefinedDraws": 0
+          },
+          "change": {
+            "point": 0.37,
+            "lo": 0.28,
+            "hi": 0.47,
+            "undefinedDraws": 0
+          }
+        },
+        "inventedRate": {
+          "point": 0,
+          "lo": 0,
+          "hi": 0,
+          "undefinedDraws": 0
+        },
+        "blankRate": {
+          "point": 1,
+          "lo": 1,
+          "hi": 1,
+          "undefinedDraws": 0
+        },
+        "unusable": 0,
+        "categories": {
+          "unusable answer": 0,
+          "invented value: zero": 0,
+          "invented value: misattributed": 0,
+          "invented value: not found in any transcript": 0,
+          "missed label": 0,
+          "missed label or item line (ambiguous)": 0,
+          "never transcribed": 0,
+          "blank, no transcript": 335,
+          "copied value": 0,
+          "wrong value": 0
+        },
+        "traces": {
+          "zero": 0,
+          "another field's amount": 0,
+          "on a line of a transcript": 0,
+          "in no transcript": 0
+        }
+      }
+    },
+    "gaps": [
+      {
+        "onDevice": "canvas-0.5MP",
+        "cloud": "bicubic-0.5MP",
+        "points": 0.2,
+        "lo": -0.4,
+        "hi": 0.8,
+        "verdict": "point estimate within 2 points: competitive; the whole interval is below 2"
+      },
+      {
+        "onDevice": "canvas-0.5MP",
+        "cloud": "full-2MP",
+        "points": 0,
+        "lo": -1.2,
+        "hi": 1,
+        "verdict": "point estimate within 2 points: competitive; the whole interval is below 2"
+      },
+      {
+        "onDevice": "bicubic-0.5MP",
+        "cloud": "full-2MP",
+        "points": -0.2,
+        "lo": -1.4,
+        "hi": 0.8,
+        "verdict": "point estimate within 2 points: competitive; the whole interval is below 2"
+      }
+    ]
+  }
+}

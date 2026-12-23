@@ -195,3 +195,178 @@ The unclaimed-amount check has three known blind spots. All three leave a missed
 - **A missed cash amount equal to the total reads as a repeat.** An amount that matches an extracted value counts as claimed, so a card line repeating the total raises no flag. A missed cash line for the exact total looks the same (test 0027).
 - **A missed `CHANGE 0` is not flagged.** Zero is not an amount to the check, so there is nothing unclaimed to find (test 0012).
 - **A missed line above the first labelled line is read as an item.** The check only looks from the first labelled line down.
+
+## The measurement harness, and what it says on the development receipts
+
+**Development numbers, not a result.** Every figure in this section comes from the 100
+development receipts (50 test, 50 validation), whose misses the parser was tuned on. None of it
+predicts the holdout.
+
+### What runs
+
+- `eval/serve.mjs` + `eval/ondevice.html`: on-device batch runs for any receipt directory
+  (`?dir=`), one or more rows per receipt, each saved as it finishes so a stopped run resumes. An
+  engine failure saves nothing and stops the run. Both refuse `data/cord/holdout/` unless the
+  server is started with `--holdout`.
+- `eval/score.mjs` (logic in `eval/metrics.mjs`): one pass over any number of rows. Per-field
+  accuracy, invented and blank rates, the all-blank floor, the error taxonomy (assigned by the
+  script, which throws if a wrong field is left over), review curves with flagged counts and the
+  "random selection, not measurement" mark, ECE, and paired gaps with the plan's 2.0-point
+  verdict. Every interval is a 95% percentile bootstrap over receipts (10,000 resamples, fixed
+  seed), and one set of draws serves every row, so gaps are paired. `cord-train-*` receipts are
+  reported apart.
+- `eval/confidence.mjs`: the same answers under each confidence signal, with paired differences.
+- `eval/cloud.mjs` + `eval/cloud-config.json`: the two cloud rows, original images, frozen prompts.
+  **Not run**: no provider key is set up on this machine. Its model is unset, and it refuses to
+  run until one is written into the config and committed.
+- `eval/rowdiff.mjs`: how many transcripts and records two rows disagree on.
+
+Run on: the app's own Chromium was pinned to the integrated AMD GPU, so the runs used
+Playwright's Chromium 160 with `--force_high_performance_gpu` (RTX 4060 laptop, WebGPU) and
+`--no-sandbox`, because Chromium's sandbox couldn't start its child processes inside the tool
+environment. transformers.js 4.3.2 from the CDN, GLM-OCR fp16, greedy.
+
+**The saved transcripts don't reproduce.** The shipped path in this browser matched the
+earlier `webgpu-glmocr-validation-renderings` transcripts on only 5 of 9 in a 3-receipt check:
+another browser build, and possibly another transformers.js 4.x behind the `@4` CDN tag. So
+every row below comes from one fresh pass. The holdout run should record the browser and library
+versions it ran on.
+
+### The resize: how much of the gap it could explain
+
+The shipped path shrinks each receipt to about 0.5 MP through `RawImage.resize`. In the browser
+that draws to a canvas and ignores the filter. The GLM processor then resizes again, to multiples
+of 28, also through a canvas. Three rows, one pass, both splits:
+
+- **canvas-0.5MP**: `extract` from `src/webgpu.js`, unchanged.
+- **bicubic-0.5MP**: the original resized once, with Pillow's bicubic ported to JavaScript
+  (`eval/bicubic.js`, byte-identical to Pillow 13 on 11 real receipts up to 10 MP), straight to
+  the size the shipped path hands the model, so no canvas touches it.
+- **full-2MP**: the same bicubic, to the processor's own size, capped at 2.0 MP. Uncapped, a 9.4 MP
+  receipt becomes about 24,000 vision patches and onnxruntime-web overflows a 32-bit size
+  (`SafeIntOnOverflow`, validation 0003). With the cap, 39 of 50 validation receipts reach the
+  model at their own size. The largest go in at 2 MP, against 0.5 MP shipped.
+
+A control row (`dev-smoke-canvas-check`) read the shipped canvas resize through the harness's own
+model call and gave the shipped transcript exactly, so the rows differ only in their input image.
+
+| 100 receipts, 500 fields | Accuracy | Wrong fields |
+| --- | --- | --- |
+| canvas-0.5MP (shipped) | 98.8 [97.8, 99.6] | 6 |
+| bicubic-0.5MP | 99.0 [98.0, 99.8] | 5 |
+| full-2MP | 98.8 [97.6, 99.8] | 6 |
+| all blank (floor) | 33.0 [29.0, 37.0] | 335 |
+
+Paired gaps: bicubic minus canvas **+0.2 points [−0.4, +0.8]**; 2 MP minus canvas **0.0 [−1.2,
++1.0]**.
+
+The resize changes what the model reads, but not how much of it is right. Against the shipped
+row, bicubic changed 26 of 100 transcripts and 2 MP changed 54. The records moved on 3 and 5 test
+receipts and on no validation receipt. Each change fixed one field and broke another:
+- Bicubic fixed a misread total (test 0020) and a missed change (0034), but read the half-cut card
+  line on 0039 as an invented total.
+- 2 MP fixed 0014, 0020 and 0034, but misread 0013's tax and lost 0036's change.
+
+**So on these receipts the resize explains none of any gap to the cloud, to within about a point
+either way.** If the cloud row beats the on-device row on the holdout, this says to look
+elsewhere: the model, or label coverage. The intervals are wide, though, because these are 100
+receipts with 5 or 6 errors each, and the parser's labels were tuned on them. The shipped resize
+was left as it is.
+
+### Confidence: which signal earns a place
+
+The answers are fixed and only the review order changes. The shipped row has three renderings
+per receipt. Four signals:
+- **committed**: the unclaimed-amount rule.
+- **agreement**: across the three renderings.
+- **committed x agreement**: the two multiplied.
+- **committed, agreement breaks ties**: added after the first three were measured, so a
+  post-hoc candidate.
+
+Two error populations from the same fresh transcripts:
+- **Today's parser**: 6 wrong fields in 500, all transcript failures.
+- **The parser before the label work** (commit 53d6fe7): 29 wrong fields, mostly missed labels.
+  That is the kind of error the holdout is likely to bring back, since labels drawn from one
+  split covered only 236 to 245 of the other's 250 fields.
+
+| Signal | Receipts flagged | Wrong flagged | Right flagged | ECE | Wrong taken out at 5 / 10 / 20% review |
+| --- | --- | --- | --- | --- | --- |
+| **Today's parser, 6 wrong** | | | | | |
+| committed | 4 | 1 of 6 | 8 of 494 | 0.022 [0.006, 0.047] | 2.0* / 2.3* / 2.7* |
+| agreement | 47 | 5 of 6 | 171 | 0.128 [0.095, 0.163] | 1.5 / 3.3 / 4.5 |
+| committed x agreement | 47 | 5 of 6 | 173 | 0.131 | 1.5 / 3.3 / 4.4 |
+| committed, agreement breaks ties | 47 | 5 of 6 | 173 | 0.022 | 2.2 / 3.3 / 4.4 |
+| random review | | | | | 0.3 / 0.6 / 1.2 |
+| **Old parser, 29 wrong** | | | | | |
+| committed | 12 | 11 of 29 | 15 of 471 | 0.047 [0.024, 0.079] | 5.5 / 12.3 / 16.3* |
+| agreement | 52 | 11 of 29 | 167 | 0.152 | 3.1 / 6.9 / 11.1 |
+| committed x agreement | 56 | 18 of 29 | 174 | 0.143 | 3.4 / 7.7 / 17.8 |
+| committed, agreement breaks ties | 56 | 18 of 29 | 174 | 0.047 | 6.4 / 12.7 / 18.6 |
+| random review | | | | | 1.5 / 2.9 / 5.8 |
+
+\* past the committed rule's flagged receipts: random selection, not measurement.
+
+Paired differences from the committed rule, wrong fields taken out at 5 / 10 / 20%
+(`results/dev-resize-pooled/confidence.md` and `old-parser-53d6fe7/confidence.md`):
+
+| | Today's parser | Old parser |
+| --- | --- | --- |
+| agreement | −0.6 [−2.0, 1.5] / 1.0 [−1.3, 3.2] / 1.8 [0.0, 4.2] | −2.4 [−4.9, −0.3] / −5.3 [−9.4, −0.5] / −5.2 [−12.8, 1.5] |
+| committed x agreement | −0.6 / 1.0 / 1.7 [0.0, 4.2] | −2.0 [−4.3, −0.1] / −4.6 [−8.1, 0.4] / 1.6 [−6.5, 4.7] |
+| committed, agreement breaks ties | 0.2 [−0.1, 1.4] / 1.1 [−0.2, 3.0] / 1.7 [0.0, 4.2] | 0.9 [−0.5, 2.4] / 0.4 [−0.2, 2.4] / 2.3 [−0.3, 4.8] |
+
+What this says:
+
+- **The brief's premise was right in part.** Today's errors are transcript failures, and rendering
+  agreement does see them: it flags 5 of the 6, and the committed rule flags 1. On validation
+  0004, the 75% rendering transcribed the `ITEMS:1 41,000` line that the main rendering dropped.
+- **The committed rule alone barely works on today's errors.** It flags 4 of 100 receipts, so
+  from 5% review on it is choosing at random. Its ECE of 0.022 looks good only because it
+  almost never claims doubt.
+- **Agreement alone, and the product, should not ship.** On missed labels, agreement does
+  significantly worse than the committed rule at 5% and 10% review. The product inherits that:
+  agreement's many 1/3 flags push the committed rule's 0.5 flags back in the queue. Both also
+  give up calibration: fields at agreement 1/3 are right about 89% of the time, not 33%. (The
+  product's shortfall is significant at 5% review; at 10% its interval just reaches zero.)
+- **The tie-break combination is never worse than the committed rule on either population,** and
+  better where the committed rule runs out (+1.7 [0.0, 4.2] at 20% today). It keeps the committed
+  rule's calibration. Agreement only reorders receipts the committed rule leaves tied, and moves
+  a confidence by at most 0.001.
+- **What it costs:** three renderings per receipt instead of one (about 10 s against 3.5 s on the
+  RTX 4060), and agreement still flags half of all receipts as "not certain", so review past the
+  committed flags is spent on a weak signal. That is better than random, not a precise one.
+
+**Recommendation:** keep the committed rule as the confidence that decides what a reader sees, and
+add agreement as its tie-break. That rule was chosen after seeing these numbers, on the receipts
+that also tuned the parser, so it is not adopted in `src/record.js` here. Until someone adopts it,
+the holdout run reports both: the committed rule as the primary curve, and
+`--signal "committed, agreement breaks ties"` as a secondary curve, labelled as chosen on
+development data (`results/HOLDOUT_PLAN.md`).
+
+### Taxonomy on development errors
+
+On today's parser, the 6 wrong fields are:
+- 2 wrong values: misread digits (test 0004, 0020).
+- 1 copied value: a misread subtotal equal to the total (test 0014).
+- 2 missed labels: `CHARGES`, left out on purpose (test 0027), and `Kembali` transcribed as
+  `Kembal1` (test 0034, the one error the committed rule flags).
+- 1 ambiguous: validation 0004, whose subtotal amount survives only as the one item's price.
+
+In the 30 errors the old parser makes on the saved transcripts, I checked every category against
+its transcript by hand. 28 were right and 2 landed in the ambiguous bucket. One of those 2 is
+truly a missed label and the other truly never transcribed, so the bucket is reported apart
+rather than guessed.
+
+On test 0039, every printed amount in gold is absent. The shipped row's transcript there is
+unusable, and it still scores 5 of 5. That follows the plan ("an unusable answer counts as all
+blank"), and it is worth knowing when reading the unusable count.
+
+### Still weak or unchecked
+
+- **The cloud rows are untested against a real API.** The request format follows Google's current
+  docs, but per-part `mediaResolution` on v1beta is unverified. Run one development receipt first.
+- **The 2 MP cap is not "no downscale"** for the 11 largest validation receipts.
+- **ondevice.html and the shipped path load transformers.js from the floating `@4` tag**, so the
+  holdout run may use a different minor version than these runs. The page logs the version.
+- **Each confidence comparison rests on 6 or 29 errors.** The paired intervals touch zero at most
+  shares.

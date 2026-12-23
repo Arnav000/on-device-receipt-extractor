@@ -1,0 +1,21 @@
+{
+  "_note": "Frozen before any cloud run (results/HOLDOUT_PLAN.md). Prompts were written from the plan's list of conventions and the schema, not from any result. Set model to the exact model id, commit, and only then run eval/cloud.mjs; never edit the prompts after a run. Requests are not retried for bad answers, only for failed requests.",
+  "provider": "gemini",
+  "endpoint": "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+  "keyEnv": "GEMINI_API_KEY",
+  "model": null,
+  "temperature": 0,
+  "mediaResolution": "MEDIA_RESOLUTION_HIGH",
+  "maxAttempts": 5,
+  "timeoutMs": 120000,
+  "rows": {
+    "cloud-json": {
+      "kind": "json",
+      "prompt": "Read the totals of this receipt. Answer with only a JSON object with exactly these keys: subtotal, tax, total, cash, change.\n\nRules:\n- Each value is the amount the receipt prints on that line, as an integer in the receipt's currency units, with no separators and no currency symbol. Drop a printed decimal part: 316,017.00 is 316017.\n- If the receipt prints no such line, the value is null. Never compute a value the receipt does not print, and never write 0 unless the receipt prints 0.\n- cash is an amount paid in cash. A card, debit, e-wallet or voucher payment is not cash.\n- tax is a tax line. A service charge is not tax.\n- change is the change given back.\n\nJSON schema:\n{schema}"
+    },
+    "cloud-transcript": {
+      "kind": "transcript",
+      "prompt": "Transcribe this receipt exactly as printed, top to bottom, one printed line per output line. Output only the transcribed text."
+    }
+  }
+}
