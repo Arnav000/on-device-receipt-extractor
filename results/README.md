@@ -170,6 +170,91 @@ curve). The scoring commands are in HOLDOUT_PLAN.md.
 
 ---
 
+# After the holdout: parser work and SROIE (development)
+
+**On SROIE receipts from shops it had not seen, the on-device page now reads the total right on 82.0%
+(95% interval 73.1 to 90.1, 100 receipts, 58 shops).** This is a development figure, for one
+field. SROIE's held-out part has not been opened or scored ([SROIE_PLAN.md](SROIE_PLAN.md)).
+
+The CORD holdout above is spent. Its error list was read to find out what broke. It was not rescored, and
+no accuracy for the new parser on it exists.
+
+## What changed in the parser
+
+| Fix | Kind | Where it came from |
+| --- | --- | --- |
+| cash, change or total found from cash − change = total, when the label is unknown or misread | general | CORD holdout errors |
+| tax found from the percentage printed on its line (needs a short list of words that are not tax, such as service and discount) | mostly general | CORD holdout errors |
+| amounts and labels printed with spaces: `107 000`, `T O T A L` | general | CORD holdout errors |
+| of several totals, take the one that cash − change or the rounding line supports (needs the words ROUND, BULAT) | mostly general | SROIE dev-1 |
+| sums use the decimals; a currency code stuck to an amount (`RM36.96`) | general | SROIE dev-1 |
+| a column header is not a label, and a date or document number is not its amount | general | SROIE dev-1 |
+| `Tendered`, `Bayar`, `TL`, `CG`, `CHANGES`; card words are never cash | **list** | CORD holdout errors |
+| `GST`; "total excluding tax" is a subtotal; "including tax" is a total | **list** | SROIE dev-1 |
+
+The arithmetic rules only accept an amount that is printed on the receipt. They never compute one.
+
+**Why not only more labels.** Each label was added after a receipt showed it, so the list fitted the
+receipts being scored and missed the next shop's wording. A sum holds in any shop. As a check, one
+field's labels were deleted entirely and the 100 CORD development receipts re-read: arithmetic alone
+recovered 40 of 63 change amounts, 39 of 68 cash, 23 of 95 totals and 19 of 45 taxes, with none wrong
+and none invented. It covers for a missing label; it doesn't replace the list.
+
+## SROIE development
+
+Total only, compared to the sen. Intervals resample whole shops.
+
+| Batch | When | Right to the sen | Whole units: now | Whole units: parser before this work |
+| --- | --- | --- | --- | --- |
+| dev-1, 50 shops | first look, parser written from CORD only | 63.0 [49.0, 76.1] | 71.0 | 71.0 |
+| dev-1 | after its errors were read: a fit, not a result | 88.0 [79.8, 95.1] | 91.0 | 71.0 |
+| **dev-2, 58 shops** | **first look, rules from dev-1** | **82.0 [73.1, 90.1]** | 84.0 [76.0, 91.1] | 52.0 [39.6, 65.3] |
+
+- On dev-2 the parser gained 32.0 points in whole units [20.0, 43.1] over the one before this work.
+- **The CORD-driven fixes gained nothing on SROIE**: 71 before and after on dev-1, 52 on dev-2. The
+  whole gain came from reading SROIE's own errors on dev-1 and then held on other SROIE shops. That
+  shows it carries to new Malaysian shops, not to a third country.
+- Taking the largest amount in the transcript gets 46.0 on dev-2.
+- Of the 18 errors on dev-2, at least 8 can't be fixed by any parser: the right amount is nowhere in the
+  transcript, because the model misread it or stopped at its 512-token limit first.
+- SROIE's labels disagree with themselves: some give the total before rounding, some after. No
+  parser can match both, so 100% isn't reachable.
+
+## How much of the 4.9-point gap this would have closed: an estimate
+
+**This is not a measurement, and it is an upper bound.** Of the 32 listed errors, 23 now read right, 16
+of them by the general rules alone. If nothing else changed, that is 23 / 470 = 4.9 points, or 3.4 for
+the general rules: on paper, all or two thirds of the gap.
+
+Don't believe the 4.9. The fixes were written while looking at those errors, which is how the
+development score came to be five points too high. Whether any field that was right is now wrong
+was not checked, because that would be scoring the holdout again. The best outside evidence points
+down: the same fixes gained nothing on SROIE's totals. Only new receipts with all five fields labelled
+can say what they are worth.
+
+## What this doesn't show
+
+- **Nothing about subtotal, tax, cash or change on new receipts.** SROIE doesn't label them, and they
+  were 26 of the 32 CORD errors. SROIE is a good test of reading totals and the wrong test for closing
+  that gap.
+- **The page still shows whole units**, so it displays 9 for 9.05. The score to the sen uses the
+  printed text the parser chose, which the page doesn't show yet.
+- **The confidence figures above belong to the earlier parser.** The rule is unchanged, but an
+  amount found by arithmetic gets full confidence like any other. On CORD development it now flags 3 of
+  100 receipts and catches 0 of the 5 wrong fields. On SROIE it is close to blind, as the plan
+  said it would be: on dev-2 it flagged 24 receipts, 7 of them wrong, where 24 picked at random would hold about 4.
+- **CORD development moved by one field**, 494 to 495 of 500, with nothing broken.
+- **Licence.** Public copies of SROIE say CC-BY-4.0 and cite the organisers' page behind a login. It
+  wasn't confirmed there.
+- SROIE is public, so GLM-OCR may have been trained on it. Source: Huang et al., "ICDAR2019
+  Competition on Scanned Receipt OCR and Information Extraction", 2019 (arXiv 2103.10213).
+
+The development batches were read once per receipt (`canvas1` in `eval/ondevice.html`), not three times
+as the page does; fields come from the first reading either way. On 6 dev-1
+receipts run the shipped way, the first reading was identical on all 6.
+
+---
+
 # Development notes
 
 Everything from here down was written before the holdout run, on receipts the parser was tuned on.

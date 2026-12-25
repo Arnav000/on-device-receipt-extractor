@@ -101,3 +101,14 @@ is a fit. Both are reported, and only the first is quoted as performance.
 The first score on dev-1 will be poor. The parser strips "Rp" from an amount and knows no other
 currency, so "RM9.05" is likely misread. The model's answer is also capped at 512 tokens, which a
 long receipt may exceed before its total.
+
+## Amendment (2026-12-25, after dev-1 and dev-2, before anything held out was opened)
+
+- **Which total we read.** The mapping above says "the first total, a grand total over a total".
+  The parser now also moves from that total to a printed one that cash - change, or the rounding
+  line, supports. This was decided on dev-1, whose labels mostly give the amount as paid.
+- **State of the parts.** dev-1 and dev-2 have been read. dev-3, the spares and both holdout parts
+  have not been written out or opened.
+- **Development batches use one reading per receipt** (`canvas1`). The held-out run uses the page as
+  shipped.
+- **The parser is not declared final.** Whoever asks for the held-out run names the commit.
