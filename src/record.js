@@ -43,10 +43,12 @@ const FIELD_LABELS = {
   // NET SALES t19, NETL / NETI / NET1 AMT v05 [NET1 AMT].
   // ITEMS:13 561,800 t38, also t36, v47: the item count, then the sum of the items. With no
   // grouped amount after the count (v04) it is not a label.
-  subtotal: /\bSUB[\s._-]*(TOTAL|TTL)\b|\bNET[LI1]?\s+(SALES|AMT)\b|^ITEMS\s*:\s*\d+(?=\s+\d{1,3}[.,]\d{3})/,
+  // A total that says it excludes tax: "Total Sales (Excluding GST)", SROIE dev-1.
+  subtotal: /\bSUB[\s._-]*(TOTAL|TTL)\b|\bNET[LI1]?\s+(SALES|AMT)\b|^ITEMS\s*:\s*\d+(?=\s+\d{1,3}[.,]\d{3})|\bTOTAL\b[^\d:]*\bEXCL?(UDING|USIVE)?\b(\.?\s*(OF\s+)?(GST|TAX|VAT)\b)?/,
   // PB-1 t05, PBI t07 and t14 [PB1], P.Rest t42 and v48 (restaurant tax). VAT t28, not
-  // followed by another word, since "VAT REG NO" is a registration number.
-  tax: /\b(TAX|PB\s*-?\s*[1I]|P\.\s*REST|VAT(?!\s*(?!RP|IDR)[A-Z])|PPN|PAJAK)\b/,
+  // followed by another word, since "VAT REG NO" is a registration number. GST the same, SROIE
+  // dev-1. After "incl." the word describes a total, not a tax line: "Total Incl. GST 27.27".
+  tax: /(?<!\bINCL(UDING|USIVE)?\.?\s*(OF\s+)?)\b(TAX|GST(?!\s*(?!RM|MYR)[A-Z])|PB\s*-?\s*[1I]|P\.\s*REST|VAT(?!\s*(?!RP|IDR)[A-Z])|PPN|PAJAK)\b/,
   // Net Total v21: the bill when it is the only total, the subtotal when a larger TOTAL follows.
   // AMOUNT DUE t19. DUE t49, only at the start of a line and not followed by another word:
   // CHANGE DUE (t10) is change and DUE DATE is no amount. TL h-t56, h-t91, h-v66 (cash register).
@@ -76,12 +78,16 @@ const joinSpacedLetters = (line) => line.replace(/\b[A-Z](?: [A-Z]){3,}\b/g, (m)
 // told apart from it.
 const joinSpacedDigits = (line) => line.replace(/(?<![\d.,])\d{1,3}(?: \d{3})+(?![\d.,])/g, (m) => m.replace(/ /g, ""));
 
+// "RM36.96" is 36.96 in any currency: up to three letters stuck to a number that has a separator.
+// "PB1" and "x2" have none and stay whole.
+const ungluePrefix = (line) => line.replace(/(?<![A-Za-z\d])[A-Z]{1,3}(?=\d[\d.,]*[.,]\d{2,3}(?!\d))/gi, " ");
+
 // The last amount in a piece of text, ignoring percentages like "(10%)" and a currency prefix like "Rp38.000".
 const lineAmount = (line) => normalizeAmount(lineToken(line));
 
 // The same amount as printed, decimals included ("9.05"), or null.
 function lineToken(line) {
-  const numbers = joinSpacedDigits(line).replace(/\d+([.,]\d+)?\s*%/g, "").replace(/\bRp\.?\s*/gi, " ").match(/(?<![A-Za-z\d])\d[\d.,]*/g);
+  const numbers = ungluePrefix(joinSpacedDigits(line)).replace(/\d+([.,]\d+)?\s*%/g, "").replace(/\bRp\.?\s*/gi, " ").match(/(?<![A-Za-z\d])\d[\d.,]*/g);
   if (!numbers) return null;
   return numbers.at(-1).replace(/[.,]+$/, "");
 }
@@ -90,6 +96,19 @@ function lineToken(line) {
 // the other labels only describe it: "Cash CHANGE -4,500" (v13) and "Total Kembalian 0" (t12)
 // are change, "Total Tax Included: Rp15000.00" (t43) is tax.
 const MOST_SPECIFIC = ["subtotal", "change", "tax", "total", "cash"];
+
+// The amount as printed, in hundredths, for sums: 50.00 - 48.60 is 1.40, not 50 - 48.
+function cents(token) {
+  const decimals = token.match(/[.,](\d{2})$/)?.[1] ?? "00";
+  return normalizeAmount(token) * 100 + Number(decimals);
+}
+
+// A lone label takes its amount from the next line, but a column header ("Qty U/Price Total(MYR)")
+// is not a lone label: beside the label there may be only a currency code. Nor does a date or
+// a document number hold its amount ("CASH" may be the title of a cash bill): a next line with
+// words on it must have an amount with a separator.
+const isLoneLabel = (line) => joinSpacedLetters(line).replace(ANY_LABEL, "").replace(/[^A-Z]/gi, "").length <= 3;
+const holdsLoneAmount = (line) => !/\d[/:-]\d/.test(line) && (line.replace(/[^A-Z]/gi, "").length <= 3 || /[.,]\d{2,3}$/.test(lineToken(line) ?? ""));
 
 // The fields a line gives an amount to. A label takes the amount printed after it, so
 // "Pay Cash 50,000 Change:8,000" fills both (v47, t36). A line with labels but no amount after
@@ -147,7 +166,7 @@ export function readLines(text) {
     let claims = readLabels(line);
     const next = lines[i + 1];
     const alone = claims.length === 1 && claims[0].amount === null;
-    if (alone) claims = next && readLabels(next).length === 0 ? [{ ...claims[0], amount: lineAmount(next), token: lineToken(next) }] : [];
+    if (alone) claims = next && isLoneLabel(line) && holdsLoneAmount(next) && readLabels(next).length === 0 ? [{ ...claims[0], amount: lineAmount(next), token: lineToken(next) }] : [];
     for (const { field, rank, amount, token } of claims) {
       if (amount === null) continue;
       usable = true;
@@ -167,8 +186,37 @@ export function readLines(text) {
     }
   });
   const firstLabelled = lines.findIndex((l) => readLabels(l).length > 0);
+  if (usable) settleTotal(lines, firstLabelled, record, used, printed);
   if (usable) fillFromArithmetic(lines, firstLabelled, record, used, printed);
   return { lines, record: usable ? record : null, printed, used, firstLabelled };
+}
+
+// A receipt can print several totals: before tax, before rounding, as paid. The labels differ by
+// shop but the sums don't, so the total read so far gives way to a printed amount that is
+//   cash - change, when that is larger or within 1% below (rounding). Far below, the rest was
+//   paid another way: "TOTAL 57,500, GIFT50 50,000, CASH 7,500" (v33). Or
+//   itself plus or minus the amount on a rounding line printed after it.
+function settleTotal(lines, firstLabelled, record, used, printed) {
+  if (record.total === null) return;
+  const tokens = lines.map((line, i) => (i < firstLabelled ? null : lineToken(line)));
+  const take = (from, amount) => {
+    const i = tokens.findIndex((t, k) => k >= from && t !== null && cents(t) === amount);
+    if (i === -1) return false;
+    record.total = normalizeAmount(tokens[i]);
+    printed.total = tokens[i];
+    used.add(i);
+    return true;
+  };
+  const total = cents(printed.total);
+  if (record.cash !== null && record.change !== null) {
+    const paid = cents(printed.cash) - cents(printed.change);
+    if (paid === total || (paid >= 0.99 * total && take(0, paid))) return;
+  }
+  const at = tokens.findIndex((t) => t !== null && cents(t) === total);
+  const rounding = lines.findIndex((line, i) => i > at && tokens[i] !== null && /ROUND|BULAT/i.test(line));
+  if (rounding === -1) return;
+  const by = cents(tokens[rounding]);
+  if (by > 0 && by < total) take(rounding + 1, total + by) || take(rounding + 1, total - by);
 }
 
 // Lines that add to a bill and are not tax, or that pay it.
@@ -189,7 +237,8 @@ function fillFromArithmetic(lines, firstLabelled, record, used, printed) {
     if (record[field] !== null) return;
     const i = lines.findIndex((line, k) => {
       if (k <= firstLabelled || used.has(k)) return false;
-      const amount = lineAmount(line);
+      const token = lineToken(line);
+      const amount = token === null ? 0 : cents(token);
       return amount > 0 && readLabels(line).every((c) => c.field === field || record[c.field] !== null) && matches(amount, line);
     });
     if (i === -1) return;
@@ -198,13 +247,14 @@ function fillFromArithmetic(lines, firstLabelled, record, used, printed) {
     used.add(i);
   };
   const known = (...fields) => fields.every((f) => record[f] !== null);
-  fill("total", (a) => known("cash", "change") && a === record.cash - record.change);
-  fill("cash", (a, line) => known("total", "change") && record.change > 0 && a === record.total + record.change && !CARD.test(line));
-  fill("change", (a) => known("cash", "total") && a === record.cash - record.total);
+  const c = (field) => cents(printed[field]);
+  fill("total", (a) => known("cash", "change") && a === c("cash") - c("change"));
+  fill("cash", (a, line) => known("total", "change") && c("change") > 0 && a === c("total") + c("change") && !CARD.test(line));
+  fill("change", (a) => known("cash", "total") && a === c("cash") - c("total"));
   fill("tax", (a, line) => {
     if (NOT_TAX.test(line)) return false;
     const rate = Number(line.match(/(\d+(?:[.,]\d+)?)\s*%/)?.[1].replace(",", ".") ?? 0) / 100;
-    const bases = [record.subtotal, record.total === null ? null : record.total - a].filter((b) => b !== null);
+    const bases = [known("subtotal") ? c("subtotal") : 0, known("total") ? c("total") - a : 0];
     return rate > 0 && bases.some((b) => Math.abs(a - rate * b) <= Math.max(1, 0.02 * a));
   });
 }

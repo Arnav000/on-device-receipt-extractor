@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { normalizeAmount, parseRecord, combineSamples, unclaimedAmounts, BLANK_WITH_UNCLAIMED, recordFromLines, combineRenderings, itemsSum } from "../src/record.js";
+import { normalizeAmount, parseRecord, combineSamples, unclaimedAmounts, BLANK_WITH_UNCLAIMED, recordFromLines, readLines, combineRenderings, itemsSum } from "../src/record.js";
 import { coverageCurve, calibration, fieldRows, accuracyAtReviewShares } from "../eval/curve.mjs";
 
 test("amounts with different separators are the same amount", () => {
@@ -330,4 +330,21 @@ test("the listed labels: Tendered, Bayar, TL, CG", () => {
   const r = recordFromLines("Total Bayar 8,250\nUang Bayar 10,000");
   assert.deepEqual([r.total, r.cash], [8250, 10000]);
   assert.equal(recordFromLines("Total 22.000\nTendered 25.000").cash, 25000);
+});
+
+test("of several totals, the one the sums support is read", () => {
+  const total = (text) => readLines(text).printed.total;
+  assert.equal(total("Total Sales (Excluding GST) : 128.00\nTotal GST : 7.68\nTotal Sales (Inclusive of GST) : 135.68"), "135.68");
+  assert.equal(total("Total Incl. GST RM 27.27\nROUNDING ADJUSTMENT -RM 0.02\nTOTAL ROUNDED RM 27.25"), "27.25");
+  assert.equal(total("5 Item(s) Total (MYR) : 20.00\nGST @ 6% : 1.20\nNet Total (MYR) : 21.20\nCash : 50.00\nChange : 28.80"), "21.20");
+  // Part paid by voucher (cord-validation-0033): cash - change is not the total.
+  assert.equal(total("TOTAL 57,500\nGIFT50 50,000\nCASH 7,500\nCHANGE 0"), "57,500");
+});
+
+test("a currency code stuck to an amount, a column header and a date don't mislead", () => {
+  assert.equal(readLines("GST: RM2.09\nTotal RM36.96").printed.total, "36.96");
+  assert.equal(recordFromLines("Code Qty U/Price Total(MYR)\nFW12345678 2 80\nTotal Amount Payable : 1.40").total, 1);
+  assert.equal(recordFromLines("CASH\n12/03/2018\nTOTAL 55.10").cash, null);
+  // Sums use the decimals: 50.00 - 48.60 = 1.40.
+  assert.equal(readLines("CASH 50.00\nJUMLAH 1.40\nCHANGE 48.60").printed.total, "1.40");
 });
