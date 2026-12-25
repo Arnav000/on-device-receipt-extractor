@@ -196,8 +196,9 @@ development receipts.
 ## Amendment before the cloud runs (2026-12-25, before any development cloud score)
 
 Written after asking the Gemini API which models it offers, reading the key's rate limits in
-AI Studio, and sending one development receipt (validation 0000) through each runner to check
-that it parses. No other cloud answer existed when this was written.
+AI Studio, sending one development receipt (validation 0000) through `eval/cloud.mjs` to check
+that both rows parse, and two text-only probes of the command-line tool to resolve its model name and
+check that the session has no tools. No other cloud answer existed when this was written.
 
 - **The headline cloud model is `gemini-3.5-flash-lite`** (served version `3.5-flash-lite-07-2026`),
   Gemini API v1beta, on a free-tier project with no billing account. Its free limits, read in
