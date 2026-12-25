@@ -1,4 +1,181 @@
-# Runs
+# Final report: the holdout run
+
+**On 94 receipts it had never seen, the on-device extractor read 93.2% of fields correctly and
+trailed a free budget-tier cloud model, Gemini 3.5 Flash Lite, by 4.9 points (95% interval 1.3
+to 8.1).** The two are not equivalent here, and the 98.8% measured on the development receipts
+did not carry over.
+
+The run was made once, on 2026-12-25, as registered in [HOLDOUT_PLAN.md](HOLDOUT_PLAN.md). The
+numbers were committed before any individual error was looked at. Nothing was tuned, fixed or
+re-run afterwards.
+
+## What was measured
+
+Five amounts per receipt (subtotal, tax, total, cash, change) on 100 CORD receipts: 94 from
+CORD's test and validation halves, which every headline figure uses, and 6 from its train half,
+reported apart. A field is right when it equals the label, including a blank where the receipt
+prints nothing.
+
+| Row | What it is |
+| --- | --- |
+| on-device | the page as shipped: GLM-OCR fp16 in the browser on WebGPU, image capped at about 0.5 MP, fields read by `recordFromLines`. transformers.js pinned to 4.3.2, RTX 4060 laptop GPU |
+| Gemini JSON, **the registered headline** | `gemini-3.5-flash-lite` given the original image and the schema |
+| Gemini transcript | the same model transcribes, and our parser reads the fields |
+| Second model JSON and transcript, **secondary and non-reproducible** | a second cloud model through its maker's command-line tool headless: an agent with its own system prompt, not an API call |
+| all blank | the floor: a system that answers nothing |
+
+Both cloud models got the same two prompts, frozen before any cloud run. Gemini was chosen
+because nothing could be paid for, not because it scored best.
+
+## The numbers
+
+Percent of 470 fields, with 95% intervals from 10,000 resamples of whole receipts. Gaps are
+paired: each resample draws the same receipts for both systems.
+
+| Row | Fields right | Wrong fields | Receipts with an error | Minus on-device |
+| --- | --- | --- | --- | --- |
+| on-device | 93.2 [90.6, 95.5] | 32 | 25 | |
+| **Gemini JSON (headline)** | 98.1 [95.3, 99.8] | 9 | 4 | **+4.9 [1.3, 8.1]** |
+| Gemini transcript, our parser | 91.1 [86.2, 95.3] | 42 | 18 | −2.1 [−6.8, 1.9] |
+| Second model JSON (secondary) | 99.4 [98.5, 100.0] | 3 | 3 | +6.2 [3.8, 8.7] |
+| Second model transcript, our parser (secondary) | 96.0 [93.6, 97.9] | 19 | 14 | +2.8 [1.1, 4.7] |
+| all blank (floor) | 33.8 [29.1, 38.7] | 311 | | |
+
+| Field | on-device | Gemini JSON | Second model JSON |
+| --- | --- | --- | --- |
+| subtotal | 95.7 [91.5, 98.9] | 97.9 [94.7, 100.0] | 98.9 [96.8, 100.0] |
+| tax | 93.6 [88.3, 97.9] | 97.9 [94.7, 100.0] | 98.9 [96.8, 100.0] |
+| total | 93.6 [88.3, 97.9] | 97.9 [94.7, 100.0] | 98.9 [96.8, 100.0] |
+| cash | 89.4 [83.0, 94.7] | 97.9 [94.7, 100.0] | 100.0 [100.0, 100.0] |
+| change | 93.6 [88.3, 97.9] | 98.9 [96.8, 100.0] | 100.0 [100.0, 100.0] |
+
+An interval of [100.0, 100.0] only means no error was seen; resampling can't show one that
+didn't happen.
+
+**The 6 train-split receipts, 30 fields, not in any figure above:** on-device 28 right, every
+cloud JSON row 30, Gemini transcript 30. Far too few to say anything.
+
+### The 2.0-point rule and the equivalence bound
+
+- **The rule.** The gap to the headline row is 4.9 points, beyond 2.0, so the registered claim is
+  that on-device costs that many points. Its interval contains 2.0, so 94 receipts can't settle
+  whether the true cost is above or below that line. It doesn't contain zero.
+- **What the comparison is worth.** Flash Lite is a budget tier. The plan reads a loss to it as a
+  floor on the cost against the best cloud models. That is a judgement; no such model was run.
+- **Equivalence bounds** (the larger end of each paired interval, the smallest margin within which
+  these receipts show two systems to be equivalent): 8.1 points against Gemini JSON, 6.8 against
+  Gemini's transcript, 8.7 against the second model's JSON, 4.7 against the second model's transcript. None is close to
+  2.0. Only the Gemini transcript row can't be told apart from on-device.
+- **An expectation that failed.** After development (5 to 7 wrong fields in 500 for on-device and
+  both JSON rows) the three were expected to be indistinguishable. On the holdout they are not.
+  Gemini and the second model were not compared with each other, and no order between them is claimed.
+
+### Review and confidence
+
+| Receipts sent to review | Accuracy on the rest, on-device | |
+| --- | --- | --- |
+| 0% | 93.2 [90.6, 95.5] | |
+| 5% | 94.1 [91.5, 96.6] | |
+| 10% | 95.0 [92.3, 97.5] | |
+| 20% | 97.6 [94.7, 99.0] | |
+| 50% | 97.6 [95.7, 99.2] | random selection past the flagged receipts, not measurement |
+
+The shipped rule flagged 19 of 94 receipts. Reviewing those would catch 20 of the 32 wrong fields
+by its own flags, and it also flagged 25 right ones. Sending the least confident 20% of receipts
+takes out 23 wrong fields, against 6.5 for a random 20%. So the signal works, and better than
+development suggested (1 of 6 there). Its calibration error is 0.036 [0.017, 0.066]. Fields it
+called certain were right 97.2% of the time; fields it marked 0.5 were right 52.5%.
+
+The secondary curve, chosen on development data (rendering agreement breaking ties), is the same
+up to 20% review. At 50% it leaves 98.9 [97.3, 100.0], but it flags 54 of 94 receipts and 128
+right fields to get there.
+
+### Where the errors come from
+
+| Category | on-device | Gemini JSON | Gemini transcript | Second model JSON | Second model transcript |
+| --- | --- | --- | --- | --- | --- |
+| missed label | 20 | 0 | 19 | 0 | 15 |
+| missed label or item line (ambiguous) | 2 | 0 | 1 | 0 | 2 |
+| never transcribed | 1 | 0 | 2 | 0 | 0 |
+| unusable answer | 1 | 0 | 14 | 0 | 0 |
+| blank, no transcript | 0 | 2 | 0 | 1 | 0 |
+| copied value | 1 | 0 | 1 | 0 | 1 |
+| wrong value | 7 | 7 | 5 | 1 | 1 |
+| invented value | 0 | 0 | 0 | 1 | 0 |
+| **all** | **32** | **9** | **42** | **3** | **19** |
+
+- **Most of the on-device loss is the parser, not the reading.** In 20 to 22 of the 32 errors the
+  right amount is in the transcript on a line the parser didn't credit to that field, mostly
+  because it doesn't know the label: `Tendered`, `Bayar`, `TL`, `CG`, a misread `KEMRALI`. Six more are amounts printed with a space (`107 000`), which it
+  splits. The same parser drags both cloud models' transcripts well below their JSON rows.
+- **That is also why development looked better.** The parser's labels were written from the
+  development receipts' own misses. The development figure measured that fit; this one doesn't.
+- **Seven of Gemini's nine errors are one habit on two receipts:** printed decimals kept as digits
+  (58,000.00 answered as 5,800,000), against the prompt's rule. That is why its interval is wide.
+- **Invented values:** none from on-device or either Gemini row, one from the second model's JSON. The plan
+  expected the JSON row to invent more than the parser. It didn't.
+
+## What this supports
+
+- On-device extraction works well above the floor, with nothing leaving the machine, and on
+  receipts like these costs several points of field accuracy against a free cloud model.
+- Its confidence signal finds errors: reviewing the 20% it trusts least leaves 97.6% on the rest.
+- The parser's label coverage is the largest single source of its errors.
+
+## What it does not support
+
+- **Not "competitive with the cloud".** The development figures suggested that; this run doesn't.
+- **Not a precise cost.** Anything from about 1 to 8 points fits these receipts.
+- **Not that 80% automatic plus 20% review equals the cloud.** 97.6 is accuracy on an easier
+  subset; the cloud figure covers every receipt.
+- **Not a frontier comparison**, and nothing about other receipts. These share a dataset, and some
+  shops and layouts, with the development set.
+- **Not a fair fight on memory.** CORD is public. Either cloud model, or GLM-OCR itself, may have
+  seen these receipts in training. That can't be checked, and could flatter any of them.
+- **Not a verdict on fixing the parser.** Adding the labels above would raise this score, but this
+  holdout is now spent. Any such gain needs new receipts to measure.
+- **Not the Chrome built-in path**, which has never been run against its model.
+
+## Cautions about the run itself
+
+- **Labels.** An earlier AI assistant session labelled the holdout. That is one reason the second model, from the same
+  maker, is never the headline: it may share the labeller's judgement calls. Two holdout amounts
+  once leaked into the plan's text (see "Disclosure" below); no code or prompt changed because of
+  them.
+- **The second model's row can't be reproduced.** Its system prompt wasn't seen, temperature can't be set,
+  and the command-line tool shrinks or recompresses oversized images by its own rule. One holdout image was
+  over the API's 10 MB limit.
+- **Gemini ran at temperature 0**, frozen before the model was chosen; Google advises 1.0 for its
+  newer models. It was run once, so its repeatability is unknown.
+- **The on-device run paused once**, for about two and a half minutes after 43 receipts, because
+  its browser window was minimised. It resumed with no answer lost, replaced or repeated.
+- **Speed.** On-device took a median 14 s a receipt for three renderings (10 to 11 s in
+  development), with the cloud runs going at the same time. It is not a benchmark.
+- **Cost.** Nothing was paid. Gemini took 212 requests on the free tier (12 failed and were sent
+  again). The second model's 200 calls, about $2.67 at list price, ran on an existing subscription.
+
+## Two changes made just before the run
+
+- `eval/score.mjs` no longer prints a verdict beside a gap, only the gap and its interval. All five
+  development score sets were re-run and no number moved.
+- transformers.js is pinned to 4.3.2 instead of the floating `@4` tag. `@4` was serving the same
+  bundle, byte for byte, and 8 development receipts re-read with the pin gave identical
+  transcripts.
+
+## Files
+
+`holdout-ondevice/`, `holdout-gemini/` and `holdout-second-model/` hold every saved answer, with
+`scores.md` and `scores.json` beside them (`holdout-ondevice/secondary-signal/` for the second
+curve). The scoring commands are in HOLDOUT_PLAN.md.
+
+---
+
+# Development notes
+
+Everything from here down was written before the holdout run, on receipts the parser was tuned on.
+Where it differs from the report above, the report stands.
+
+## Runs
 
 **Validation is a development set from here on.** See "Which numbers are held out" near the end before quoting any figure below.
 
@@ -421,8 +598,10 @@ with the user message (the frozen prompt, then the original image as base64) on 
 The tool's version was the same throughout; every answer was served by the model asked for, in one turn, with no
 tools or MCP servers (the runner refuses otherwise). The session's own prompt is about 4.2K
 tokens; asked, the model said it holds no user-level instructions, which was not otherwise
-checked. Images arrived whole: input tokens match the API's visual-token rule, and the 9.4 MP
-receipt was capped at 4,784 visual tokens by the API. 200 calls cost about $2.9 at list price,
+checked. For images under
+the API's visual-token cap the input tokens match full size; for larger ones they can't show
+who shrank them, and the command-line tool was later found to accept an image over the API's size limit,
+so it must shrink or recompress some itself (corrected 2026-12-25). 200 calls cost about $2.9 at list price,
 covered by the Pro subscription (extra usage off): the 5-hour window went from 11% to 17%
 (this session's own work included) and the weekly window stayed at 24%.
 
