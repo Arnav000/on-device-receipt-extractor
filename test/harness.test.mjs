@@ -9,6 +9,7 @@ import { accuracyAtReviewShares } from "../eval/curve.mjs";
 import { refuseHoldout, report } from "../eval/score.mjs";
 import { resolveInside } from "../eval/serve.mjs";
 import { ask, answerText, requestBody } from "../eval/cloud.mjs";
+import { cliArgs, userMessage, readEvents } from "../eval/second-model-cli.mjs";
 
 const blank = Object.fromEntries(FIELDS.map((f) => [f, null]));
 
@@ -218,4 +219,19 @@ test("review round two: an item's own line total is not a label, and only the wr
 
 test("review round two: grouped numbers are read only in the five fields, never inside strings", () => {
   assert.deepEqual(parseJsonAnswer('{"total": "50000", "note": "paid, 1.500, thanks"}'), { ...blank, total: 50000 });
+});
+
+test("second model: no tools, the original bytes after the frozen prompt, and a session with tools is refused", () => {
+  const args = cliArgs("second-cloud-model");
+  assert.equal(args[args.indexOf("--tools") + 1], "");
+  for (const flag of ["-p", "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence"]) assert.ok(args.includes(flag), flag);
+  assert.equal(args[args.indexOf("--setting-sources") + 1], "");
+  const bytes = Buffer.from([1, 2, 3, 250]);
+  const msg = JSON.parse(userMessage("cloud-json", bytes, "image/png"));
+  assert.equal(msg.message.content[0].text, requestBody("cloud-json", bytes, "image/png").contents[0].parts[0].text);
+  assert.deepEqual(Buffer.from(msg.message.content[1].source.data, "base64"), bytes);
+  const ev = (tools) => [{ type: "system", subtype: "init", tools, mcp_servers: [] }, { type: "assistant", message: { model: "m" } }, { type: "result", num_turns: 1 }].map((e) => JSON.stringify(e)).join("\n");
+  assert.deepEqual(readEvents(ev([])).served, ["m"]);
+  assert.throws(() => readEvents(ev(["Read"])), /tools/);
+  assert.equal(readEvents('{"type":"system","subtype":"init","tools":[],"mcp_servers":[]}'), null);
 });

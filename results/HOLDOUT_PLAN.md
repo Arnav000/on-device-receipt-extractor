@@ -192,3 +192,45 @@ development receipts.
   (`results/README.md`, "Confidence: which signal earns a place"), and is reported as a
   development-chosen secondary, never as the headline. If `src/record.js` adopts it before the
   run, it becomes the primary, and this line is changed in the same commit.
+
+## Amendment before the cloud runs (2026-12-25, before any development cloud score)
+
+Written after asking the Gemini API which models it offers, reading the key's rate limits in
+AI Studio, and sending one development receipt (validation 0000) through each runner to check
+that it parses. No other cloud answer existed when this was written.
+
+- **The headline cloud model is `gemini-3.5-flash-lite`** (served version `3.5-flash-lite-07-2026`),
+  Gemini API v1beta, on a free-tier project with no billing account. Its free limits, read in
+  AI Studio on 2026-12-25: 15 requests a minute, 250K input tokens a minute, 500 requests a day.
+  A run takes 200 requests (100 receipts, two rows).
+- **It was chosen because nothing may be paid for, not because it scored best.** It is the
+  newest Gemini model whose free daily limit carries 200 requests; the free Flash and Pro models
+  allow 20 or 0 a day. It was picked before it had any development score. Gemma 4 31B also fits
+  the free limits and was not tried, because picking between them on development scores is the
+  selection this plan forbids.
+- **This is a budget tier, not the "one frontier model" the plan first named.** Its settings are
+  the ones frozen before the model was chosen: temperature 0 (Google advises 1.0 for its newer
+  models; the frozen value stays), `MEDIA_RESOLUTION_HIGH` per image (measured with countTokens
+  as 1,080 image tokens for an 864×1296 receipt, the same as the default; 260 at low, 2,166 at
+  ultra-high), thinking at the model's default with thought parts dropped.
+- **How to read the 2.0-point threshold now.** The rule itself is unchanged and is applied to
+  row 1 with this model. Its meaning is lopsided:
+  - Within 2.0 points of Flash-Lite means on-device is competitive with a free budget-tier cloud
+    model. The write-up says exactly that, and never calls it a frontier comparison.
+  - More than 2.0 points behind means on-device costs at least that much, because a stronger
+    model would most likely lead by more. The number is a lower bound on the cost against the
+    best cloud models.
+  - Ahead of Flash-Lite says nothing about the best cloud models.
+- **Secondary row, a second cloud model through its maker's command-line tool in headless mode**
+  (`eval/second-model-cli.mjs`; the exact command, the served model and the version are saved
+  with every answer). Same receipts, same two frozen prompts, same original image bytes, same
+  scorer. It is a mid-tier model behind an agent harness, not a frontier comparison and not an
+  API call: the command-line tool adds its own system prompt (about 4.2K tokens with tools, MCP servers,
+  settings files, skills and slash commands off), there is no temperature control and no JSON
+  mode (Gemini's row 1 gets `responseMimeType: application/json`; this one gets only the prompt),
+  thinking is at the command-line tool's default, and the API downscales any image over 2,576 px on its
+  long edge or 4,784 visual tokens. It is also from the maker of the AI assistant that wrote the holdout
+  labels, which is why the plan wanted a different maker's headline. So it is labelled secondary and
+  non-reproducible, it is never the headline, and no 2.0-point verdict is drawn from it.
+- **It runs on the subscription** (Pro, extra usage off, so nothing can be charged). Five
+  receipts run first; if 200 runs would take a large share of the plan's limits, it stops there.
