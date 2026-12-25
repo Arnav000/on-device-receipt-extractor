@@ -236,3 +236,12 @@ test("second model: no tools, the original bytes after the frozen prompt, and a 
   assert.throws(() => readEvents(ev(["Read"])), /tools/);
   assert.equal(readEvents('{"type":"system","subtype":"init","tools":[],"mcp_servers":[]}'), null);
 });
+
+test("SROIE totals are compared to the sen, and its holdout is refused too", async () => {
+  const { toSen, largestAmount } = await import("../eval/score-sroie.mjs");
+  assert.deepEqual(["9.05", "RM 1,234.50", "$8.2", "9", "1.234,50", "", null].map(toSen), [905, 123450, 820, 900, 123450, null, null]);
+  assert.equal(largestAmount("TOTAL 9.05\nCASH 10.00\nTel 0312345678"), 1000);
+  assert.throws(() => refuseHoldout("data/sroie/holdout/gold.jsonl", false), /holdout refused/);
+  assert.throws(() => refuseHoldout("data/sroie/spare-holdout/gold.jsonl", false), /holdout refused/);
+  assert.doesNotThrow(() => refuseHoldout("data/sroie/spare-dev-1/gold.jsonl", false));
+});

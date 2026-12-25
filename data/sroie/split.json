@@ -1,0 +1,3834 @@
+{
+"sroie-test-0000": {
+"part": "dev-1",
+"shop": 182
+},
+"sroie-test-0001": {
+"part": "dev-1",
+"shop": 182
+},
+"sroie-test-0002": {
+"part": "holdout",
+"shop": 142
+},
+"sroie-test-0003": {
+"part": "dev-2",
+"shop": 235
+},
+"sroie-test-0004": {
+"part": "holdout",
+"shop": 72
+},
+"sroie-test-0005": {
+"part": "dev-1",
+"shop": 160
+},
+"sroie-test-0006": {
+"part": "holdout",
+"shop": 39
+},
+"sroie-test-0007": {
+"part": "holdout",
+"shop": 39
+},
+"sroie-test-0008": {
+"part": "holdout",
+"shop": 61
+},
+"sroie-test-0009": {
+"part": "holdout",
+"shop": 102
+},
+"sroie-test-0010": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-test-0011": {
+"part": "holdout",
+"shop": 120
+},
+"sroie-test-0013": {
+"part": "holdout",
+"shop": 33
+},
+"sroie-test-0014": {
+"part": "dev-2",
+"shop": 239
+},
+"sroie-test-0015": {
+"part": "dev-1",
+"shop": 167
+},
+"sroie-test-0016": {
+"part": "spare-dev-1",
+"shop": 167
+},
+"sroie-test-0017": {
+"part": "spare-dev-1",
+"shop": 167
+},
+"sroie-test-0018": {
+"part": "holdout",
+"shop": 61
+},
+"sroie-test-0019": {
+"part": "holdout",
+"shop": 47
+},
+"sroie-test-0020": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-test-0021": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-test-0022": {
+"part": "holdout",
+"shop": 112
+},
+"sroie-test-0023": {
+"part": "dev-2",
+"shop": 241
+},
+"sroie-test-0024": {
+"part": "holdout",
+"shop": 28
+},
+"sroie-test-0025": {
+"part": "dev-2",
+"shop": 226
+},
+"sroie-test-0026": {
+"part": "dev-2",
+"shop": 227
+},
+"sroie-test-0027": {
+"part": "holdout",
+"shop": 71
+},
+"sroie-test-0028": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-test-0029": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-test-0030": {
+"part": "holdout",
+"shop": 115
+},
+"sroie-test-0031": {
+"part": "holdout",
+"shop": 43
+},
+"sroie-test-0032": {
+"part": "holdout",
+"shop": 43
+},
+"sroie-test-0033": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-test-0034": {
+"part": "holdout",
+"shop": 17
+},
+"sroie-test-0035": {
+"part": "holdout",
+"shop": 93
+},
+"sroie-test-0036": {
+"part": "holdout",
+"shop": 93
+},
+"sroie-test-0037": {
+"part": "dev-3",
+"shop": 279
+},
+"sroie-test-0038": {
+"part": "spare-holdout",
+"shop": 93
+},
+"sroie-test-0039": {
+"part": "holdout",
+"shop": 93
+},
+"sroie-test-0040": {
+"part": "spare-holdout",
+"shop": 73
+},
+"sroie-test-0041": {
+"part": "holdout",
+"shop": 73
+},
+"sroie-test-0042": {
+"part": "holdout",
+"shop": 48
+},
+"sroie-test-0043": {
+"part": "holdout",
+"shop": 87
+},
+"sroie-test-0044": {
+"part": "holdout",
+"shop": 87
+},
+"sroie-test-0045": {
+"part": "holdout",
+"shop": 87
+},
+"sroie-test-0046": {
+"part": "holdout",
+"shop": 48
+},
+"sroie-test-0047": {
+"part": "dev-1",
+"shop": 176
+},
+"sroie-test-0048": {
+"part": "dev-1",
+"shop": 176
+},
+"sroie-test-0049": {
+"part": "dev-3",
+"shop": 258
+},
+"sroie-test-0050": {
+"part": "holdout",
+"shop": 77
+},
+"sroie-test-0051": {
+"part": "dev-2",
+"shop": 220
+},
+"sroie-test-0052": {
+"part": "spare-dev-1",
+"shop": 154
+},
+"sroie-test-0053": {
+"part": "dev-1",
+"shop": 191
+},
+"sroie-test-0054": {
+"part": "spare-holdout",
+"shop": 73
+},
+"sroie-test-0055": {
+"part": "dev-3",
+"shop": 294
+},
+"sroie-test-0056": {
+"part": "holdout",
+"shop": 111
+},
+"sroie-test-0057": {
+"part": "holdout",
+"shop": 111
+},
+"sroie-test-0058": {
+"part": "dev-1",
+"shop": 148
+},
+"sroie-test-0059": {
+"part": "dev-3",
+"shop": 284
+},
+"sroie-test-0060": {
+"part": "holdout",
+"shop": 111
+},
+"sroie-test-0061": {
+"part": "dev-3",
+"shop": 284
+},
+"sroie-test-0062": {
+"part": "dev-2",
+"shop": 246
+},
+"sroie-test-0063": {
+"part": "spare-holdout",
+"shop": 64
+},
+"sroie-test-0064": {
+"part": "spare-holdout",
+"shop": 64
+},
+"sroie-test-0065": {
+"part": "holdout",
+"shop": 32
+},
+"sroie-test-0066": {
+"part": "holdout",
+"shop": 64
+},
+"sroie-test-0067": {
+"part": "spare-holdout",
+"shop": 64
+},
+"sroie-test-0068": {
+"part": "spare-holdout",
+"shop": 64
+},
+"sroie-test-0069": {
+"part": "spare-holdout",
+"shop": 64
+},
+"sroie-test-0070": {
+"part": "spare-holdout",
+"shop": 64
+},
+"sroie-test-0071": {
+"part": "spare-holdout",
+"shop": 64
+},
+"sroie-test-0072": {
+"part": "spare-holdout",
+"shop": 64
+},
+"sroie-test-0073": {
+"part": "spare-holdout",
+"shop": 64
+},
+"sroie-test-0074": {
+"part": "spare-holdout",
+"shop": 64
+},
+"sroie-test-0075": {
+"part": "holdout",
+"shop": 19
+},
+"sroie-test-0077": {
+"part": "dev-3",
+"shop": 255
+},
+"sroie-test-0078": {
+"part": "dev-2",
+"shop": 252
+},
+"sroie-test-0079": {
+"part": "dev-3",
+"shop": 255
+},
+"sroie-test-0080": {
+"part": "dev-2",
+"shop": 222
+},
+"sroie-test-0081": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-test-0082": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-test-0083": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-test-0084": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-test-0085": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-test-0086": {
+"part": "holdout",
+"shop": 2
+},
+"sroie-test-0087": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-test-0088": {
+"part": "dev-1",
+"shop": 156
+},
+"sroie-test-0089": {
+"part": "holdout",
+"shop": 97
+},
+"sroie-test-0090": {
+"part": "holdout",
+"shop": 56
+},
+"sroie-test-0091": {
+"part": "dev-1",
+"shop": 171
+},
+"sroie-test-0092": {
+"part": "holdout",
+"shop": 22
+},
+"sroie-test-0093": {
+"part": "holdout",
+"shop": 29
+},
+"sroie-test-0094": {
+"part": "dev-1",
+"shop": 168
+},
+"sroie-test-0095": {
+"part": "dev-1",
+"shop": 169
+},
+"sroie-test-0096": {
+"part": "spare-holdout",
+"shop": 72
+},
+"sroie-test-0097": {
+"part": "dev-1",
+"shop": 190
+},
+"sroie-test-0098": {
+"part": "spare-dev-1",
+"shop": 150
+},
+"sroie-test-0099": {
+"part": "spare-dev-1",
+"shop": 150
+},
+"sroie-test-0100": {
+"part": "spare-dev-1",
+"shop": 150
+},
+"sroie-test-0101": {
+"part": "spare-dev-1",
+"shop": 150
+},
+"sroie-test-0102": {
+"part": "dev-1",
+"shop": 150
+},
+"sroie-test-0103": {
+"part": "spare-dev-1",
+"shop": 150
+},
+"sroie-test-0104": {
+"part": "spare-dev-1",
+"shop": 150
+},
+"sroie-test-0105": {
+"part": "spare-dev-1",
+"shop": 150
+},
+"sroie-test-0106": {
+"part": "holdout",
+"shop": 106
+},
+"sroie-test-0107": {
+"part": "dev-3",
+"shop": 272
+},
+"sroie-test-0108": {
+"part": "dev-1",
+"shop": 165
+},
+"sroie-test-0109": {
+"part": "holdout",
+"shop": 79
+},
+"sroie-test-0110": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-test-0111": {
+"part": "dev-2",
+"shop": 211
+},
+"sroie-test-0112": {
+"part": "spare-dev-3",
+"shop": 267
+},
+"sroie-test-0113": {
+"part": "holdout",
+"shop": 118
+},
+"sroie-test-0114": {
+"part": "dev-2",
+"shop": 211
+},
+"sroie-test-0115": {
+"part": "dev-3",
+"shop": 270
+},
+"sroie-test-0116": {
+"part": "holdout",
+"shop": 61
+},
+"sroie-test-0117": {
+"part": "spare-dev-1",
+"shop": 179
+},
+"sroie-test-0118": {
+"part": "holdout",
+"shop": 20
+},
+"sroie-test-0119": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-test-0120": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-test-0121": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-test-0122": {
+"part": "dev-2",
+"shop": 211
+},
+"sroie-test-0123": {
+"part": "dev-3",
+"shop": 272
+},
+"sroie-test-0124": {
+"part": "dev-3",
+"shop": 270
+},
+"sroie-test-0125": {
+"part": "dev-2",
+"shop": 211
+},
+"sroie-test-0126": {
+"part": "holdout",
+"shop": 118
+},
+"sroie-test-0127": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-test-0128": {
+"part": "holdout",
+"shop": 35
+},
+"sroie-test-0129": {
+"part": "holdout",
+"shop": 37
+},
+"sroie-test-0130": {
+"part": "holdout",
+"shop": 23
+},
+"sroie-test-0131": {
+"part": "dev-1",
+"shop": 146
+},
+"sroie-test-0132": {
+"part": "holdout",
+"shop": 41
+},
+"sroie-test-0133": {
+"part": "holdout",
+"shop": 41
+},
+"sroie-test-0134": {
+"part": "dev-2",
+"shop": 200
+},
+"sroie-test-0135": {
+"part": "dev-2",
+"shop": 200
+},
+"sroie-test-0136": {
+"part": "dev-2",
+"shop": 200
+},
+"sroie-test-0137": {
+"part": "spare-holdout",
+"shop": 73
+},
+"sroie-test-0138": {
+"part": "holdout",
+"shop": 73
+},
+"sroie-test-0139": {
+"part": "spare-holdout",
+"shop": 73
+},
+"sroie-test-0140": {
+"part": "spare-dev-1",
+"shop": 154
+},
+"sroie-test-0141": {
+"part": "dev-3",
+"shop": 292
+},
+"sroie-test-0142": {
+"part": "holdout",
+"shop": 133
+},
+"sroie-test-0143": {
+"part": "dev-3",
+"shop": 290
+},
+"sroie-test-0144": {
+"part": "dev-1",
+"shop": 179
+},
+"sroie-test-0145": {
+"part": "dev-1",
+"shop": 195
+},
+"sroie-test-0146": {
+"part": "dev-2",
+"shop": 236
+},
+"sroie-test-0147": {
+"part": "spare-dev-2",
+"shop": 236
+},
+"sroie-test-0150": {
+"part": "dev-3",
+"shop": 276
+},
+"sroie-test-0152": {
+"part": "dev-3",
+"shop": 272
+},
+"sroie-test-0153": {
+"part": "dev-1",
+"shop": 157
+},
+"sroie-test-0154": {
+"part": "holdout",
+"shop": 99
+},
+"sroie-test-0155": {
+"part": "dev-1",
+"shop": 195
+},
+"sroie-test-0156": {
+"part": "dev-1",
+"shop": 180
+},
+"sroie-test-0157": {
+"part": "spare-dev-3",
+"shop": 267
+},
+"sroie-test-0158": {
+"part": "holdout",
+"shop": 7
+},
+"sroie-test-0159": {
+"part": "holdout",
+"shop": 40
+},
+"sroie-test-0160": {
+"part": "dev-1",
+"shop": 153
+},
+"sroie-test-0161": {
+"part": "holdout",
+"shop": 139
+},
+"sroie-test-0162": {
+"part": "holdout",
+"shop": 34
+},
+"sroie-test-0163": {
+"part": "dev-1",
+"shop": 153
+},
+"sroie-test-0164": {
+"part": "dev-3",
+"shop": 257
+},
+"sroie-test-0165": {
+"part": "dev-3",
+"shop": 267
+},
+"sroie-test-0166": {
+"part": "dev-3",
+"shop": 273
+},
+"sroie-test-0167": {
+"part": "dev-3",
+"shop": 273
+},
+"sroie-test-0168": {
+"part": "spare-holdout",
+"shop": 72
+},
+"sroie-test-0169": {
+"part": "dev-3",
+"shop": 270
+},
+"sroie-test-0170": {
+"part": "dev-2",
+"shop": 236
+},
+"sroie-test-0171": {
+"part": "spare-dev-3",
+"shop": 272
+},
+"sroie-test-0172": {
+"part": "spare-dev-2",
+"shop": 236
+},
+"sroie-test-0173": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-test-0174": {
+"part": "holdout",
+"shop": 101
+},
+"sroie-test-0175": {
+"part": "holdout",
+"shop": 53
+},
+"sroie-test-0177": {
+"part": "holdout",
+"shop": 62
+},
+"sroie-test-0178": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-test-0179": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-test-0180": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-test-0181": {
+"part": "holdout",
+"shop": 26
+},
+"sroie-test-0182": {
+"part": "dev-3",
+"shop": 286
+},
+"sroie-test-0183": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-test-0184": {
+"part": "spare-dev-1",
+"shop": 154
+},
+"sroie-test-0185": {
+"part": "holdout",
+"shop": 71
+},
+"sroie-test-0186": {
+"part": "dev-2",
+"shop": 219
+},
+"sroie-test-0187": {
+"part": "holdout",
+"shop": 49
+},
+"sroie-test-0188": {
+"part": "spare-dev-1",
+"shop": 154
+},
+"sroie-test-0189": {
+"part": "dev-1",
+"shop": 186
+},
+"sroie-test-0190": {
+"part": "holdout",
+"shop": 76
+},
+"sroie-test-0191": {
+"part": "holdout",
+"shop": 19
+},
+"sroie-test-0192": {
+"part": "holdout",
+"shop": 57
+},
+"sroie-test-0193": {
+"part": "spare-holdout",
+"shop": 72
+},
+"sroie-test-0194": {
+"part": "holdout",
+"shop": 144
+},
+"sroie-test-0195": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-test-0196": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-test-0197": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-test-0198": {
+"part": "holdout",
+"shop": 50
+},
+"sroie-test-0199": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-test-0200": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-test-0201": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-test-0202": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-test-0203": {
+"part": "holdout",
+"shop": 134
+},
+"sroie-test-0204": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-test-0205": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-test-0206": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-test-0207": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-test-0208": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-test-0209": {
+"part": "holdout",
+"shop": 134
+},
+"sroie-test-0210": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-test-0211": {
+"part": "holdout",
+"shop": 134
+},
+"sroie-test-0212": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-test-0213": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-test-0214": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-test-0215": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-test-0216": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-test-0217": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-test-0218": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-test-0219": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-test-0220": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-test-0221": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-test-0222": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-test-0223": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-test-0224": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-test-0225": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-test-0226": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-test-0227": {
+"part": "dev-3",
+"shop": 263
+},
+"sroie-test-0228": {
+"part": "dev-1",
+"shop": 188
+},
+"sroie-test-0229": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-test-0230": {
+"part": "holdout",
+"shop": 14
+},
+"sroie-test-0231": {
+"part": "holdout",
+"shop": 14
+},
+"sroie-test-0232": {
+"part": "holdout",
+"shop": 126
+},
+"sroie-test-0233": {
+"part": "holdout",
+"shop": 52
+},
+"sroie-test-0234": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-test-0235": {
+"part": "holdout",
+"shop": 14
+},
+"sroie-test-0236": {
+"part": "spare-dev-1",
+"shop": 169
+},
+"sroie-test-0237": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-test-0238": {
+"part": "spare-dev-1",
+"shop": 169
+},
+"sroie-test-0239": {
+"part": "dev-1",
+"shop": 169
+},
+"sroie-test-0240": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-test-0241": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-test-0242": {
+"part": "holdout",
+"shop": 14
+},
+"sroie-test-0243": {
+"part": "spare-dev-1",
+"shop": 169
+},
+"sroie-test-0244": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-test-0245": {
+"part": "dev-3",
+"shop": 288
+},
+"sroie-test-0246": {
+"part": "holdout",
+"shop": 143
+},
+"sroie-test-0247": {
+"part": "dev-3",
+"shop": 263
+},
+"sroie-test-0248": {
+"part": "dev-3",
+"shop": 263
+},
+"sroie-test-0249": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-test-0250": {
+"part": "dev-1",
+"shop": 181
+},
+"sroie-test-0251": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-test-0252": {
+"part": "dev-3",
+"shop": 278
+},
+"sroie-test-0253": {
+"part": "dev-1",
+"shop": 181
+},
+"sroie-test-0254": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-test-0255": {
+"part": "holdout",
+"shop": 81
+},
+"sroie-test-0256": {
+"part": "dev-3",
+"shop": 291
+},
+"sroie-test-0257": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-test-0258": {
+"part": "dev-1",
+"shop": 177
+},
+"sroie-test-0259": {
+"part": "dev-1",
+"shop": 170
+},
+"sroie-test-0260": {
+"part": "dev-3",
+"shop": 256
+},
+"sroie-test-0261": {
+"part": "dev-1",
+"shop": 179
+},
+"sroie-test-0262": {
+"part": "holdout",
+"shop": 132
+},
+"sroie-test-0263": {
+"part": "spare-dev-1",
+"shop": 154
+},
+"sroie-test-0264": {
+"part": "dev-1",
+"shop": 188
+},
+"sroie-test-0265": {
+"part": "holdout",
+"shop": 27
+},
+"sroie-test-0266": {
+"part": "holdout",
+"shop": 131
+},
+"sroie-test-0267": {
+"part": "holdout",
+"shop": 75
+},
+"sroie-test-0268": {
+"part": "holdout",
+"shop": 26
+},
+"sroie-test-0269": {
+"part": "spare-dev-1",
+"shop": 154
+},
+"sroie-test-0270": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-test-0271": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-test-0272": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-test-0273": {
+"part": "holdout",
+"shop": 110
+},
+"sroie-test-0274": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-test-0275": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-test-0276": {
+"part": "dev-1",
+"shop": 172
+},
+"sroie-test-0277": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-test-0278": {
+"part": "dev-3",
+"shop": 289
+},
+"sroie-test-0279": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-test-0280": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-test-0281": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-test-0282": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-test-0283": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-test-0284": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-test-0285": {
+"part": "holdout",
+"shop": 140
+},
+"sroie-test-0286": {
+"part": "spare-holdout",
+"shop": 72
+},
+"sroie-test-0287": {
+"part": "dev-2",
+"shop": 242
+},
+"sroie-test-0288": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-test-0289": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-test-0290": {
+"part": "holdout",
+"shop": 107
+},
+"sroie-test-0291": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-test-0292": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-test-0293": {
+"part": "holdout",
+"shop": 107
+},
+"sroie-test-0294": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-test-0295": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-test-0296": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-test-0297": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-test-0298": {
+"part": "holdout",
+"shop": 107
+},
+"sroie-test-0299": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-test-0300": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-test-0301": {
+"part": "spare-holdout",
+"shop": 67
+},
+"sroie-test-0302": {
+"part": "holdout",
+"shop": 66
+},
+"sroie-test-0303": {
+"part": "holdout",
+"shop": 36
+},
+"sroie-test-0304": {
+"part": "holdout",
+"shop": 98
+},
+"sroie-test-0305": {
+"part": "holdout",
+"shop": 45
+},
+"sroie-test-0306": {
+"part": "dev-2",
+"shop": 237
+},
+"sroie-test-0307": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-test-0308": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-test-0309": {
+"part": "dev-2",
+"shop": 249
+},
+"sroie-test-0310": {
+"part": "dev-1",
+"shop": 154
+},
+"sroie-test-0311": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-test-0312": {
+"part": "spare-dev-2",
+"shop": 249
+},
+"sroie-test-0313": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-test-0314": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-test-0315": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-test-0316": {
+"part": "dev-2",
+"shop": 249
+},
+"sroie-test-0317": {
+"part": "holdout",
+"shop": 138
+},
+"sroie-test-0318": {
+"part": "spare-dev-1",
+"shop": 154
+},
+"sroie-test-0319": {
+"part": "dev-1",
+"shop": 159
+},
+"sroie-test-0320": {
+"part": "dev-3",
+"shop": 293
+},
+"sroie-test-0321": {
+"part": "holdout",
+"shop": 84
+},
+"sroie-test-0322": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-test-0323": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-test-0324": {
+"part": "spare-dev-1",
+"shop": 154
+},
+"sroie-test-0325": {
+"part": "dev-1",
+"shop": 193
+},
+"sroie-test-0326": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-test-0327": {
+"part": "holdout",
+"shop": 72
+},
+"sroie-test-0328": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-test-0329": {
+"part": "holdout",
+"shop": 117
+},
+"sroie-test-0330": {
+"part": "holdout",
+"shop": 131
+},
+"sroie-test-0331": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-test-0332": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-test-0333": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-test-0334": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-test-0335": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-test-0336": {
+"part": "spare-holdout",
+"shop": 72
+},
+"sroie-test-0337": {
+"part": "dev-2",
+"shop": 244
+},
+"sroie-test-0338": {
+"part": "dev-2",
+"shop": 245
+},
+"sroie-test-0339": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-test-0340": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-test-0341": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-test-0342": {
+"part": "dev-1",
+"shop": 151
+},
+"sroie-train-0000": {
+"part": "holdout",
+"shop": 69
+},
+"sroie-train-0001": {
+"part": "dev-2",
+"shop": 216
+},
+"sroie-train-0002": {
+"part": "dev-2",
+"shop": 206
+},
+"sroie-train-0003": {
+"part": "holdout",
+"shop": 63
+},
+"sroie-train-0004": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-train-0005": {
+"part": "holdout",
+"shop": 30
+},
+"sroie-train-0006": {
+"part": "holdout",
+"shop": 125
+},
+"sroie-train-0007": {
+"part": "dev-2",
+"shop": 196
+},
+"sroie-train-0008": {
+"part": "holdout",
+"shop": 142
+},
+"sroie-train-0009": {
+"part": "holdout",
+"shop": 72
+},
+"sroie-train-0010": {
+"part": "dev-3",
+"shop": 261
+},
+"sroie-train-0011": {
+"part": "holdout",
+"shop": 67
+},
+"sroie-train-0012": {
+"part": "dev-3",
+"shop": 281
+},
+"sroie-train-0013": {
+"part": "dev-1",
+"shop": 173
+},
+"sroie-train-0014": {
+"part": "holdout",
+"shop": 94
+},
+"sroie-train-0016": {
+"part": "holdout",
+"shop": 102
+},
+"sroie-train-0017": {
+"part": "holdout",
+"shop": 102
+},
+"sroie-train-0019": {
+"part": "dev-2",
+"shop": 204
+},
+"sroie-train-0020": {
+"part": "dev-2",
+"shop": 217
+},
+"sroie-train-0021": {
+"part": "spare-dev-1",
+"shop": 167
+},
+"sroie-train-0022": {
+"part": "holdout",
+"shop": 114
+},
+"sroie-train-0023": {
+"part": "dev-1",
+"shop": 167
+},
+"sroie-train-0024": {
+"part": "dev-1",
+"shop": 167
+},
+"sroie-train-0025": {
+"part": "dev-1",
+"shop": 167
+},
+"sroie-train-0026": {
+"part": "dev-1",
+"shop": 167
+},
+"sroie-train-0027": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-train-0028": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-train-0029": {
+"part": "dev-1",
+"shop": 153
+},
+"sroie-train-0030": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0031": {
+"part": "spare-dev-1",
+"shop": 154
+},
+"sroie-train-0032": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0033": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0034": {
+"part": "holdout",
+"shop": 142
+},
+"sroie-train-0035": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0036": {
+"part": "dev-2",
+"shop": 226
+},
+"sroie-train-0037": {
+"part": "dev-2",
+"shop": 210
+},
+"sroie-train-0038": {
+"part": "dev-2",
+"shop": 241
+},
+"sroie-train-0039": {
+"part": "holdout",
+"shop": 145
+},
+"sroie-train-0040": {
+"part": "holdout",
+"shop": 4
+},
+"sroie-train-0041": {
+"part": "holdout",
+"shop": 4
+},
+"sroie-train-0042": {
+"part": "dev-1",
+"shop": 187
+},
+"sroie-train-0043": {
+"part": "dev-3",
+"shop": 287
+},
+"sroie-train-0044": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0045": {
+"part": "dev-2",
+"shop": 226
+},
+"sroie-train-0046": {
+"part": "holdout",
+"shop": 112
+},
+"sroie-train-0047": {
+"part": "holdout",
+"shop": 60
+},
+"sroie-train-0048": {
+"part": "dev-2",
+"shop": 227
+},
+"sroie-train-0049": {
+"part": "holdout",
+"shop": 142
+},
+"sroie-train-0050": {
+"part": "dev-1",
+"shop": 194
+},
+"sroie-train-0051": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0052": {
+"part": "dev-1",
+"shop": 149
+},
+"sroie-train-0053": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0054": {
+"part": "holdout",
+"shop": 59
+},
+"sroie-train-0055": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0056": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0057": {
+"part": "dev-2",
+"shop": 226
+},
+"sroie-train-0058": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0059": {
+"part": "holdout",
+"shop": 71
+},
+"sroie-train-0060": {
+"part": "holdout",
+"shop": 43
+},
+"sroie-train-0061": {
+"part": "dev-3",
+"shop": 254
+},
+"sroie-train-0062": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-train-0063": {
+"part": "holdout",
+"shop": 68
+},
+"sroie-train-0064": {
+"part": "dev-1",
+"shop": 155
+},
+"sroie-train-0065": {
+"part": "dev-3",
+"shop": 279
+},
+"sroie-train-0066": {
+"part": "holdout",
+"shop": 93
+},
+"sroie-train-0067": {
+"part": "dev-3",
+"shop": 285
+},
+"sroie-train-0068": {
+"part": "holdout",
+"shop": 93
+},
+"sroie-train-0069": {
+"part": "dev-1",
+"shop": 188
+},
+"sroie-train-0070": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-train-0071": {
+"part": "spare-dev-1",
+"shop": 154
+},
+"sroie-train-0072": {
+"part": "spare-holdout",
+"shop": 73
+},
+"sroie-train-0073": {
+"part": "dev-2",
+"shop": 223
+},
+"sroie-train-0074": {
+"part": "dev-1",
+"shop": 166
+},
+"sroie-train-0075": {
+"part": "dev-2",
+"shop": 223
+},
+"sroie-train-0076": {
+"part": "dev-2",
+"shop": 223
+},
+"sroie-train-0077": {
+"part": "dev-1",
+"shop": 185
+},
+"sroie-train-0078": {
+"part": "dev-2",
+"shop": 238
+},
+"sroie-train-0079": {
+"part": "holdout",
+"shop": 85
+},
+"sroie-train-0080": {
+"part": "holdout",
+"shop": 87
+},
+"sroie-train-0081": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-train-0082": {
+"part": "holdout",
+"shop": 87
+},
+"sroie-train-0083": {
+"part": "dev-1",
+"shop": 176
+},
+"sroie-train-0084": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-train-0085": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-train-0086": {
+"part": "spare-dev-1",
+"shop": 169
+},
+"sroie-train-0087": {
+"part": "dev-3",
+"shop": 293
+},
+"sroie-train-0088": {
+"part": "dev-3",
+"shop": 293
+},
+"sroie-train-0089": {
+"part": "dev-3",
+"shop": 258
+},
+"sroie-train-0090": {
+"part": "holdout",
+"shop": 74
+},
+"sroie-train-0091": {
+"part": "holdout",
+"shop": 74
+},
+"sroie-train-0092": {
+"part": "holdout",
+"shop": 124
+},
+"sroie-train-0093": {
+"part": "spare-dev-1",
+"shop": 154
+},
+"sroie-train-0094": {
+"part": "spare-dev-1",
+"shop": 154
+},
+"sroie-train-0095": {
+"part": "spare-holdout",
+"shop": 73
+},
+"sroie-train-0096": {
+"part": "spare-holdout",
+"shop": 73
+},
+"sroie-train-0097": {
+"part": "spare-holdout",
+"shop": 73
+},
+"sroie-train-0098": {
+"part": "holdout",
+"shop": 16
+},
+"sroie-train-0099": {
+"part": "holdout",
+"shop": 64
+},
+"sroie-train-0100": {
+"part": "spare-holdout",
+"shop": 64
+},
+"sroie-train-0101": {
+"part": "holdout",
+"shop": 64
+},
+"sroie-train-0102": {
+"part": "dev-3",
+"shop": 293
+},
+"sroie-train-0103": {
+"part": "spare-holdout",
+"shop": 64
+},
+"sroie-train-0104": {
+"part": "holdout",
+"shop": 18
+},
+"sroie-train-0105": {
+"part": "dev-2",
+"shop": 230
+},
+"sroie-train-0106": {
+"part": "holdout",
+"shop": 32
+},
+"sroie-train-0107": {
+"part": "holdout",
+"shop": 108
+},
+"sroie-train-0108": {
+"part": "spare-holdout",
+"shop": 111
+},
+"sroie-train-0109": {
+"part": "holdout",
+"shop": 111
+},
+"sroie-train-0110": {
+"part": "holdout",
+"shop": 111
+},
+"sroie-train-0111": {
+"part": "spare-holdout",
+"shop": 64
+},
+"sroie-train-0112": {
+"part": "holdout",
+"shop": 89
+},
+"sroie-train-0113": {
+"part": "spare-holdout",
+"shop": 64
+},
+"sroie-train-0114": {
+"part": "spare-holdout",
+"shop": 64
+},
+"sroie-train-0115": {
+"part": "holdout",
+"shop": 64
+},
+"sroie-train-0116": {
+"part": "spare-holdout",
+"shop": 64
+},
+"sroie-train-0117": {
+"part": "spare-holdout",
+"shop": 64
+},
+"sroie-train-0118": {
+"part": "spare-holdout",
+"shop": 64
+},
+"sroie-train-0119": {
+"part": "spare-holdout",
+"shop": 64
+},
+"sroie-train-0120": {
+"part": "holdout",
+"shop": 64
+},
+"sroie-train-0121": {
+"part": "spare-holdout",
+"shop": 64
+},
+"sroie-train-0122": {
+"part": "spare-holdout",
+"shop": 64
+},
+"sroie-train-0123": {
+"part": "spare-holdout",
+"shop": 64
+},
+"sroie-train-0124": {
+"part": "spare-holdout",
+"shop": 64
+},
+"sroie-train-0125": {
+"part": "spare-holdout",
+"shop": 64
+},
+"sroie-train-0126": {
+"part": "spare-holdout",
+"shop": 64
+},
+"sroie-train-0127": {
+"part": "spare-holdout",
+"shop": 64
+},
+"sroie-train-0128": {
+"part": "spare-holdout",
+"shop": 64
+},
+"sroie-train-0129": {
+"part": "spare-holdout",
+"shop": 64
+},
+"sroie-train-0130": {
+"part": "holdout",
+"shop": 32
+},
+"sroie-train-0131": {
+"part": "dev-3",
+"shop": 260
+},
+"sroie-train-0132": {
+"part": "holdout",
+"shop": 15
+},
+"sroie-train-0133": {
+"part": "dev-2",
+"shop": 252
+},
+"sroie-train-0134": {
+"part": "holdout",
+"shop": 74
+},
+"sroie-train-0135": {
+"part": "dev-2",
+"shop": 252
+},
+"sroie-train-0136": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-train-0137": {
+"part": "dev-2",
+"shop": 245
+},
+"sroie-train-0138": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-train-0139": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-train-0140": {
+"part": "dev-2",
+"shop": 245
+},
+"sroie-train-0141": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-train-0142": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-train-0143": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-train-0144": {
+"part": "spare-holdout",
+"shop": 72
+},
+"sroie-train-0145": {
+"part": "spare-holdout",
+"shop": 72
+},
+"sroie-train-0146": {
+"part": "dev-1",
+"shop": 151
+},
+"sroie-train-0147": {
+"part": "dev-2",
+"shop": 247
+},
+"sroie-train-0148": {
+"part": "holdout",
+"shop": 72
+},
+"sroie-train-0149": {
+"part": "holdout",
+"shop": 1
+},
+"sroie-train-0150": {
+"part": "holdout",
+"shop": 61
+},
+"sroie-train-0151": {
+"part": "dev-1",
+"shop": 158
+},
+"sroie-train-0152": {
+"part": "holdout",
+"shop": 11
+},
+"sroie-train-0153": {
+"part": "spare-holdout",
+"shop": 73
+},
+"sroie-train-0154": {
+"part": "dev-2",
+"shop": 252
+},
+"sroie-train-0155": {
+"part": "holdout",
+"shop": 72
+},
+"sroie-train-0156": {
+"part": "holdout",
+"shop": 6
+},
+"sroie-train-0157": {
+"part": "holdout",
+"shop": 21
+},
+"sroie-train-0158": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-train-0159": {
+"part": "holdout",
+"shop": 103
+},
+"sroie-train-0160": {
+"part": "holdout",
+"shop": 123
+},
+"sroie-train-0161": {
+"part": "holdout",
+"shop": 82
+},
+"sroie-train-0162": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-train-0163": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-train-0164": {
+"part": "dev-2",
+"shop": 213
+},
+"sroie-train-0165": {
+"part": "dev-3",
+"shop": 264
+},
+"sroie-train-0166": {
+"part": "dev-3",
+"shop": 268
+},
+"sroie-train-0167": {
+"part": "holdout",
+"shop": 130
+},
+"sroie-train-0168": {
+"part": "dev-2",
+"shop": 236
+},
+"sroie-train-0169": {
+"part": "dev-3",
+"shop": 288
+},
+"sroie-train-0170": {
+"part": "holdout",
+"shop": 128
+},
+"sroie-train-0171": {
+"part": "dev-1",
+"shop": 179
+},
+"sroie-train-0172": {
+"part": "dev-1",
+"shop": 169
+},
+"sroie-train-0173": {
+"part": "dev-3",
+"shop": 269
+},
+"sroie-train-0174": {
+"part": "dev-2",
+"shop": 243
+},
+"sroie-train-0175": {
+"part": "holdout",
+"shop": 73
+},
+"sroie-train-0176": {
+"part": "spare-dev-1",
+"shop": 150
+},
+"sroie-train-0177": {
+"part": "spare-dev-1",
+"shop": 150
+},
+"sroie-train-0178": {
+"part": "dev-1",
+"shop": 150
+},
+"sroie-train-0179": {
+"part": "dev-1",
+"shop": 150
+},
+"sroie-train-0180": {
+"part": "dev-2",
+"shop": 218
+},
+"sroie-train-0181": {
+"part": "dev-2",
+"shop": 228
+},
+"sroie-train-0182": {
+"part": "holdout",
+"shop": 136
+},
+"sroie-train-0183": {
+"part": "dev-3",
+"shop": 275
+},
+"sroie-train-0184": {
+"part": "dev-3",
+"shop": 275
+},
+"sroie-train-0185": {
+"part": "dev-2",
+"shop": 211
+},
+"sroie-train-0186": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-train-0187": {
+"part": "holdout",
+"shop": 79
+},
+"sroie-train-0188": {
+"part": "dev-2",
+"shop": 207
+},
+"sroie-train-0189": {
+"part": "dev-3",
+"shop": 272
+},
+"sroie-train-0190": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-train-0191": {
+"part": "dev-1",
+"shop": 147
+},
+"sroie-train-0192": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-train-0193": {
+"part": "spare-holdout",
+"shop": 73
+},
+"sroie-train-0194": {
+"part": "spare-dev-1",
+"shop": 154
+},
+"sroie-train-0195": {
+"part": "spare-dev-1",
+"shop": 154
+},
+"sroie-train-0196": {
+"part": "spare-holdout",
+"shop": 73
+},
+"sroie-train-0197": {
+"part": "dev-1",
+"shop": 154
+},
+"sroie-train-0198": {
+"part": "spare-dev-1",
+"shop": 169
+},
+"sroie-train-0199": {
+"part": "holdout",
+"shop": 20
+},
+"sroie-train-0200": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-train-0201": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-train-0202": {
+"part": "holdout",
+"shop": 31
+},
+"sroie-train-0203": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-train-0204": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-train-0205": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-train-0206": {
+"part": "holdout",
+"shop": 110
+},
+"sroie-train-0207": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-train-0208": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-train-0209": {
+"part": "dev-2",
+"shop": 202
+},
+"sroie-train-0210": {
+"part": "holdout",
+"shop": 2
+},
+"sroie-train-0211": {
+"part": "holdout",
+"shop": 9
+},
+"sroie-train-0212": {
+"part": "holdout",
+"shop": 124
+},
+"sroie-train-0213": {
+"part": "holdout",
+"shop": 124
+},
+"sroie-train-0214": {
+"part": "dev-2",
+"shop": 253
+},
+"sroie-train-0215": {
+"part": "dev-2",
+"shop": 253
+},
+"sroie-train-0216": {
+"part": "holdout",
+"shop": 124
+},
+"sroie-train-0217": {
+"part": "dev-3",
+"shop": 293
+},
+"sroie-train-0218": {
+"part": "holdout",
+"shop": 78
+},
+"sroie-train-0219": {
+"part": "dev-2",
+"shop": 200
+},
+"sroie-train-0220": {
+"part": "dev-2",
+"shop": 200
+},
+"sroie-train-0221": {
+"part": "spare-holdout",
+"shop": 73
+},
+"sroie-train-0222": {
+"part": "spare-holdout",
+"shop": 73
+},
+"sroie-train-0223": {
+"part": "holdout",
+"shop": 73
+},
+"sroie-train-0224": {
+"part": "dev-2",
+"shop": 215
+},
+"sroie-train-0225": {
+"part": "holdout",
+"shop": 92
+},
+"sroie-train-0226": {
+"part": "holdout",
+"shop": 83
+},
+"sroie-train-0227": {
+"part": "holdout",
+"shop": 83
+},
+"sroie-train-0228": {
+"part": "holdout",
+"shop": 83
+},
+"sroie-train-0229": {
+"part": "dev-3",
+"shop": 271
+},
+"sroie-train-0230": {
+"part": "dev-3",
+"shop": 271
+},
+"sroie-train-0231": {
+"part": "spare-dev-1",
+"shop": 169
+},
+"sroie-train-0232": {
+"part": "dev-3",
+"shop": 294
+},
+"sroie-train-0233": {
+"part": "holdout",
+"shop": 91
+},
+"sroie-train-0234": {
+"part": "dev-3",
+"shop": 267
+},
+"sroie-train-0235": {
+"part": "holdout",
+"shop": 62
+},
+"sroie-train-0236": {
+"part": "holdout",
+"shop": 62
+},
+"sroie-train-0237": {
+"part": "holdout",
+"shop": 62
+},
+"sroie-train-0238": {
+"part": "holdout",
+"shop": 80
+},
+"sroie-train-0239": {
+"part": "dev-3",
+"shop": 270
+},
+"sroie-train-0240": {
+"part": "dev-3",
+"shop": 257
+},
+"sroie-train-0241": {
+"part": "dev-3",
+"shop": 267
+},
+"sroie-train-0242": {
+"part": "holdout",
+"shop": 40
+},
+"sroie-train-0243": {
+"part": "holdout",
+"shop": 40
+},
+"sroie-train-0244": {
+"part": "holdout",
+"shop": 126
+},
+"sroie-train-0245": {
+"part": "dev-1",
+"shop": 195
+},
+"sroie-train-0246": {
+"part": "dev-2",
+"shop": 236
+},
+"sroie-train-0247": {
+"part": "holdout",
+"shop": 91
+},
+"sroie-train-0248": {
+"part": "holdout",
+"shop": 109
+},
+"sroie-train-0249": {
+"part": "dev-1",
+"shop": 166
+},
+"sroie-train-0250": {
+"part": "dev-1",
+"shop": 166
+},
+"sroie-train-0251": {
+"part": "dev-1",
+"shop": 164
+},
+"sroie-train-0252": {
+"part": "holdout",
+"shop": 13
+},
+"sroie-train-0253": {
+"part": "holdout",
+"shop": 119
+},
+"sroie-train-0254": {
+"part": "dev-3",
+"shop": 267
+},
+"sroie-train-0255": {
+"part": "dev-3",
+"shop": 272
+},
+"sroie-train-0256": {
+"part": "holdout",
+"shop": 136
+},
+"sroie-train-0257": {
+"part": "dev-3",
+"shop": 273
+},
+"sroie-train-0258": {
+"part": "dev-3",
+"shop": 273
+},
+"sroie-train-0259": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-train-0260": {
+"part": "dev-1",
+"shop": 174
+},
+"sroie-train-0261": {
+"part": "dev-3",
+"shop": 267
+},
+"sroie-train-0262": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-train-0263": {
+"part": "dev-2",
+"shop": 225
+},
+"sroie-train-0264": {
+"part": "dev-3",
+"shop": 270
+},
+"sroie-train-0265": {
+"part": "dev-2",
+"shop": 212
+},
+"sroie-train-0266": {
+"part": "dev-2",
+"shop": 245
+},
+"sroie-train-0267": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-train-0268": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-train-0269": {
+"part": "dev-2",
+"shop": 199
+},
+"sroie-train-0270": {
+"part": "dev-2",
+"shop": 198
+},
+"sroie-train-0271": {
+"part": "dev-1",
+"shop": 157
+},
+"sroie-train-0272": {
+"part": "dev-2",
+"shop": 212
+},
+"sroie-train-0273": {
+"part": "spare-dev-3",
+"shop": 267
+},
+"sroie-train-0274": {
+"part": "spare-dev-2",
+"shop": 211
+},
+"sroie-train-0275": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-train-0276": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-train-0277": {
+"part": "dev-1",
+"shop": 180
+},
+"sroie-train-0278": {
+"part": "dev-1",
+"shop": 157
+},
+"sroie-train-0279": {
+"part": "dev-2",
+"shop": 236
+},
+"sroie-train-0280": {
+"part": "holdout",
+"shop": 62
+},
+"sroie-train-0281": {
+"part": "dev-1",
+"shop": 192
+},
+"sroie-train-0282": {
+"part": "holdout",
+"shop": 38
+},
+"sroie-train-0283": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0284": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0285": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0286": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0287": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0288": {
+"part": "holdout",
+"shop": 86
+},
+"sroie-train-0289": {
+"part": "holdout",
+"shop": 26
+},
+"sroie-train-0290": {
+"part": "dev-3",
+"shop": 282
+},
+"sroie-train-0291": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0292": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0293": {
+"part": "dev-2",
+"shop": 240
+},
+"sroie-train-0294": {
+"part": "holdout",
+"shop": 112
+},
+"sroie-train-0295": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0296": {
+"part": "holdout",
+"shop": 8
+},
+"sroie-train-0297": {
+"part": "holdout",
+"shop": 8
+},
+"sroie-train-0298": {
+"part": "dev-3",
+"shop": 256
+},
+"sroie-train-0299": {
+"part": "dev-3",
+"shop": 283
+},
+"sroie-train-0300": {
+"part": "spare-dev-1",
+"shop": 154
+},
+"sroie-train-0301": {
+"part": "dev-1",
+"shop": 154
+},
+"sroie-train-0302": {
+"part": "spare-dev-1",
+"shop": 154
+},
+"sroie-train-0303": {
+"part": "holdout",
+"shop": 8
+},
+"sroie-train-0304": {
+"part": "holdout",
+"shop": 8
+},
+"sroie-train-0305": {
+"part": "dev-2",
+"shop": 241
+},
+"sroie-train-0306": {
+"part": "holdout",
+"shop": 75
+},
+"sroie-train-0307": {
+"part": "spare-dev-1",
+"shop": 154
+},
+"sroie-train-0308": {
+"part": "spare-dev-1",
+"shop": 154
+},
+"sroie-train-0309": {
+"part": "dev-2",
+"shop": 248
+},
+"sroie-train-0310": {
+"part": "holdout",
+"shop": 8
+},
+"sroie-train-0311": {
+"part": "spare-dev-1",
+"shop": 154
+},
+"sroie-train-0312": {
+"part": "dev-1",
+"shop": 179
+},
+"sroie-train-0313": {
+"part": "dev-3",
+"shop": 280
+},
+"sroie-train-0314": {
+"part": "holdout",
+"shop": 122
+},
+"sroie-train-0315": {
+"part": "dev-3",
+"shop": 262
+},
+"sroie-train-0316": {
+"part": "holdout",
+"shop": 19
+},
+"sroie-train-0317": {
+"part": "holdout",
+"shop": 19
+},
+"sroie-train-0318": {
+"part": "dev-3",
+"shop": 274
+},
+"sroie-train-0319": {
+"part": "dev-2",
+"shop": 229
+},
+"sroie-train-0320": {
+"part": "dev-3",
+"shop": 277
+},
+"sroie-train-0321": {
+"part": "holdout",
+"shop": 57
+},
+"sroie-train-0322": {
+"part": "holdout",
+"shop": 51
+},
+"sroie-train-0323": {
+"part": "holdout",
+"shop": 65
+},
+"sroie-train-0324": {
+"part": "dev-2",
+"shop": 231
+},
+"sroie-train-0325": {
+"part": "dev-2",
+"shop": 209
+},
+"sroie-train-0326": {
+"part": "holdout",
+"shop": 0
+},
+"sroie-train-0327": {
+"part": "dev-2",
+"shop": 231
+},
+"sroie-train-0328": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0329": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0330": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0331": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0332": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0333": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0334": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0335": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0336": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0337": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0338": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0339": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0340": {
+"part": "holdout",
+"shop": 134
+},
+"sroie-train-0341": {
+"part": "holdout",
+"shop": 121
+},
+"sroie-train-0342": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0343": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0344": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0345": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0346": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0347": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0348": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0349": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0350": {
+"part": "holdout",
+"shop": 50
+},
+"sroie-train-0351": {
+"part": "holdout",
+"shop": 50
+},
+"sroie-train-0352": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0353": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0354": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0355": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0356": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0357": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0358": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0359": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0360": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0361": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0362": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0363": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0364": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0365": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0366": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0367": {
+"part": "holdout",
+"shop": 134
+},
+"sroie-train-0368": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0369": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0370": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0371": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0372": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0373": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0374": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0375": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0376": {
+"part": "spare-holdout",
+"shop": 134
+},
+"sroie-train-0377": {
+"part": "dev-1",
+"shop": 172
+},
+"sroie-train-0378": {
+"part": "dev-1",
+"shop": 169
+},
+"sroie-train-0379": {
+"part": "spare-dev-1",
+"shop": 169
+},
+"sroie-train-0380": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-train-0381": {
+"part": "holdout",
+"shop": 25
+},
+"sroie-train-0382": {
+"part": "dev-1",
+"shop": 161
+},
+"sroie-train-0383": {
+"part": "dev-1",
+"shop": 168
+},
+"sroie-train-0384": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-train-0385": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-train-0386": {
+"part": "spare-dev-1",
+"shop": 179
+},
+"sroie-train-0387": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-train-0388": {
+"part": "holdout",
+"shop": 113
+},
+"sroie-train-0389": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-train-0390": {
+"part": "spare-dev-1",
+"shop": 169
+},
+"sroie-train-0391": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-train-0392": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-train-0393": {
+"part": "holdout",
+"shop": 126
+},
+"sroie-train-0394": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-train-0395": {
+"part": "dev-3",
+"shop": 288
+},
+"sroie-train-0396": {
+"part": "dev-3",
+"shop": 266
+},
+"sroie-train-0397": {
+"part": "holdout",
+"shop": 96
+},
+"sroie-train-0398": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-train-0399": {
+"part": "spare-dev-1",
+"shop": 169
+},
+"sroie-train-0400": {
+"part": "dev-3",
+"shop": 265
+},
+"sroie-train-0401": {
+"part": "spare-dev-1",
+"shop": 169
+},
+"sroie-train-0402": {
+"part": "dev-2",
+"shop": 250
+},
+"sroie-train-0403": {
+"part": "dev-1",
+"shop": 172
+},
+"sroie-train-0404": {
+"part": "holdout",
+"shop": 101
+},
+"sroie-train-0405": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-train-0406": {
+"part": "dev-1",
+"shop": 172
+},
+"sroie-train-0407": {
+"part": "dev-3",
+"shop": 259
+},
+"sroie-train-0408": {
+"part": "dev-1",
+"shop": 183
+},
+"sroie-train-0409": {
+"part": "dev-2",
+"shop": 239
+},
+"sroie-train-0410": {
+"part": "holdout",
+"shop": 58
+},
+"sroie-train-0411": {
+"part": "holdout",
+"shop": 3
+},
+"sroie-train-0412": {
+"part": "holdout",
+"shop": 100
+},
+"sroie-train-0413": {
+"part": "dev-2",
+"shop": 224
+},
+"sroie-train-0414": {
+"part": "holdout",
+"shop": 104
+},
+"sroie-train-0415": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-train-0416": {
+"part": "dev-1",
+"shop": 179
+},
+"sroie-train-0417": {
+"part": "holdout",
+"shop": 24
+},
+"sroie-train-0418": {
+"part": "dev-2",
+"shop": 208
+},
+"sroie-train-0419": {
+"part": "holdout",
+"shop": 95
+},
+"sroie-train-0420": {
+"part": "spare-dev-1",
+"shop": 179
+},
+"sroie-train-0421": {
+"part": "spare-dev-1",
+"shop": 179
+},
+"sroie-train-0422": {
+"part": "dev-1",
+"shop": 175
+},
+"sroie-train-0423": {
+"part": "dev-3",
+"shop": 283
+},
+"sroie-train-0424": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0425": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0426": {
+"part": "spare-dev-1",
+"shop": 154
+},
+"sroie-train-0427": {
+"part": "dev-1",
+"shop": 154
+},
+"sroie-train-0428": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0429": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0430": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0431": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0432": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0433": {
+"part": "holdout",
+"shop": 75
+},
+"sroie-train-0434": {
+"part": "holdout",
+"shop": 116
+},
+"sroie-train-0435": {
+"part": "dev-2",
+"shop": 251
+},
+"sroie-train-0436": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0437": {
+"part": "spare-holdout",
+"shop": 72
+},
+"sroie-train-0438": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0439": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0440": {
+"part": "dev-1",
+"shop": 163
+},
+"sroie-train-0441": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-train-0442": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-train-0443": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-train-0444": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-train-0445": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-train-0446": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-train-0447": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-train-0448": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-train-0449": {
+"part": "spare-dev-1",
+"shop": 154
+},
+"sroie-train-0450": {
+"part": "dev-1",
+"shop": 172
+},
+"sroie-train-0451": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-train-0453": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-train-0454": {
+"part": "dev-1",
+"shop": 147
+},
+"sroie-train-0455": {
+"part": "dev-1",
+"shop": 147
+},
+"sroie-train-0456": {
+"part": "dev-1",
+"shop": 147
+},
+"sroie-train-0457": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-train-0458": {
+"part": "holdout",
+"shop": 127
+},
+"sroie-train-0459": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0460": {
+"part": "dev-2",
+"shop": 233
+},
+"sroie-train-0461": {
+"part": "dev-2",
+"shop": 226
+},
+"sroie-train-0462": {
+"part": "dev-2",
+"shop": 214
+},
+"sroie-train-0463": {
+"part": "holdout",
+"shop": 33
+},
+"sroie-train-0464": {
+"part": "holdout",
+"shop": 141
+},
+"sroie-train-0465": {
+"part": "dev-2",
+"shop": 210
+},
+"sroie-train-0466": {
+"part": "spare-holdout",
+"shop": 72
+},
+"sroie-train-0467": {
+"part": "holdout",
+"shop": 105
+},
+"sroie-train-0468": {
+"part": "holdout",
+"shop": 61
+},
+"sroie-train-0469": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-train-0470": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-train-0471": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-train-0472": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-train-0473": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-train-0474": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-train-0475": {
+"part": "holdout",
+"shop": 107
+},
+"sroie-train-0476": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-train-0477": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-train-0478": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-train-0479": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-train-0480": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-train-0481": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-train-0482": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-train-0483": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-train-0484": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-train-0485": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-train-0486": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-train-0487": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-train-0488": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-train-0489": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-train-0490": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-train-0491": {
+"part": "holdout",
+"shop": 107
+},
+"sroie-train-0492": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-train-0493": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-train-0494": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-train-0495": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-train-0496": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-train-0497": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-train-0498": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-train-0499": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-train-0500": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-train-0501": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-train-0502": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-train-0503": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-train-0504": {
+"part": "spare-holdout",
+"shop": 107
+},
+"sroie-train-0505": {
+"part": "spare-holdout",
+"shop": 67
+},
+"sroie-train-0506": {
+"part": "spare-holdout",
+"shop": 67
+},
+"sroie-train-0507": {
+"part": "holdout",
+"shop": 67
+},
+"sroie-train-0508": {
+"part": "holdout",
+"shop": 67
+},
+"sroie-train-0509": {
+"part": "spare-holdout",
+"shop": 67
+},
+"sroie-train-0510": {
+"part": "spare-holdout",
+"shop": 67
+},
+"sroie-train-0511": {
+"part": "holdout",
+"shop": 67
+},
+"sroie-train-0512": {
+"part": "spare-holdout",
+"shop": 67
+},
+"sroie-train-0513": {
+"part": "spare-holdout",
+"shop": 67
+},
+"sroie-train-0514": {
+"part": "spare-holdout",
+"shop": 67
+},
+"sroie-train-0515": {
+"part": "holdout",
+"shop": 67
+},
+"sroie-train-0516": {
+"part": "dev-3",
+"shop": 258
+},
+"sroie-train-0517": {
+"part": "holdout",
+"shop": 137
+},
+"sroie-train-0518": {
+"part": "holdout",
+"shop": 70
+},
+"sroie-train-0519": {
+"part": "dev-1",
+"shop": 184
+},
+"sroie-train-0520": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0521": {
+"part": "dev-2",
+"shop": 249
+},
+"sroie-train-0522": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0523": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0524": {
+"part": "dev-2",
+"shop": 249
+},
+"sroie-train-0525": {
+"part": "spare-dev-1",
+"shop": 154
+},
+"sroie-train-0526": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0527": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0528": {
+"part": "holdout",
+"shop": 116
+},
+"sroie-train-0529": {
+"part": "holdout",
+"shop": 55
+},
+"sroie-train-0530": {
+"part": "dev-2",
+"shop": 205
+},
+"sroie-train-0531": {
+"part": "holdout",
+"shop": 75
+},
+"sroie-train-0532": {
+"part": "dev-2",
+"shop": 201
+},
+"sroie-train-0533": {
+"part": "dev-1",
+"shop": 154
+},
+"sroie-train-0534": {
+"part": "dev-2",
+"shop": 221
+},
+"sroie-train-0535": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0536": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0537": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0538": {
+"part": "dev-2",
+"shop": 249
+},
+"sroie-train-0539": {
+"part": "spare-holdout",
+"shop": 72
+},
+"sroie-train-0540": {
+"part": "spare-dev-2",
+"shop": 226
+},
+"sroie-train-0541": {
+"part": "dev-2",
+"shop": 203
+},
+"sroie-train-0542": {
+"part": "dev-3",
+"shop": 282
+},
+"sroie-train-0543": {
+"part": "holdout",
+"shop": 46
+},
+"sroie-train-0544": {
+"part": "dev-1",
+"shop": 152
+},
+"sroie-train-0545": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-train-0546": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-train-0547": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-train-0548": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-train-0549": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-train-0550": {
+"part": "spare-holdout",
+"shop": 72
+},
+"sroie-train-0551": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-train-0552": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-train-0553": {
+"part": "dev-1",
+"shop": 189
+},
+"sroie-train-0554": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-train-0555": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-train-0556": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-train-0557": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-train-0558": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-train-0559": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-train-0560": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-train-0561": {
+"part": "dev-1",
+"shop": 151
+},
+"sroie-train-0562": {
+"part": "holdout",
+"shop": 135
+},
+"sroie-train-0563": {
+"part": "holdout",
+"shop": 54
+},
+"sroie-train-0564": {
+"part": "dev-2",
+"shop": 234
+},
+"sroie-train-0565": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-train-0566": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-train-0567": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-train-0568": {
+"part": "dev-2",
+"shop": 245
+},
+"sroie-train-0569": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-train-0570": {
+"part": "spare-dev-2",
+"shop": 245
+},
+"sroie-train-0571": {
+"part": "dev-2",
+"shop": 247
+},
+"sroie-train-0572": {
+"part": "spare-dev-1",
+"shop": 169
+},
+"sroie-train-0573": {
+"part": "dev-1",
+"shop": 169
+},
+"sroie-train-0574": {
+"part": "dev-1",
+"shop": 188
+},
+"sroie-train-0575": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-train-0576": {
+"part": "dev-1",
+"shop": 188
+},
+"sroie-train-0577": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-train-0578": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-train-0579": {
+"part": "spare-dev-1",
+"shop": 169
+},
+"sroie-train-0580": {
+"part": "spare-dev-1",
+"shop": 169
+},
+"sroie-train-0581": {
+"part": "holdout",
+"shop": 10
+},
+"sroie-train-0582": {
+"part": "dev-1",
+"shop": 153
+},
+"sroie-train-0583": {
+"part": "holdout",
+"shop": 90
+},
+"sroie-train-0584": {
+"part": "holdout",
+"shop": 90
+},
+"sroie-train-0585": {
+"part": "dev-1",
+"shop": 162
+},
+"sroie-train-0586": {
+"part": "dev-1",
+"shop": 153
+},
+"sroie-train-0587": {
+"part": "holdout",
+"shop": 90
+},
+"sroie-train-0588": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-train-0589": {
+"part": "holdout",
+"shop": 137
+},
+"sroie-train-0590": {
+"part": "dev-1",
+"shop": 178
+},
+"sroie-train-0591": {
+"part": "dev-1",
+"shop": 178
+},
+"sroie-train-0592": {
+"part": "holdout",
+"shop": 42
+},
+"sroie-train-0593": {
+"part": "dev-3",
+"shop": 279
+},
+"sroie-train-0594": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-train-0595": {
+"part": "spare-dev-2",
+"shop": 197
+},
+"sroie-train-0596": {
+"part": "dev-2",
+"shop": 197
+},
+"sroie-train-0597": {
+"part": "dev-2",
+"shop": 197
+},
+"sroie-train-0598": {
+"part": "dev-2",
+"shop": 197
+},
+"sroie-train-0599": {
+"part": "spare-dev-2",
+"shop": 197
+},
+"sroie-train-0600": {
+"part": "holdout",
+"shop": 88
+},
+"sroie-train-0601": {
+"part": "spare-dev-1",
+"shop": 188
+},
+"sroie-train-0602": {
+"part": "spare-dev-1",
+"shop": 150
+},
+"sroie-train-0603": {
+"part": "spare-dev-1",
+"shop": 150
+},
+"sroie-train-0604": {
+"part": "spare-dev-1",
+"shop": 150
+},
+"sroie-train-0605": {
+"part": "spare-dev-1",
+"shop": 150
+},
+"sroie-train-0606": {
+"part": "spare-dev-1",
+"shop": 150
+},
+"sroie-train-0607": {
+"part": "spare-dev-1",
+"shop": 150
+},
+"sroie-train-0608": {
+"part": "dev-1",
+"shop": 150
+},
+"sroie-train-0609": {
+"part": "dev-1",
+"shop": 150
+},
+"sroie-train-0610": {
+"part": "holdout",
+"shop": 5
+},
+"sroie-train-0611": {
+"part": "dev-2",
+"shop": 232
+},
+"sroie-train-0612": {
+"part": "holdout",
+"shop": 12
+},
+"sroie-train-0613": {
+"part": "holdout",
+"shop": 73
+},
+"sroie-train-0614": {
+"part": "holdout",
+"shop": 44
+},
+"sroie-train-0615": {
+"part": "spare-dev-1",
+"shop": 172
+},
+"sroie-train-0616": {
+"part": "holdout",
+"shop": 129
+},
+"sroie-train-0617": {
+"part": "dev-2",
+"shop": 197
+},
+"sroie-train-0618": {
+"part": "spare-dev-2",
+"shop": 197
+},
+"sroie-train-0619": {
+"part": "dev-2",
+"shop": 197
+},
+"sroie-train-0620": {
+"part": "spare-dev-2",
+"shop": 197
+},
+"sroie-train-0621": {
+"part": "spare-dev-2",
+"shop": 197
+},
+"sroie-train-0622": {
+"part": "spare-dev-2",
+"shop": 197
+},
+"sroie-train-0623": {
+"part": "spare-dev-2",
+"shop": 197
+}
+}

@@ -77,10 +77,13 @@ const joinSpacedLetters = (line) => line.replace(/\b[A-Z](?: [A-Z]){3,}\b/g, (m)
 const joinSpacedDigits = (line) => line.replace(/(?<![\d.,])\d{1,3}(?: \d{3})+(?![\d.,])/g, (m) => m.replace(/ /g, ""));
 
 // The last amount in a piece of text, ignoring percentages like "(10%)" and a currency prefix like "Rp38.000".
-function lineAmount(line) {
+const lineAmount = (line) => normalizeAmount(lineToken(line));
+
+// The same amount as printed, decimals included ("9.05"), or null.
+function lineToken(line) {
   const numbers = joinSpacedDigits(line).replace(/\d+([.,]\d+)?\s*%/g, "").replace(/\bRp\.?\s*/gi, " ").match(/(?<![A-Za-z\d])\d[\d.,]*/g);
   if (!numbers) return null;
-  return normalizeAmount(numbers.at(-1).replace(/[.,]+$/, ""));
+  return numbers.at(-1).replace(/[.,]+$/, "");
 }
 
 // When several labels share one amount, the first of these fields it names takes the amount and
@@ -98,13 +101,14 @@ function readLabels(printed) {
   let sharing = [];
   hits.forEach((hit, k) => {
     sharing.push(hit);
-    const amount = lineAmount(line.slice(hit.index + hit[0].length, hits[k + 1]?.index));
+    const token = lineToken(line.slice(hit.index + hit[0].length, hits[k + 1]?.index));
+    const amount = normalizeAmount(token);
     if (amount === null && (k < hits.length - 1 || claims.length > 0)) return;
     const field = MOST_SPECIFIC.find((f) => sharing.some((h) => h.groups[f] !== undefined));
     if (field === "cash" && CARD.test(line)) return;
     const label = sharing.find((h) => h.groups[field] !== undefined)[0];
     // Only totals are ranked: GRAND TOTAL over TOTAL (t13) over NET TOTAL (v21).
-    claims.push({ field, amount, rank: /^GRAND/i.test(label) ? 2 : /^NET/i.test(label) ? 0 : 1 });
+    claims.push({ field, amount, token, rank: /^GRAND/i.test(label) ? 2 : /^NET/i.test(label) ? 0 : 1 });
     sharing = [];
   });
   return claims;
@@ -131,10 +135,11 @@ export function recordFromLines(text) {
 
 // recordFromLines, plus which lines it read: the index of every line whose amount filled a
 // field (the labelled line, or the next line when the label stood alone). record is null when
-// no label has an amount.
+// no label has an amount. printed holds each amount's text as printed, decimals included.
 export function readLines(text) {
   const lines = String(text).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   const record = Object.fromEntries(FIELDS.map((f) => [f, null]));
+  const printed = { ...record };
   const used = new Set();
   let usable = false;
   let totalRank = 0;
@@ -142,12 +147,13 @@ export function readLines(text) {
     let claims = readLabels(line);
     const next = lines[i + 1];
     const alone = claims.length === 1 && claims[0].amount === null;
-    if (alone) claims = next && readLabels(next).length === 0 ? [{ ...claims[0], amount: lineAmount(next) }] : [];
-    for (const { field, rank, amount } of claims) {
+    if (alone) claims = next && readLabels(next).length === 0 ? [{ ...claims[0], amount: lineAmount(next), token: lineToken(next) }] : [];
+    for (const { field, rank, amount, token } of claims) {
       if (amount === null) continue;
       usable = true;
       if (field === "total") {
         if (record.total !== null && rank > totalRank && (rank === 2 || amount >= record.total)) {
+          printed.subtotal ??= printed.total;
           record.subtotal ??= record.total;
           record.total = null;
         }
@@ -155,13 +161,14 @@ export function readLines(text) {
       }
       if (record[field] !== null) continue;
       record[field] = amount;
+      printed[field] = token;
       used.add(i);
       if (alone) used.add(i + 1);
     }
   });
   const firstLabelled = lines.findIndex((l) => readLabels(l).length > 0);
-  if (usable) fillFromArithmetic(lines, firstLabelled, record, used);
-  return { lines, record: usable ? record : null, used, firstLabelled };
+  if (usable) fillFromArithmetic(lines, firstLabelled, record, used, printed);
+  return { lines, record: usable ? record : null, printed, used, firstLabelled };
 }
 
 // Lines that add to a bill and are not tax, or that pay it.
@@ -177,7 +184,7 @@ const NOT_TAX = /SERV|SVC|CHARGE|CHG|DIS[CK]|ROUND|BULAT|\bTIPS?\b|DONA|VOUCHER|
 // language and for one the model misread ("KEMRALI 53,200"). Cash needs a change above zero,
 // because without one the matching line may be a card payment. An amount with no percentage that
 // closes the gap between subtotal and total is left unread: it may as well be a service charge.
-function fillFromArithmetic(lines, firstLabelled, record, used) {
+function fillFromArithmetic(lines, firstLabelled, record, used, printed) {
   const fill = (field, matches) => {
     if (record[field] !== null) return;
     const i = lines.findIndex((line, k) => {
@@ -187,6 +194,7 @@ function fillFromArithmetic(lines, firstLabelled, record, used) {
     });
     if (i === -1) return;
     record[field] = lineAmount(lines[i]);
+    printed[field] = lineToken(lines[i]);
     used.add(i);
   };
   const known = (...fields) => fields.every((f) => record[f] !== null);

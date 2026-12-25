@@ -1,4 +1,4 @@
-// Is this path inside data/cord/holdout/? Shared by the server and the scorers, which refuse the
+// Is this path inside data/cord/holdout/ or data/sroie/holdout/? Shared by the server and the scorers, which refuse the
 // holdout unless they are explicitly started for the one holdout run.
 //
 // Windows paths are compared case-insensitively, with trailing dots and spaces stripped from each
@@ -18,9 +18,9 @@ function canonical(p) {
   return process.platform === "win32" ? joined.toLowerCase() : joined;
 }
 
-const HOLDOUT = canonical(path.join(ROOT, "data", "cord", "holdout"));
+const HOLDOUTS = ["cord", "sroie"].map((set) => canonical(path.join(ROOT, "data", set, "holdout")));
 
 export function isHoldoutPath(p) {
   const c = canonical(p);
-  return c === HOLDOUT || c.startsWith(HOLDOUT + "/");
+  return HOLDOUTS.some((h) => c === h || c.startsWith(h + "/") || c.startsWith(h.replace(/holdout$/, "spare-holdout")));
 }
