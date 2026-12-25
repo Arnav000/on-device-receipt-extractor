@@ -295,3 +295,39 @@ test("accuracy at a review share splits a tie at the cut by its expected value",
   // One of the two tied 0.5 documents goes to review: half the time the wrong one stays.
   assert.equal(two.fieldAccuracy, 0.75);
 });
+
+test("an amount or a label printed with spaces inside is read whole", () => {
+  assert.deepEqual(recordFromLines("Subtotal 107 000\nPajak 10% 10 700\n4 Total 117 700"), { subtotal: 107000, tax: 10700, total: 117700, cash: null, change: null });
+  assert.equal(recordFromLines("3 T O T A L 174.983").total, 174983);
+  // A count beside a separated amount is not part of it.
+  assert.equal(recordFromLines("TOTAL 3 107.000").total, 107000);
+});
+
+test("cash, change and total are found by cash - change = total when their label is unknown", () => {
+  assert.equal(recordFromLines("TOTAL 20.000\nCATEND 50.000\nCHANGE 30.000").cash, 50000);
+  assert.equal(recordFromLines("TOTAL 46,800\nCASH 100,000\nKEMRALI 53,200").change, 53200);
+  assert.equal(recordFromLines("CASH 50,000\nJUMLAH 45,000\nCHANGE 5,000").total, 45000);
+  // The labels slipped down a line: the amount beside a field already read can still be another's.
+  assert.equal(recordFromLines("Total. 22.000\nCash 25.000\nTendered: 3.000\nChange:").change, 3000);
+});
+
+test("arithmetic reads only printed amounts and never a card payment", () => {
+  // The change isn't printed, so it stays blank though it could be computed.
+  assert.equal(recordFromLines("TOTAL 20,000\nCASH 50,000").change, null);
+  assert.equal(recordFromLines("TOTAL 20,000\nBCA 20,000\nCHANGE 0").cash, null);
+  assert.equal(recordFromLines("TOTAL 20,000\nDebit Card 50,000\nCHANGE 30,000").cash, null);
+  assert.equal(recordFromLines("TOTAL 20,000\nCard Tendered 20,000").cash, null);
+});
+
+test("a tax with an unknown label is read from its printed percentage; a service charge is not", () => {
+  assert.equal(recordFromLines("Subtotal 303,650\nProt.10% 30,365\nTotal 334,015").tax, 30365);
+  assert.equal(recordFromLines("Subtotal 27,272\nP Resto 10% 2,700\nTotal 30,000").tax, 2700);
+  assert.equal(recordFromLines("Subtotal 100,000\nService 10% 10,000\nTotal 110,000").tax, null);
+});
+
+test("the listed labels: Tendered, Bayar, TL, CG", () => {
+  assert.deepEqual(recordFromLines("TL .8,999\nCASH .10,000\nCG .1,001"), { subtotal: null, tax: null, total: 8999, cash: 10000, change: 1001 });
+  const r = recordFromLines("Total Bayar 8,250\nUang Bayar 10,000");
+  assert.deepEqual([r.total, r.cash], [8250, 10000]);
+  assert.equal(recordFromLines("Total 22.000\nTendered 25.000").cash, 25000);
+});

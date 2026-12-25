@@ -33,7 +33,11 @@ export function parseRecord(raw) {
 // A label goes in only when a development or test receipt prints it. The comment above each
 // field names the receipt behind each label ("t" is cord-test, "v" is cord-validation). Where
 // the transcript differs from the print, the printed form is in brackets: GLM-OCR confuses I,
-// l and 1. PPN is the one label no receipt here prints; it was in the first version.
+// l and 1. PPN is the one label no receipt here prints; it was in the first version. "h" is a
+// receipt of the spent CORD holdout, whose errors were read afterwards (results/README.md).
+//
+// This is a list, so it only knows shops already seen. fillFromArithmetic below reads the cash
+// block and the tax without knowing the label; add a label here only where it can't.
 const FIELD_LABELS = {
   // SUBTTL t05, SUB-TOTAL t32, SUB. TOTAL t29, SUB_TOTAL t04 (transcribed SUB TOTAL).
   // NET SALES t19, NETL / NETI / NET1 AMT v05 [NET1 AMT].
@@ -45,23 +49,36 @@ const FIELD_LABELS = {
   tax: /\b(TAX|PB\s*-?\s*[1I]|P\.\s*REST|VAT(?!\s*(?!RP|IDR)[A-Z])|PPN|PAJAK)\b/,
   // Net Total v21: the bill when it is the only total, the subtotal when a larger TOTAL follows.
   // AMOUNT DUE t19. DUE t49, only at the start of a line and not followed by another word:
-  // CHANGE DUE (t10) is change and DUE DATE is no amount.
-  // Not totals: TOTAL DISC t00, TOTAL ITEM and TOTAL QTY t39, Total quantity t47.
-  total: /\b(GRAND\s*|NET\s+)?TOTAL\b(?!\s*(QTY|QUANTITY|ITEM|DISC))|\bAMOUNT\s+DUE\b|^DUE\b(?!\s*(?!RP|IDR)[A-Z])/,
+  // CHANGE DUE (t10) is change and DUE DATE is no amount. TL h-t56, h-t91, h-v66 (cash register).
+  // Not totals: TOTAL DISC t00, TOTAL ITEM and TOTAL QTY t39, Total quantity t47, and
+  // TOTAL TENDERED, which is what the customer handed over.
+  total: /\b(GRAND\s*|NET\s+)?TOTAL\b(?!\s*(QTY|QUANTITY|ITEM|DISC|TENDER))|^TL\b|\bAMOUNT\s+DUE\b|^DUE\b(?!\s*(?!RP|IDR)[A-Z])/,
   // Tuna1 t34 [Tunai], Tunal v29 [Tunai]. CHARGES (t27) is left out: the receipt doesn't say
   // whether it was cash or card, and other receipts print service charges.
-  cash: /\b(CASH|TUNA[IL1])\b/,
-  // CHANGED t32, CHANGE DUE t10, Kemball v48 [Kembali].
-  change: /\b(CHANGED?|KEMBAL[IL](AN)?)\b/,
+  // Tendered h-t79, h-t83, h-v95. Bayar h-v53, h-v61, h-v82 ("Total Bayar" is a total).
+  cash: /\b(CASH|TUNA[IL1]|TENDER(ED)?|BAYAR)\b/,
+  // CG h-t56, h-t91 (cash register). CHANGES h-v94. CHANGED t32, CHANGE DUE t10, Kemball v48 [Kembali].
+  change: /\b(CHANGE[DS]?|KEMBAL[IL](AN)?)\b|^CG\b/,
 };
 
 // Every label in one pattern, one named group per field. Matches run left to right without
 // overlapping, so "SUB TOTAL" is a subtotal and leaves no TOTAL behind.
 const ANY_LABEL = new RegExp(FIELDS.map((f) => `(?<${f}>${FIELD_LABELS[f].source})`).join("|"), "gi");
 
+// A card payment is not cash (LABELLING.md), whatever word stands beside it.
+const CARD = /\b(CARD|DEBIT|CREDIT|KARTU|VISA|MASTER(CARD)?)\b/i;
+
+// "T O T A L" is TOTAL: four or more single letters, spaced out.
+const joinSpacedLetters = (line) => line.replace(/\b[A-Z](?: [A-Z]){3,}\b/g, (m) => m.replace(/ /g, ""));
+
+// "107 000" is 107,000: groups of exactly three digits set apart by single spaces, in a number
+// that has no other separator. A quantity printed before such an amount ("2 107 000") can't be
+// told apart from it.
+const joinSpacedDigits = (line) => line.replace(/(?<![\d.,])\d{1,3}(?: \d{3})+(?![\d.,])/g, (m) => m.replace(/ /g, ""));
+
 // The last amount in a piece of text, ignoring percentages like "(10%)" and a currency prefix like "Rp38.000".
 function lineAmount(line) {
-  const numbers = line.replace(/\d+([.,]\d+)?\s*%/g, "").replace(/\bRp\.?\s*/gi, " ").match(/(?<![A-Za-z\d])\d[\d.,]*/g);
+  const numbers = joinSpacedDigits(line).replace(/\d+([.,]\d+)?\s*%/g, "").replace(/\bRp\.?\s*/gi, " ").match(/(?<![A-Za-z\d])\d[\d.,]*/g);
   if (!numbers) return null;
   return normalizeAmount(numbers.at(-1).replace(/[.,]+$/, ""));
 }
@@ -74,7 +91,8 @@ const MOST_SPECIFIC = ["subtotal", "change", "tax", "total", "cash"];
 // The fields a line gives an amount to. A label takes the amount printed after it, so
 // "Pay Cash 50,000 Change:8,000" fills both (v47, t36). A line with labels but no amount after
 // any of them gives one field with a null amount.
-function readLabels(line) {
+function readLabels(printed) {
+  const line = joinSpacedLetters(printed);
   const hits = [...line.matchAll(ANY_LABEL)];
   const claims = [];
   let sharing = [];
@@ -83,6 +101,7 @@ function readLabels(line) {
     const amount = lineAmount(line.slice(hit.index + hit[0].length, hits[k + 1]?.index));
     if (amount === null && (k < hits.length - 1 || claims.length > 0)) return;
     const field = MOST_SPECIFIC.find((f) => sharing.some((h) => h.groups[f] !== undefined));
+    if (field === "cash" && CARD.test(line)) return;
     const label = sharing.find((h) => h.groups[field] !== undefined)[0];
     // Only totals are ranked: GRAND TOTAL over TOTAL (t13) over NET TOTAL (v21).
     claims.push({ field, amount, rank: /^GRAND/i.test(label) ? 2 : /^NET/i.test(label) ? 0 : 1 });
@@ -103,6 +122,7 @@ function readLabels(line) {
 // Card payments get no rule. On every development and test receipt that prints both, the card
 // amount equals the total, so repeating it says nothing against a total. t39 is a known miss:
 // its total is cut off in the photo and labelled absent, and the model reads the half-cut line.
+// Fields the labels left blank are then looked for by arithmetic (fillFromArithmetic).
 // Returns null when no label has an amount: a looping or unlabelled transcript is not a usable
 // answer and must lower confidence, not count as a confident all-null record.
 export function recordFromLines(text) {
@@ -139,7 +159,46 @@ export function readLines(text) {
       if (alone) used.add(i + 1);
     }
   });
-  return { lines, record: usable ? record : null, used, firstLabelled: lines.findIndex((l) => readLabels(l).length > 0) };
+  const firstLabelled = lines.findIndex((l) => readLabels(l).length > 0);
+  if (usable) fillFromArithmetic(lines, firstLabelled, record, used);
+  return { lines, record: usable ? record : null, used, firstLabelled };
+}
+
+// Lines that add to a bill and are not tax, or that pay it.
+const NOT_TAX = /SERV|SVC|CHARGE|CHG|DIS[CK]|ROUND|BULAT|\bTIPS?\b|DONA|VOUCHER|CARD|DEBIT|CREDIT|VISA|MASTER|QTY|ITEM/i;
+
+// Reads a field whose label the parser doesn't know, from what its amount must be:
+//   cash - change = total, so any two of them give the third;
+//   tax = the percentage printed on its line, of the subtotal or of everything before the tax
+//   (within 2%, since tills round to the nearest hundred: 10% of 27,272 printed as 2,700, h-v95).
+// Nothing is computed into the record: the amount must be printed on a line below the first
+// label that filled no field and carries no label of a field still blank. (On h-t73 the labels
+// slipped down a line: "Cash 25.000", "Tendered: 3.000", "Change:".) It works for a label in any
+// language and for one the model misread ("KEMRALI 53,200"). Cash needs a change above zero,
+// because without one the matching line may be a card payment. An amount with no percentage that
+// closes the gap between subtotal and total is left unread: it may as well be a service charge.
+function fillFromArithmetic(lines, firstLabelled, record, used) {
+  const fill = (field, matches) => {
+    if (record[field] !== null) return;
+    const i = lines.findIndex((line, k) => {
+      if (k <= firstLabelled || used.has(k)) return false;
+      const amount = lineAmount(line);
+      return amount > 0 && readLabels(line).every((c) => c.field === field || record[c.field] !== null) && matches(amount, line);
+    });
+    if (i === -1) return;
+    record[field] = lineAmount(lines[i]);
+    used.add(i);
+  };
+  const known = (...fields) => fields.every((f) => record[f] !== null);
+  fill("total", (a) => known("cash", "change") && a === record.cash - record.change);
+  fill("cash", (a, line) => known("total", "change") && record.change > 0 && a === record.total + record.change && !CARD.test(line));
+  fill("change", (a) => known("cash", "total") && a === record.cash - record.total);
+  fill("tax", (a, line) => {
+    if (NOT_TAX.test(line)) return false;
+    const rate = Number(line.match(/(\d+(?:[.,]\d+)?)\s*%/)?.[1].replace(",", ".") ?? 0) / 100;
+    const bases = [record.subtotal, record.total === null ? null : record.total - a].filter((b) => b !== null);
+    return rate > 0 && bases.some((b) => Math.abs(a - rate * b) <= Math.max(1, 0.02 * a));
+  });
 }
 
 // An item price: the last number on a line, negative when printed with a leading minus
