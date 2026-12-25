@@ -7,7 +7,8 @@
 import { combineRenderings } from "./record.js";
 
 const MODEL_ID = "onnx-community/GLM-OCR-ONNX";
-const CDN = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4";
+// Pinned: 4.3.2 is what the floating @4 tag served for the development runs (results/README.md).
+const CDN = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2";
 
 export const webgpuSupported = () => "gpu" in navigator;
 

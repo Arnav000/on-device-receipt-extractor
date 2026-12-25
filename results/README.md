@@ -366,8 +366,10 @@ blank"), and it is worth knowing when reading the unusable count.
 - **The cloud rows are untested against a real API.** The request format follows Google's current
   docs, but per-part `mediaResolution` on v1beta is unverified. Run one development receipt first.
 - **The 2 MP cap is not "no downscale"** for the 11 largest validation receipts.
-- **ondevice.html and the shipped path load transformers.js from the floating `@4` tag**, so the
-  holdout run may use a different minor version than these runs. The page logs the version.
+- **transformers.js is now pinned to 4.3.2** (`src/webgpu.js`), the version the floating `@4` tag
+  served for these runs. The two CDN bundles are byte-identical, and 8 test receipts re-read with
+  the pin gave all 24 transcripts back exactly (2026-12-25). The model weights still load from the
+  repository's default branch, unchanged since March 2026 (`aea46198`).
 - **Each confidence comparison rests on 6 or 29 errors.** The paired intervals touch zero at most
   shares.
 
