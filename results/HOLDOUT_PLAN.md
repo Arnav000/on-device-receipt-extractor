@@ -235,3 +235,29 @@ check that the session has no tools. No other cloud answer existed when this was
   non-reproducible, it is never the headline, and no 2.0-point verdict is drawn from it.
 - **It runs on the subscription** (Pro, extra usage off, so nothing can be charged). Five
   receipts run first; if 200 runs would take a large share of the plan's limits, it stops there.
+
+## Amendment: procedure for the run (2026-12-25, before any holdout answer exists)
+
+Known about the holdout when this was written: file names, sizes and the 47 + 47 + 6 split. No
+image, label or note had been opened by this session.
+
+- **Rows.** On-device as shipped (`eval/ondevice.html`, row `shipped`, transformers.js pinned to
+  4.3.2); `gemini-3.5-flash-lite` JSON (row 1, the headline) and transcript (row 2); the two
+  second-model rows, secondary and non-reproducible; the all-blank floor.
+- **Scoring**, three calls of `eval/score.mjs --holdout`, 10,000 resamples, fixed here:
+  1. on-device with both Gemini rows, `--gap on-device,gemini-json --gap on-device,gemini-transcript`;
+  2. on-device with both second-model rows, the same two gaps;
+  3. on-device alone with `--signal "committed, agreement breaks ties"`, the secondary curve.
+- **The script no longer prints a verdict.** It gives each gap and its interval. The 2.0-point
+  rule is applied to call 1's JSON gap in the write-up, as the previous amendment reads it.
+- **Equivalence bound.** The write-up gives, for each gap, the larger absolute end of its paired
+  95% interval: the smallest margin within which these receipts show the two systems to be
+  equivalent. No system is called better when the interval contains zero.
+- **What counts as one run.** Every receipt gets one answer per row. A run interrupted by a
+  limit, the network or an engine failure continues with the receipts that have no answer; no
+  saved answer is replaced. If a check fails (a missing or doubled receipt, a wrong model, prompt
+  or library version, or the 94 + 6 split), the work stops there and is reported; nothing is
+  fixed and re-run. This replaces "stop, fix it, and record" under "Rules for the run".
+- **Known limit of the second model's row.** One holdout image is over the 10 MB limit of its API. A
+  development image padded past that limit was accepted, so the command-line tool shrinks or recompresses
+  such images itself before sending them, by a rule this project doesn't control.
