@@ -21,7 +21,6 @@ import { SIGNALS, scoreRows, allBlankRow, accuracy, inventedRate, blankRate, rev
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const SHARES = [0, 0.05, 0.1, 0.2, 0.5];
-export const GAP_THRESHOLD_POINTS = 2.0;
 export const isSideSet = (id) => /^cord-train-/.test(id);
 
 export function readJsonl(file) {
@@ -132,15 +131,12 @@ export function report(rows, gold, { gaps = [], B = 10000, title = "", signal = 
   for (const [a, b] of gaps) {
     if (!scored[a] || !scored[b]) throw new Error(`gap ${a},${b}: no such row`);
     const gap = interval(scored, draws, (s) => accuracy(s[b]) - accuracy(s[a]));
-    // Rounded before the comparison with the threshold, so float noise (2.0000000000000018) can't move a verdict.
+    // The gap and its interval only: what it means is for the write-up (results/HOLDOUT_PLAN.md).
+    // Rounded so float noise (2.0000000000000018) can't show in the saved numbers.
     const round = (x) => Math.round(x * 1e9) / 1e9;
     const lo = round(100 * gap.lo), hi = round(100 * gap.hi), pt = round(100 * gap.point);
-    // The plan's rule: the point estimate decides; an interval that contains the threshold adds
-    // that these receipts can't settle which side of it the gap falls on.
-    const verdict = (pt <= GAP_THRESHOLD_POINTS ? `point estimate within ${GAP_THRESHOLD_POINTS} points: competitive` : `point estimate beyond ${GAP_THRESHOLD_POINTS} points: on-device costs ${pt.toFixed(1)} points`) +
-      (lo <= GAP_THRESHOLD_POINTS && GAP_THRESHOLD_POINTS <= hi ? `; the interval contains ${GAP_THRESHOLD_POINTS}, so these receipts can't settle which side of the line it falls on (too close to call)` : `; the whole interval is ${hi < GAP_THRESHOLD_POINTS ? "below" : "above"} ${GAP_THRESHOLD_POINTS}`);
-    md.push(`Gap, ${b} minus ${a}, at no review: ${pt.toFixed(1)} points [${lo.toFixed(1)}, ${hi.toFixed(1)}], paired bootstrap; ${verdict}.`, "");
-    (json.gaps ??= []).push({ onDevice: a, cloud: b, points: pt, lo, hi, verdict });
+    md.push(`Gap, ${b} minus ${a}, at no review: ${pt.toFixed(1)} points [${lo.toFixed(1)}, ${hi.toFixed(1)}], paired bootstrap.`, "");
+    (json.gaps ??= []).push({ onDevice: a, cloud: b, points: pt, lo, hi });
   }
   return { md: md.join("\n"), json, scored };
 }
@@ -180,7 +176,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const sub = Object.fromEntries(Object.entries(rows).map(([nm, r]) => [nm, Object.fromEntries(Object.entries(r).filter(([id]) => ids.has(id)))]));
     const extra = Object.entries(rows).flatMap(([nm, r]) => Object.keys(r).filter((id) => !gold.some((x) => x.id === id)).map((id) => `${nm}:${id}`));
     if (extra.length) throw new Error(`answers without gold: ${extra.slice(0, 5).join(", ")}`);
-    // The gap is a headline figure: the train-split receipts get no gap verdict.
+    // The gap is a headline figure: the train-split receipts get no gap.
     const r = report(sub, g, { gaps: title.startsWith("Headline") ? a.gaps : [], B: a.B, title, signal: a.signal });
     out.push(r.md, "");
     json[title.replace(/[: ,]+$/, "")] = r.json;

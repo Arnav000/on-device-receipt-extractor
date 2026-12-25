@@ -586,16 +586,14 @@
         "cloud": "bicubic-0.5MP",
         "points": 0.4,
         "lo": -0.8,
-        "hi": 2,
-        "verdict": "point estimate within 2 points: competitive; the interval contains 2, so these receipts can't settle which side of the line it falls on (too close to call)"
+        "hi": 2
       },
       {
         "onDevice": "canvas-0.5MP",
         "cloud": "full-2MP",
         "points": 0,
         "lo": -2.4,
-        "hi": 2,
-        "verdict": "point estimate within 2 points: competitive; the interval contains 2, so these receipts can't settle which side of the line it falls on (too close to call)"
+        "hi": 2
       }
     ]
   }

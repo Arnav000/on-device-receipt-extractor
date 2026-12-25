@@ -66,4 +66,8 @@ Review curve, second-model-transcript: 2 of 100 receipts flagged; 2 of 5 wrong f
 
 ECE 0.007 [0.001, 0.016]. Reliability: [0.5, 0.6): 5 fields, mean confidence 0.50, accuracy 0.600; [0.9, 1.0): 495 fields, mean confidence 1.00, accuracy 0.994.
 
+Gap, second-model-json minus on-device, at no review: 0.2 points [-0.8, 1.2], paired bootstrap.
+
+Gap, second-model-transcript minus on-device, at no review: 0.2 points [-0.8, 1.2], paired bootstrap.
+
 

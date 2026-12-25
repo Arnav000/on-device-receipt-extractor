@@ -494,16 +494,14 @@
         "cloud": "gemini-json",
         "points": -0.2,
         "lo": -1.4,
-        "hi": 1,
-        "verdict": "point estimate within 2 points: competitive; the whole interval is below 2"
+        "hi": 1
       },
       {
         "onDevice": "on-device",
         "cloud": "gemini-transcript",
         "points": -2.8,
         "lo": -6.005,
-        "hi": 0,
-        "verdict": "point estimate within 2 points: competitive; the whole interval is below 2"
+        "hi": 0
       }
     ]
   }

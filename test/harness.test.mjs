@@ -134,7 +134,7 @@ test("the bootstrap is reproducible, resamples receipts, and pairs rows", () => 
   assert.ok(ece(scored.a) >= 0);
 });
 
-test("the report keeps the floor, marks review past the flagged receipts, and gives a gap verdict", () => {
+test("the report keeps the floor, marks review past the flagged receipts, and gives a gap with no verdict", () => {
   const gold = Array.from({ length: 20 }, (_, i) => ({ id: `r${i}`, fields: { ...blank, total: 1000, tax: i < 4 ? 100 : null } }));
   const onDevice = Object.fromEntries(gold.map((g, i) => [g.id, tx(i < 2 ? "TOTAL 1,000\nPAJEK 100" : i < 4 ? "TOTAL 1,000\nTAX 100" : "TOTAL 1,000")]));
   const cloud = Object.fromEntries(gold.map((g, i) => [g.id, { answer: JSON.stringify({ total: 1000, tax: i < 4 ? 100 : null }) }]));
@@ -146,7 +146,8 @@ test("the report keeps the floor, marks review past the flagged receipts, and gi
   assert.equal(r.json.rows.ondevice.categories["missed label"], 2);
   assert.equal(r.json.rows.cloud.curve, undefined);
   assert.equal(r.json.gaps[0].points, 2);
-  assert.match(r.json.gaps[0].verdict, /^point estimate within 2 points: competitive/);
+  assert.deepEqual(Object.keys(r.json.gaps[0]), ["onDevice", "cloud", "points", "lo", "hi"]);
+  assert.doesNotMatch(r.md, /competitive|settle|too close|costs/);
 });
 
 test("the holdout is refused unless asked for", () => {

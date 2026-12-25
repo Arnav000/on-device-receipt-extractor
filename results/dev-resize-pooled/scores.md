@@ -78,10 +78,10 @@ Review curve, full-2MP: 3 of 100 receipts flagged; 0 of 6 wrong fields and 8 of 
 
 ECE 0.025 [0.006, 0.050]. Reliability: [0.0, 0.1): 5 fields, mean confidence 0.00, accuracy 1.000; [0.5, 0.6): 3 fields, mean confidence 0.50, accuracy 1.000; [0.9, 1.0): 492 fields, mean confidence 1.00, accuracy 0.988.
 
-Gap, bicubic-0.5MP minus canvas-0.5MP, at no review: 0.2 points [-0.4, 0.8], paired bootstrap; point estimate within 2 points: competitive; the whole interval is below 2.
+Gap, bicubic-0.5MP minus canvas-0.5MP, at no review: 0.2 points [-0.4, 0.8], paired bootstrap.
 
-Gap, full-2MP minus canvas-0.5MP, at no review: 0.0 points [-1.2, 1.0], paired bootstrap; point estimate within 2 points: competitive; the whole interval is below 2.
+Gap, full-2MP minus canvas-0.5MP, at no review: 0.0 points [-1.2, 1.0], paired bootstrap.
 
-Gap, full-2MP minus bicubic-0.5MP, at no review: -0.2 points [-1.4, 0.8], paired bootstrap; point estimate within 2 points: competitive; the whole interval is below 2.
+Gap, full-2MP minus bicubic-0.5MP, at no review: -0.2 points [-1.4, 0.8], paired bootstrap.
 
 

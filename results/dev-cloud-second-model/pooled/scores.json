@@ -480,6 +480,22 @@
           "in no transcript": 0
         }
       }
-    }
+    },
+    "gaps": [
+      {
+        "onDevice": "on-device",
+        "cloud": "second-model-json",
+        "points": 0.2,
+        "lo": -0.8,
+        "hi": 1.2
+      },
+      {
+        "onDevice": "on-device",
+        "cloud": "second-model-transcript",
+        "points": 0.2,
+        "lo": -0.8,
+        "hi": 1.2
+      }
+    ]
   }
 }

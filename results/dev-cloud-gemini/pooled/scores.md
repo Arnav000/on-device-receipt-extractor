@@ -66,8 +66,8 @@ Review curve, gemini-transcript: 5 of 100 receipts flagged; 10 of 20 wrong field
 
 ECE 0.022 [0.008, 0.044]. Reliability: [0.0, 0.1): 5 fields, mean confidence 0.00, accuracy 0.000; [0.5, 0.6): 8 fields, mean confidence 0.50, accuracy 0.375; [0.9, 1.0): 487 fields, mean confidence 1.00, accuracy 0.979.
 
-Gap, gemini-json minus on-device, at no review: -0.2 points [-1.4, 1.0], paired bootstrap; point estimate within 2 points: competitive; the whole interval is below 2.
+Gap, gemini-json minus on-device, at no review: -0.2 points [-1.4, 1.0], paired bootstrap.
 
-Gap, gemini-transcript minus on-device, at no review: -2.8 points [-6.0, 0.0], paired bootstrap; point estimate within 2 points: competitive; the whole interval is below 2.
+Gap, gemini-transcript minus on-device, at no review: -2.8 points [-6.0, 0.0], paired bootstrap.
 
 

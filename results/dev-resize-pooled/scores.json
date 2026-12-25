@@ -586,24 +586,21 @@
         "cloud": "bicubic-0.5MP",
         "points": 0.2,
         "lo": -0.4,
-        "hi": 0.8,
-        "verdict": "point estimate within 2 points: competitive; the whole interval is below 2"
+        "hi": 0.8
       },
       {
         "onDevice": "canvas-0.5MP",
         "cloud": "full-2MP",
         "points": 0,
         "lo": -1.2,
-        "hi": 1,
-        "verdict": "point estimate within 2 points: competitive; the whole interval is below 2"
+        "hi": 1
       },
       {
         "onDevice": "bicubic-0.5MP",
         "cloud": "full-2MP",
         "points": -0.2,
         "lo": -1.4,
-        "hi": 0.8,
-        "verdict": "point estimate within 2 points: competitive; the whole interval is below 2"
+        "hi": 0.8
       }
     ]
   }
