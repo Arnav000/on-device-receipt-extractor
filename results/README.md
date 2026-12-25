@@ -370,3 +370,78 @@ blank"), and it is worth knowing when reading the unusable count.
   holdout run may use a different minor version than these runs. The page logs the version.
 - **Each confidence comparison rests on 6 or 29 errors.** The paired intervals touch zero at most
   shares.
+
+## Cloud baselines on the development receipts (2026-12-25)
+
+Development numbers, not results. The 100 development receipts are public CORD receipts the
+cloud models may have seen in training, and the plan's judgement calls were made on them.
+Both baselines were named in `HOLDOUT_PLAN.md` (amendment of 2026-12-25) and committed before
+either ran. Both use the frozen prompts in `eval/cloud-config.json`, the original image files,
+and `eval/score.mjs` with 10,000 receipt-level bootstrap resamples; each is scored together with
+the on-device row (`results/dev-resize-pooled/shipped`, the canvas row above) and nothing else.
+
+### Headline: Gemini 3.5 Flash Lite (`results/dev-cloud-gemini/`)
+
+`gemini-3.5-flash-lite`, Gemini API v1beta, free tier on a project with no billing (limits read
+in AI Studio: 15 requests a minute, 250K tokens a minute, 500 requests a day). Chosen because
+nothing may be paid for, not because it scored best. Temperature 0, `MEDIA_RESOLUTION_HIGH`
+(1,080 image tokens on an 864×1296 receipt, checked with countTokens), 0 thinking tokens used.
+200 answers took 217 requests: 17 requests failed (timeout, HTTP 429 or 5xx; the runner keeps
+no record of which) and were sent again. No answer was retried.
+
+| Row | All fields | Wrong fields | Unusable receipts |
+| --- | --- | --- | --- |
+| on-device (canvas, shipped) | 98.8 [97.8, 99.6] | 6 | 1 |
+| Gemini, image and schema, JSON (row 1, headline) | 98.6 [97.6, 99.6] | 7 | 0 |
+| Gemini transcript, read by `recordFromLines` (row 2) | 96.0 [92.6, 98.8] | 20 | 1 |
+| all blank (floor) | 33.0 [29.0, 37.0] | 335 | 0 |
+
+- **Gap, row 1 minus on-device: −0.2 points [−1.4, 1.0]**, paired. Read as the amendment
+  says: on these receipts on-device is level with a free budget-tier cloud model. That is not a
+  frontier comparison and says nothing about the best cloud models.
+- Row 1's seven wrong fields: four blanks where gold has a value (subtotal on validation 0004,
+  0047 and test 0036; cash on test 0027), one invented subtotal (validation 0016), cash 30,000
+  for 50,000 (test 0049), and total 6,300,000 for 63,000 (test 0047, the printed decimals kept
+  as digits against the prompt's rule; not repaired, as the plan says).
+- Row 2 minus on-device: −2.8 points [−6.0, 0.0]. Most of row 2's errors are labels the parser
+  does not know (8 missed labels), as the plan expected, and one transcript (validation 0020)
+  has every label but no amounts.
+
+### Secondary, non-reproducible: a second cloud model through its maker's command-line tool (`results/dev-cloud-second-model/`)
+
+Not the headline and not a frontier comparison: a mid-tier model behind an agent
+harness with its own system prompt, no temperature control and no JSON mode; and its maker's
+AI assistant wrote the holdout labels. Exactly what ran, once per receipt and row, from an empty temporary folder,
+with the user message (the frozen prompt, then the original image as base64) on stdin:
+
+    model-cli -p --model second-cloud-model --tools "" --strict-mcp-config --setting-sources "" --disable-slash-commands --no-session-persistence --input-format stream-json --output-format stream-json --verbose
+
+The tool's version was the same throughout; every answer was served by the model asked for, in one turn, with no
+tools or MCP servers (the runner refuses otherwise). The session's own prompt is about 4.2K
+tokens; asked, the model said it holds no user-level instructions, which was not otherwise
+checked. Images arrived whole: input tokens match the API's visual-token rule, and the 9.4 MP
+receipt was capped at 4,784 visual tokens by the API. 200 calls cost about $2.9 at list price,
+covered by the Pro subscription (extra usage off): the 5-hour window went from 11% to 17%
+(this session's own work included) and the weekly window stayed at 24%.
+
+| Row | All fields | Wrong fields |
+| --- | --- | --- |
+| on-device (canvas, shipped) | 98.8 [97.8, 99.6] | 6 |
+| Second model, image and schema, JSON | 99.0 [98.0, 99.8] | 5 |
+| Second model transcript, read by `recordFromLines` | 99.0 [97.8, 99.8] | 5 |
+
+Paired differences from on-device are +0.2 [−0.8, 1.2] for both rows; no 2.0-point verdict is
+drawn from them. Its JSON row shares three of Gemini's misses (validation 0004 and 0016, test
+0027) and adds two invented values: a subtotal on validation 0038, and a total on test 0039,
+which prints none (that is the receipt whose on-device transcript was unusable).
+
+### What this does and doesn't show
+
+- Neither cloud model's JSON row is ahead of the on-device row by more than a fraction of a
+  point on these receipts, and each of those paired intervals spans zero. 6 or 7 wrong fields in 500 is far too few to rank
+  them.
+- The misses the cloud models share with each other are mostly the plan's judgement calls
+  (which line is a subtotal, what counts as cash), not reading errors.
+- Not checked: whether either model saw these public receipts in training; how Gemini behaves at
+  its advised temperature of 1.0 (the frozen 0 was kept); a second Gemini run's agreement with
+  this one; the second model's row's exact system prompt.
