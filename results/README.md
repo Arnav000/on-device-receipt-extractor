@@ -265,6 +265,27 @@ What the 12 errors were, read after that commit and not fixed:
 - **5 of the 12 still have full confidence**, both `Cash & Carry` receipts among them: the wrong cash
   amount supports the wrong total it produced, so the check can't see it.
 
+### After dev-3: a registration number is not an amount
+
+Fits, not results. The parser took the company number in `Sample Cash & Carry Sdn. Bhd.(123456-W)` for cash. Now a
+registration number is never an amount and no word on its line is a label. The rule names no shop.
+
+- **2,451 saved development readings compared, old parser against new.** Three receipts changed, all for the better:
+  the two dev-3 totals, and dev-1 `sroie-test-0053` (`EXAMPLE CASH & CARRY`), whose cash was wrong and
+  whose right total was doubted because of it. No field that matched its label stopped matching.
+- Right to the sen: dev-1 89, dev-2 86, both unchanged; dev-3 65 to 67. No CORD field changed.
+- **The 253 spare development receipts** (252 with a usable label, 15 shops already in the development batches)
+  were read for the first time, once each. The old and new parser give the same value and confidence on every one.
+  Totals right to the sen: 183 of 252, 72.6 [48.3, 99.1]. Spares are not capped per shop: one restaurant has
+  64 of them and 48 of the 69 errors. In most of those the right amount is nowhere in the transcript.
+- Left alone on purpose: `Amt Due`, `Net Amt`, subtotal-only receipts, and the looping transcript.
+
+### One machine
+
+**Every on-device score in this file comes from one laptop's RTX 4060.** The model's transcript depends on the GPU: the one
+receipt also read on that laptop's AMD graphics came out differently. Nothing here says how accurate the
+page is on other hardware.
+
 ## How much of the 4.9-point gap this would have closed: an estimate
 
 **This is not a measurement, and it is an upper bound.** Of the 32 listed errors, 23 now read right, 16
@@ -284,10 +305,8 @@ can say what they are worth.
   that gap.
 - **The page still shows whole units**, so it displays 9 for 9.05. The score to the sen uses the
   printed text the parser chose, which the page doesn't show yet.
-- **The confidence figures above belong to the earlier parser.** The rule is unchanged, but an
-  amount found by arithmetic gets full confidence like any other. On CORD development it now flags 3 of
-  100 receipts and catches 0 of the 5 wrong fields. On SROIE it is close to blind, as the plan
-  said it would be: on dev-2 it flagged 24 receipts, 7 of them wrong, where 24 picked at random would hold about 4.
+- **The CORD holdout's confidence figures belong to the earlier parser and the earlier rule.** The rule has
+  changed since ([SROIE_PLAN.md](SROIE_PLAN.md), Amendment 3), and its review curve on new CORD receipts is unmeasured.
 - **CORD development moved by one field**, 494 to 495 of 500, with nothing broken.
 - **Licence.** Public copies of SROIE say CC-BY-4.0 and cite the organisers' page behind a login. It
   wasn't confirmed there.

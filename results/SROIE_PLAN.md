@@ -128,3 +128,30 @@ Written with two changes made on dev-1 and dev-2, both already read. The numbers
   - the cap's gain: the same transcripts cut back to their first 512 tokens. On dev-1 and dev-2, 29 of 29
     longer readings began with exactly the shorter one.
 - Nothing is changed between that score and its commit. The holdout and `spare-holdout` stay unopened.
+
+## Amendment 3 (2026-12-26, after dev-3, before anything held out was opened)
+
+**The confidence rule the holdout will be scored with.** A receipt's confidence is its lowest field's.
+
+| | Rule until `e6de865` | Rule now (`combineRenderings`, `totalEvidence`) |
+| --- | --- | --- |
+| Field left blank while an amount on the receipt is unread | 0.5 | 0.5, unchanged |
+| Total that nothing else on the receipt supports | 1 | 0.5 |
+| No total read, or cash - change gives another amount | 1 | 0.25 for the total, and for cash and change if read |
+| No usable transcript | 0 | 0, unchanged |
+
+- Support is cash - change, the subtotal, subtotal + tax, or the same amount printed on a second line, within 5 sen.
+- It was **built and chosen on SROIE dev-1 and dev-2**. On dev-3, unread until it was scored, it caught
+  7.0 of 12 wrong totals at 20% review, against 2.0 for the rule before.
+- **On CORD development it is not a clear gain.** It flags 18 of 100 receipts instead of 3, and catches
+  more wrong fields on two of three sets of readings and fewer on the third.
+
+**One parser change after dev-3.** A company registration number (`123456-W`) is never an amount, and no word
+on its line is a label. It came from two dev-3 receipts. dev-3's first look stands as published.
+Its other errors were left alone on purpose.
+
+**The held-out run, completing what is written above:**
+- The page's three readings per receipt, on the RTX 4060. Fields and confidence come from the first.
+- Beside the totals: wrong totals caught at 20% review, against the rule in `e6de865`, paired over
+  shops. This replaces "no review curve is drawn".
+- The parser commit is the one that adds this amendment.

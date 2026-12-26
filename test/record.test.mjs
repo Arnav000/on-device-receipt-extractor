@@ -387,3 +387,20 @@ test("a total is trusted when the receipt supports it, and less when it doesn't"
   // Labelled amounts but no total.
   assert.equal(conf("CASH 20.00").total.confidence, TOTAL_CONTRADICTED);
 });
+
+test("a company's registration number is never an amount", () => {
+  // SROIE dev-3: the shop's name holds the word CASH, so its registration number was read as cash,
+  // and cash - change then replaced the right total.
+  const receipt = (name) => `${name}\nPt12345 Sek A1, New Town\nTotal Incl. GST:RM 145.10\nMaster xxxxxxxxxxxxx0000: 145.10\nChange:RM 0.00`;
+  for (const name of ["Sample Cash & Carry Sdn. Bhd.(123456-W)", "Sample Cash & Carry Sdn. Bhd. (123456-W)", "CASH STORE SDN BHD (1234K)", "CASH STORE 2345678-K"]) {
+    const { record, printed } = readLines(receipt(name));
+    assert.equal(record.cash, null, name);
+    assert.equal(printed.total, "145.10", name);
+  }
+  // SROIE dev-1: the other digits on the company's line are not cash either.
+  assert.equal(readLines("EXAMPLE CASH & CARRY (FC) S/3 (234567-W)\nTOTAL 5.15\nCASH 5.20\nCHANGE DUE 0.05").printed.cash, "5.20");
+  // Left over as money it would also cast doubt on every blank field.
+  assert.deepEqual(unclaimedAmounts(receipt("Sample Cash & Carry Sdn. Bhd.(317000-W)")), []);
+  // An amount with a letter or a dash after it is still an amount.
+  assert.equal(recordFromLines("TOTAL 25.80 Z\nCASH 50,000-\nCHANGE 24200").cash, 50000);
+});

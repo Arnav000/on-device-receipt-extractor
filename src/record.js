@@ -82,12 +82,19 @@ const joinSpacedDigits = (line) => line.replace(/(?<![\d.,])\d{1,3}(?: \d{3})+(?
 // "PB1" and "x2" have none and stay whole.
 const ungluePrefix = (line) => line.replace(/(?<![A-Za-z\d])[A-Z]{1,3}(?=\d[\d.,]*[.,]\d{2,3}(?!\d))/gi, " ");
 
+// A Malaysian company's registration number is never an amount: at least four digits with no
+// separator, then a check letter after a hyphen, "EXAMPLE MARKETING SDN BHD (1234567-M)" (SROIE
+// dev-1 test-0047), or straight after the digits inside brackets, "(1234K)" (dev-3 train-0166).
+// It stands beside the company's name, so no word on its line is a label either: "Sample Cash & Carry
+// Sdn. Bhd.(123456-W)" (dev-3 test-0115), "EXAMPLE CASH & CARRY (FC) S/3 (234567-W)" (dev-1 test-0053).
+const dropRegistrationNumber = (line) => line.replace(/(?<![\d.,])\d{4,}-[A-Z]\b|\(\d{4,}[A-Z]\)/g, " ");
+
 // The last amount in a piece of text, ignoring percentages like "(10%)" and a currency prefix like "Rp38.000".
 const lineAmount = (line) => normalizeAmount(lineToken(line));
 
 // The same amount as printed, decimals included ("9.05"), or null.
 function lineToken(line) {
-  const numbers = ungluePrefix(joinSpacedDigits(line)).replace(/\d+([.,]\d+)?\s*%/g, "").replace(/\bRp\.?\s*/gi, " ").match(/(?<![A-Za-z\d])\d[\d.,]*/g);
+  const numbers = ungluePrefix(joinSpacedDigits(dropRegistrationNumber(line))).replace(/\d+([.,]\d+)?\s*%/g, "").replace(/\bRp\.?\s*/gi, " ").match(/(?<![A-Za-z\d])\d[\d.,]*/g);
   if (!numbers) return null;
   return numbers.at(-1).replace(/[.,]+$/, "");
 }
@@ -118,6 +125,7 @@ const PRICE = /^\d{1,3}([.,]\d{3})*([.,]\d{2})?$/;
 // any of them gives one field with a null amount, unless it is one lone label with an amount
 // before it: "45,000 TOTAL". That amount needs a separator, or "1 TOTAL" would read a count.
 function readLabels(printed) {
+  if (dropRegistrationNumber(printed) !== printed) return [];
   const line = joinSpacedLetters(printed);
   const hits = [...line.matchAll(ANY_LABEL)];
   const claims = [];
@@ -281,7 +289,7 @@ function fillFromArithmetic(lines, firstLabelled, record, used, printed) {
 // are not item prices.
 function itemAmount(line) {
   if (/@\s*(Rp\.?\s*)?[\d.,]+\s*$/i.test(line) || /^\d{8,}\b/.test(line)) return null;
-  const cleaned = line.replace(/\d+([.,]\d+)?\s*%/g, "").replace(/\bRp\.?\s*/gi, " ");
+  const cleaned = dropRegistrationNumber(line).replace(/\d+([.,]\d+)?\s*%/g, "").replace(/\bRp\.?\s*/gi, " ");
   const tokens = [...cleaned.matchAll(/(-?)\s*(?<![A-Za-z\d])(\d[\d.,]*)/g)];
   if (tokens.length === 0) return null;
   const [, minus, token] = tokens.at(-1);
@@ -389,7 +397,7 @@ export function combineSamples(rawSamples) {
 //     (1% of the total). When tax is null the gap could be the tax itself, so it stays unclaimed.
 // A receipt whose transcript was fully read has no unclaimed amount, so it raises no flag.
 function moneyAmounts(line) {
-  const cleaned = line.replace(/\d+([.,]\d+)?\s*%/g, "").replace(/\bRp\.?\s*/gi, " ");
+  const cleaned = dropRegistrationNumber(line).replace(/\d+([.,]\d+)?\s*%/g, "").replace(/\bRp\.?\s*/gi, " ");
   return (cleaned.match(/(?<![A-Za-z\d])\d[\d.,]*/g) ?? []).flatMap((token) => {
     const digits = token.replace(/[.,]+$/, "");
     const grouped = /^\d{1,3}([.,]\d{3})+([.,]\d{2})?$/.test(digits);
