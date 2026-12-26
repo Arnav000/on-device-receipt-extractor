@@ -170,11 +170,53 @@ curve). The scoring commands are in HOLDOUT_PLAN.md.
 
 ---
 
-# After the holdout: parser work and SROIE (development)
+# SROIE holdout: the result
 
-**On SROIE receipts from shops it had not seen, the on-device page now reads the total right on 82.0%
-(95% interval 73.1 to 90.1, 100 receipts, 58 shops).** This is a development figure, for one
-field. SROIE's held-out part has not been opened or scored ([SROIE_PLAN.md](SROIE_PLAN.md)).
+**On 250 held-out SROIE receipts from 146 shops it had not seen, the on-device page read the total right to the
+sen on 76.4% (95% interval 69.7 to 82.7): 191 of 250.** Scored once, on parser commit `bdf9704`, and committed
+(`58e640c`) before any of the receipts was read ([SROIE_PLAN.md](SROIE_PLAN.md), `sroie-holdout/`).
+
+| Receipts | Status | Totals right to the sen | Wrong totals caught at 20% review | At random |
+| --- | --- | --- | --- | --- |
+| **Holdout: 250, 146 shops** | **the result** | **76.4 [69.7, 82.7]** | **28.7 of 59 [19.8, 37.9]** | 11.8 |
+| dev-3: 77, 41 shops | development, first look, code `269a7ac` | 84.4 [74.6, 93.2] | 7.0 of 12 | 2.4 |
+| Spare development: 252, 15 shops | development, first reading, shops seen before | 72.6 [48.3, 99.1] | 28.3 of 69 [1.0, 55.6] | 13.8 |
+
+- **Subtotal, tax, cash and change were not measured.** SROIE labels only the total.
+- **The holdout came out 8 points below dev-3's first look.** The intervals overlap. The holdout is the figure
+  to quote.
+- **The spare figure is dragged down by one restaurant**, with 48 of its 69 errors. The other 14 shops read right on
+  167 of 188. Scored parts take at most 5 receipts a shop, spares have no limit.
+- In whole units, as the page shows amounts, 82.8 [76.3, 88.8]. The parser before this work (`f4a4a5d`) gets
+  56.8 on the same transcripts: a gain of 26.0 points [18.5, 33.9].
+- Taking the largest amount in the transcript gets 32.0 [24.6, 39.7].
+- **The confidence rule held up**: 28.7 caught against 15.1 with the rule in `e6de865`, paired difference 13.6
+  [5.8, 22.0]. The cost is more flags: 110 of 250 receipts, 49 of them wrong. 10 wrong totals had full confidence.
+- The registration-number fix changed no holdout score: `e6de865` and `bdf9704` both get 207 in whole units.
+- **The run was not interrupted.** It read all 250 in one page load, 2.8 hours on the RTX 4060. The script watching it
+  lost its connection at 157 receipts; the page went on by itself and nothing was read twice.
+
+## Why the 59 were wrong (after the fact)
+
+**Written after the score was committed, by reading the misses.** Sorted by hand, one cause each. Nothing was
+fixed or rescored, and this set can't test a fix for them.
+
+| Main cause | Totals |
+| --- | --- |
+| The right amount isn't in the transcript: misread digits, garbled text, one loop (`sroie-test-0327`) and one that stopped before its total (`sroie-train-0106`) | 20 |
+| Another total line was taken: `Total 0% supplies` before `Total Payable` (4, one shop), `Total Points`, `Total SV`, `Type: 2 Total`, a parking machine's `Accepted total` | 16 |
+| No total read though the amount is there: `Net Amt` (6, two of them misread by the model), only a subtotal printed (4), a "total including GST" line taken for tax (2), other (3) | 15 |
+| Before or after rounding, a few sen apart | 8 |
+
+- In about 6, the label isn't the amount paid: 4 give the total before rounding and 2 the amount before tax. They count
+  as errors, as the plan says.
+- `Net Amt`, subtotal-only receipts and rounding were known from development and left alone on purpose before the run.
+
+---
+
+# After the CORD holdout: parser work and SROIE (development)
+
+These are development figures. The held-out result is above.
 
 The CORD holdout above is spent. Its error list was read to find out what broke. It was not rescored, and
 no accuracy for the new parser on it exists.
