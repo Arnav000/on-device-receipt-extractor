@@ -348,3 +348,24 @@ test("a currency code stuck to an amount, a column header and a date don't misle
   // Sums use the decimals: 50.00 - 48.60 = 1.40.
   assert.equal(readLines("CASH 50.00\nJUMLAH 1.40\nCHANGE 48.60").printed.total, "1.40");
 });
+
+test("an amount printed before a lone label is that label's, when nothing after it can be", () => {
+  // Made-up lines: no development receipt prints this layout.
+  const blank = { subtotal: null, tax: null, total: null, cash: null, change: null };
+  assert.deepEqual(recordFromLines("45,000 TOTAL"), { ...blank, total: 45000 });
+  assert.deepEqual(recordFromLines("45,000 TOTAL\n50,000 CASH\n5,000 CHANGE"), { ...blank, total: 45000, cash: 50000, change: 5000 });
+  // The amount after the label wins, and an amount another label claims is not shared.
+  assert.equal(recordFromLines("45,000 TOTAL 46,000").total, 46000);
+  assert.deepEqual(recordFromLines("SUBTOTAL 40,000 TOTAL"), { ...blank, subtotal: 40000 });
+  // A count, a rate or a date before the label is not its amount, nor is an item's price.
+  assert.equal(recordFromLines("1 TOTAL\n22,000").total, 22000);
+  assert.deepEqual(recordFromLines("TOTAL 22,000\n10% TAX\n12.10.18 CASH"), { ...blank, total: 22000 });
+  assert.equal(recordFromLines("KOPI SUSU 18,000 TOTAL\nTOTAL 22,000").total, 22000);
+});
+
+test("a printed SUBTOTAL beats the ITEMS:n sum above it", () => {
+  // Made-up lines; the ITEMS receipts (cord-test-0036, 0038, cord-validation-0047) print no subtotal.
+  assert.equal(recordFromLines("ITEMS:3 45,000\nDISCOUNT 5,000\nSUBTOTAL 40,000").subtotal, 40000);
+  assert.equal(recordFromLines("SUBTOTAL 40,000\nITEMS:3 45,000\nSUBTOTAL 39,000").subtotal, 40000);
+  assert.equal(recordFromLines("ITEMS:3 45,000\nTotal 45,000").subtotal, 45000);
+});

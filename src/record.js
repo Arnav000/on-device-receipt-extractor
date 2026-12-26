@@ -110,9 +110,13 @@ function cents(token) {
 const isLoneLabel = (line) => joinSpacedLetters(line).replace(ANY_LABEL, "").replace(/[^A-Z]/gi, "").length <= 3;
 const holdsLoneAmount = (line) => !/\d[/:-]\d/.test(line) && (line.replace(/[^A-Z]/gi, "").length <= 3 || /[.,]\d{2,3}$/.test(lineToken(line) ?? ""));
 
+// An amount written as a price. A date like "12.10.18" is not.
+const PRICE = /^\d{1,3}([.,]\d{3})*([.,]\d{2})?$/;
+
 // The fields a line gives an amount to. A label takes the amount printed after it, so
 // "Pay Cash 50,000 Change:8,000" fills both (v47, t36). A line with labels but no amount after
-// any of them gives one field with a null amount.
+// any of them gives one field with a null amount, unless it is one lone label with an amount
+// before it: "45,000 TOTAL". That amount needs a separator, or "1 TOTAL" would read a count.
 function readLabels(printed) {
   const line = joinSpacedLetters(printed);
   const hits = [...line.matchAll(ANY_LABEL)];
@@ -120,14 +124,18 @@ function readLabels(printed) {
   let sharing = [];
   hits.forEach((hit, k) => {
     sharing.push(hit);
-    const token = lineToken(line.slice(hit.index + hit[0].length, hits[k + 1]?.index));
+    let token = lineToken(line.slice(hit.index + hit[0].length, hits[k + 1]?.index));
+    if (token === null && hits.length === 1 && isLoneLabel(line)) {
+      const before = lineToken(line.slice(0, hit.index));
+      if (/[.,]/.test(before) && PRICE.test(before)) token = before;
+    }
     const amount = normalizeAmount(token);
     if (amount === null && (k < hits.length - 1 || claims.length > 0)) return;
     const field = MOST_SPECIFIC.find((f) => sharing.some((h) => h.groups[f] !== undefined));
     if (field === "cash" && CARD.test(line)) return;
     const label = sharing.find((h) => h.groups[field] !== undefined)[0];
     // Only totals are ranked: GRAND TOTAL over TOTAL (t13) over NET TOTAL (v21).
-    claims.push({ field, amount, token, rank: /^GRAND/i.test(label) ? 2 : /^NET/i.test(label) ? 0 : 1 });
+    claims.push({ field, amount, token, label, rank: /^GRAND/i.test(label) ? 2 : /^NET/i.test(label) ? 0 : 1 });
     sharing = [];
   });
   return claims;
@@ -140,7 +148,8 @@ function readLabels(printed) {
 // "from the first subtotal line down:" claims nothing. The first claim wins (LABELLING.md
 // rule 3), except that GRAND TOTAL outranks TOTAL (t13), and TOTAL outranks a NET TOTAL that is
 // not larger (v21). The outranked total is the amount before tax or charges, so it becomes the
-// subtotal unless the receipt printed one.
+// subtotal unless the receipt printed one. A printed SUBTOTAL also replaces the sum of an
+// ITEMS:n line, which is taken before any discount.
 //
 // Card payments get no rule. On every development and test receipt that prints both, the card
 // amount equals the total, so repeating it says nothing against a total. t39 is a known miss:
@@ -162,12 +171,13 @@ export function readLines(text) {
   const used = new Set();
   let usable = false;
   let totalRank = 0;
+  let subtotalIsItems = false;
   lines.forEach((line, i) => {
     let claims = readLabels(line);
     const next = lines[i + 1];
     const alone = claims.length === 1 && claims[0].amount === null;
     if (alone) claims = next && isLoneLabel(line) && holdsLoneAmount(next) && readLabels(next).length === 0 ? [{ ...claims[0], amount: lineAmount(next), token: lineToken(next) }] : [];
-    for (const { field, rank, amount, token } of claims) {
+    for (const { field, rank, amount, token, label } of claims) {
       if (amount === null) continue;
       usable = true;
       if (field === "total") {
@@ -177,6 +187,10 @@ export function readLines(text) {
           record.total = null;
         }
         if (record.total === null) totalRank = rank;
+      }
+      if (field === "subtotal") {
+        if (subtotalIsItems && /^SUB/i.test(label)) record.subtotal = null;
+        if (record.subtotal === null) subtotalIsItems = /^ITEMS/i.test(label);
       }
       if (record[field] !== null) continue;
       record[field] = amount;

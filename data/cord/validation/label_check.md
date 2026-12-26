@@ -29,7 +29,7 @@ Rule source: LABELLING.md (rule 1 drops separators and a trailing two-digit deci
 | cord-validation-0004 | total | 41000 | 41000 | agree |  |
 | cord-validation-0004 | cash | 50000 | 50000 | agree |  |
 | cord-validation-0004 | change | 9000 | 9000 | agree |  |
-| cord-validation-0005 | subtotal | 7273 | 7273 | agree | Printed NETT AMT |
+| cord-validation-0005 | subtotal | 7273 | 7273 | agree | Printed NET1 AMT |
 | cord-validation-0005 | tax | 727 | 727 | agree | Printed TAX AMT |
 | cord-validation-0005 | total | 8000 | 8000 | agree |  |
 | cord-validation-0005 | cash | 8000 | 8000 | agree |  |
