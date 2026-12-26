@@ -414,7 +414,8 @@ export function unclaimedAmounts(text) {
   return out;
 }
 
-// One confidence per field, from the unclaimed-amount check alone:
+// One confidence per field: the lower of the unclaimed-amount check, described here, and what
+// the receipt says about the total (totalEvidence below).
 //   0 for every field when the first transcript is unusable (no labelled amount).
 //   BLANK_WITH_UNCLAIMED for a field that came back null while the transcript holds an
 //     unclaimed amount: an amount no field read, next to a field with no amount, is the
@@ -441,22 +442,49 @@ export function unclaimedAmounts(text) {
 export const ARITHMETIC_FACTOR = { pass: 1, unchecked: 0.5, fail: 0.25 };
 export const BLANK_WITH_UNCLAIMED = 0.5;
 
+// What the rest of the receipt says about the total, compared to the sen with 5 sen for rounding:
+//   "contradicted": cash - change comes to another amount, or no total was read at all.
+//   "supported": cash - change, subtotal + tax, or the subtotal (tax included) comes to it, or the
+//     same amount is printed on a second line, such as the card payment.
+//   "unsupported": neither. Nothing on the receipt repeats it, so a misread digit would not show.
+// It lowers the total's confidence, and on a contradiction also cash's and change's, since any of
+// the three may be the misread one. The levels are only an order: contradicted, then unsupported
+// beside a suspect blank, then the rest. They were not tuned.
+export const TOTAL_UNSUPPORTED = 0.5;
+export const TOTAL_CONTRADICTED = 0.25;
+function totalEvidence(text) {
+  const { lines, record, printed } = readLines(text);
+  if (record === null) return null;
+  if (record.total === null) return "contradicted";
+  const total = cents(printed.total);
+  const is = (amount) => Math.abs(amount - total) <= 5;
+  const c = (field) => cents(printed[field]);
+  if (record.cash !== null && record.change !== null) return is(c("cash") - c("change")) ? "supported" : "contradicted";
+  if (record.subtotal !== null && (is(c("subtotal")) || is(c("subtotal") + (record.tax === null ? 0 : c("tax"))))) return "supported";
+  const printsTotal = (line) => (line.match(/\d[\d.,]*\d/g) ?? []).some((t) => cents(t) === total);
+  return lines.filter(printsTotal).length > 1 ? "supported" : "unsupported";
+}
+
 export function combineRenderings(transcripts) {
   const records = transcripts.map(recordFromLines);
   const [base] = records;
   const arithmetic = arithmeticCheck(transcripts[0], base);
   const unclaimed = unclaimedAmounts(transcripts[0]);
+  const evidence = totalEvidence(transcripts[0]);
   const fields = {};
   for (const f of FIELDS) {
     const value = base?.[f] ?? null;
     const agreement = base === null ? 0 : records.filter((r) => r !== null && r[f] === value).length / records.length;
     const blankSuspect = value === null && unclaimed.length > 0;
-    const confidence = base === null ? 0 : blankSuspect ? BLANK_WITH_UNCLAIMED : 1;
+    const doubt = evidence === "contradicted" && (f === "total" || (value !== null && (f === "cash" || f === "change"))) ? TOTAL_CONTRADICTED
+      : evidence === "unsupported" && f === "total" ? TOTAL_UNSUPPORTED : 1;
+    const confidence = base === null ? 0 : Math.min(blankSuspect ? BLANK_WITH_UNCLAIMED : 1, doubt);
     fields[f] = { value, confidence, agreement, blankSuspect };
   }
   return {
     fields,
     arithmetic,
+    totalEvidence: evidence,
     unclaimed: unclaimed.map((u) => u.amount),
     checks: base ? crossChecks(base) : [],
     samples: transcripts.length,

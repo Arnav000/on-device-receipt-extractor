@@ -112,3 +112,19 @@ long receipt may exceed before its total.
 - **Development batches use one reading per receipt** (`canvas1`). The held-out run uses the page as
   shipped.
 - **The parser is not declared final.** Whoever asks for the held-out run names the commit.
+
+## Amendment 2 (2026-12-26, before dev-3 was written out or opened)
+
+Written with two changes made on dev-1 and dev-2, both already read. The numbers are in `results/README.md`.
+
+- **Token cap 512 to 768** (`MAX_NEW_TOKENS`). 512 cut 23 of 200 transcripts short, 9 of them with a wrong
+  total. The longest that ended on its own took 716 tokens; higher only lengthens a loop.
+- **Confidence** now also asks whether the receipt supports the total (`totalEvidence` in
+  `src/record.js`). This replaces the statement above that the confidence rule isn't changed.
+- **How dev-3 is judged**, fixed now. One `canvas1` reading per receipt, on the NVIDIA GPU like dev-1 and
+  dev-2, scored once before any receipt, label or transcript is read:
+  - totals right to the sen, with the shop interval;
+  - wrong totals caught at 20% review, this rule against the one in `e6de865`, paired over shops;
+  - the cap's gain: the same transcripts cut back to their first 512 tokens. On dev-1 and dev-2, 29 of 29
+    longer readings began with exactly the shorter one.
+- Nothing is changed between that score and its commit. The holdout and `spare-holdout` stay unopened.

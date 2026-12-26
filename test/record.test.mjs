@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { normalizeAmount, parseRecord, combineSamples, unclaimedAmounts, BLANK_WITH_UNCLAIMED, recordFromLines, readLines, combineRenderings, itemsSum } from "../src/record.js";
+import { normalizeAmount, parseRecord, combineSamples, unclaimedAmounts, BLANK_WITH_UNCLAIMED, TOTAL_UNSUPPORTED, TOTAL_CONTRADICTED, recordFromLines, readLines, combineRenderings, itemsSum } from "../src/record.js";
 import { coverageCurve, calibration, fieldRows, accuracyAtReviewShares } from "../eval/curve.mjs";
 
 test("amounts with different separators are the same amount", () => {
@@ -269,7 +269,8 @@ test("the arithmetic check is reported, unchecked is not a pass, and neither low
   const wrongTotal = "NASI 30.000\nTEH 5.000\nTAX 3.500\nTOTAL 83.500";
   const out = combineRenderings([wrongTotal, wrongTotal]);
   assert.equal(out.arithmetic.status, "fail");
-  for (const f of ["tax", "total", "cash"]) assert.equal(out.fields[f].confidence, 1);
+  for (const f of ["tax", "cash"]) assert.equal(out.fields[f].confidence, 1);
+  assert.equal(out.fields.total.confidence, TOTAL_UNSUPPORTED); // nothing else prints 83.500, whatever the items say
   assert.equal(combineRenderings(["NASI 30.000\nTEH 5.000\nTAX 3.500\nTOTAL 38.500"]).arithmetic.status, "pass");
   // Tax already in the prices.
   assert.equal(combineRenderings(["NASI 33.000\nPB1 3.000\nTOTAL 33.000"]).arithmetic.status, "pass");
@@ -368,4 +369,21 @@ test("a printed SUBTOTAL beats the ITEMS:n sum above it", () => {
   assert.equal(recordFromLines("ITEMS:3 45,000\nDISCOUNT 5,000\nSUBTOTAL 40,000").subtotal, 40000);
   assert.equal(recordFromLines("SUBTOTAL 40,000\nITEMS:3 45,000\nSUBTOTAL 39,000").subtotal, 40000);
   assert.equal(recordFromLines("ITEMS:3 45,000\nTotal 45,000").subtotal, 45000);
+});
+
+test("a total is trusted when the receipt supports it, and less when it doesn't", () => {
+  // Made-up receipts.
+  const conf = (text) => combineRenderings([text]).fields;
+  assert.equal(conf("SUBTOTAL 10.00\nTAX 0.60\nTOTAL 10.60").total.confidence, 1);
+  assert.equal(conf("TOTAL 10.60\nCASH 20.00\nCHANGE 9.40").total.confidence, 1);
+  assert.equal(conf("TOTAL 10.60\nVISA 10.60").total.confidence, 1);
+  assert.equal(conf("TOTAL 10.60").total.confidence, TOTAL_UNSUPPORTED);
+  // Cash - change says 10.60: any of the three may be the misread one. The sum doesn't rescue it.
+  const c = conf("SUBTOTAL 70.60\nTOTAL 70.60\nCASH 20.00\nCHANGE 9.40");
+  for (const f of ["total", "cash", "change"]) assert.equal(c[f].confidence, TOTAL_CONTRADICTED);
+  assert.equal(c.subtotal.confidence, 1);
+  // Five sen of rounding is not a contradiction.
+  assert.equal(conf("TOTAL 10.62\nCASH 20.00\nCHANGE 9.40").total.confidence, 1);
+  // Labelled amounts but no total.
+  assert.equal(conf("CASH 20.00").total.confidence, TOTAL_CONTRADICTED);
 });

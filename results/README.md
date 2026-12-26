@@ -220,6 +220,32 @@ Total only, compared to the sen. Intervals resample whole shops.
 - SROIE's labels disagree with themselves: some give the total before rounding, some after. No
   parser can match both, so 100% isn't reachable.
 
+### Token cap and confidence, after dev-1 and dev-2 were read
+
+Fits, not results: both batches had been read before either change.
+
+**The cap.** 23 of these 200 transcripts were cut off at 512 tokens, among them 9 of the 30 wrong
+totals. Re-read with a 2,048 cap (`cap2048`, same browser and GPU), all 29 receipts tried continued their
+saved text exactly. 22 of the 23 then ended on their own, the longest at 716 tokens. One
+(`sroie-test-0310`) looped to 2,048 and took two minutes. The cap is now 768. Five totals became right
+(dev-1 88 to 89, dev-2 82 to 86) and none became wrong. No CORD development transcript passes 266 tokens.
+The GPU matters: on the laptop's AMD chip the same receipt gave a different transcript.
+
+**Confidence.** Expected wrong totals caught when the least trusted 20% of receipts are reviewed, on
+the longer transcripts:
+
+| Batch | Wrong | Random | Rule before | Rule now | Difference, resampling shops |
+| --- | --- | --- | --- | --- | --- |
+| dev-1 | 11 | 2.2 | 4.5 | 6.4 | 1.9 [-0.3, 4.9] |
+| dev-2 | 14 | 2.8 | 3.5 | 8.8 | 5.3 [1.2, 9.7] |
+
+- Of the versions tried, this isn't the top scorer here. Dropping the earlier rule scored slightly higher,
+  but SROIE labels only totals and can't show what that rule catches in the other four fields.
+- Letting the earlier rule see amounts like 12.50 made it worse, so that was not kept.
+- **On CORD development it is not a clear gain.** Of 5 or 6 wrong fields it catches 3.0 against 1.7 on the
+  shipped readings, 2.1 against 1.7 on `bicubic` and 1.1 against 1.9 on `full`. It now flags 18 of 100
+  receipts there, against 3.
+
 ## How much of the 4.9-point gap this would have closed: an estimate
 
 **This is not a measurement, and it is an upper bound.** Of the 32 listed errors, 23 now read right, 16

@@ -39,7 +39,7 @@ async function transcribe(img) {
   const conversation = [{ role: "user", content: [{ type: "image" }, { type: "text", text: TRANSCRIBE_PROMPT }] }];
   const text = processor.apply_chat_template(conversation, { add_generation_prompt: true });
   const inputs = await processor(text, img);
-  const ids = await model.generate({ ...inputs, max_new_tokens: 512, do_sample: false });
+  const ids = await model.generate({ ...inputs, max_new_tokens: webgpu.MAX_NEW_TOKENS, do_sample: false });
   const fresh = ids.slice(null, [inputs.input_ids.dims.at(-1), null]);
   const [, , gh, gw] = [0, ...inputs.image_grid_thw.data].map(Number);
   return { raw: processor.batch_decode(fresh, { skip_special_tokens: true })[0], modelInput: [gw * 14, gh * 14] };

@@ -5,12 +5,15 @@
 //
 // Primary: the printed text of the total the parser chose equals the label to the sen.
 // --parser scores a second parser, one without decimals (whole units only), on the same transcripts.
+// Its confidence rule is compared with this one: wrong totals caught when 20% of receipts, the least
+// confident first, go to review.
 // --errors lists the wrong receipts; refused for the holdout.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { readLines, combineRenderings, normalizeAmount } from "../src/record.js";
 import { readJsonl, refuseHoldout } from "./score.mjs";
+import { reviewPoint } from "./metrics.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const B = 10000;
@@ -40,6 +43,10 @@ export function shopInterval(rows, stat) {
   return { point: stat(rows), lo: draws[Math.floor(0.025 * B)], hi: draws[Math.ceil(0.975 * B) - 1] };
 }
 
+const REVIEW = 0.2;
+const caught = (key) => (rows) => reviewPoint(rows.map((r) => ({ fields: [{ correct: r.exact }], docConfidence: r[key] })), REVIEW).wrongReviewed;
+const lowest = (fields) => Math.min(...Object.values(fields).map((f) => f.confidence));
+
 async function main() {
   const args = process.argv.slice(2);
   const opt = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : null);
@@ -60,11 +67,12 @@ async function main() {
     const got = read.record?.total == null ? null : toSen(read.printed.total);
     const { fields, unclaimed } = combineRenderings([text]);
     const units = (n) => n === Math.trunc(want / 100);
-    return { id: g.id, shop: g.shop, label: g.total, got, text, exact: got === want, units: units(read.record?.total ?? null), blank: got === null, floor: largestAmount(text) === want, flagged: Object.values(fields).some((f) => f.confidence < 1), unclaimed: unclaimed.length, old: old ? units(old.recordFromLines(text)?.total ?? null) : null, filled: Object.values(read.record ?? {}).filter((v) => v !== null).length };
+    return { id: g.id, shop: g.shop, label: g.total, got, text, exact: got === want, units: units(read.record?.total ?? null), blank: got === null, floor: largestAmount(text) === want, flagged: Object.values(fields).some((f) => f.confidence < 1), unclaimed: unclaimed.length, confidence: lowest(fields), oldConfidence: old ? lowest(old.combineRenderings([text]).fields) : null, old: old ? units(old.recordFromLines(text)?.total ?? null) : null, filled: Object.values(read.record ?? {}).filter((v) => v !== null).length };
   });
   const mean = (key) => (rs) => rs.reduce((a, r) => a + (r[key] ? 1 : 0), 0) / rs.length;
   const show = (i) => `${(100 * i.point).toFixed(1)} [${(100 * i.lo).toFixed(1)}, ${(100 * i.hi).toFixed(1)}]`;
   const line = (name, key) => `| ${name} | ${show(shopInterval(rows, mean(key)))} | ${rows.filter((r) => r[key]).length} |`;
+  const reviewLine = (name, stat) => { const i = shopInterval(rows, stat); return `Wrong totals caught at ${100 * REVIEW}% review, ${name}: ${i.point.toFixed(1)} [${i.lo.toFixed(1)}, ${i.hi.toFixed(1)}].`; };
   const md = [
     `SROIE ${opt("--part")}: ${rows.length} receipts from ${new Set(rows.map((r) => r.shop)).size} shops, ${unlabelled.length} left out for a label with no amount.`, "",
     "| Total right, % [95%, resampling shops] | | Receipts |", "| --- | --- | --- |",
@@ -72,6 +80,9 @@ async function main() {
     ...(old ? [line("whole units, earlier parser", "old"), `| whole units, this parser minus earlier | ${show(shopInterval(rows, (rs) => mean("units")(rs) - mean("old")(rs)))} | |`] : []),
     line("floor: largest amount in the transcript, to the sen", "floor"), "",
     `Wrong: ${rows.filter((r) => !r.exact).length}, of which blank ${rows.filter((r) => r.blank).length}. Receipts flagged by the confidence rule: ${rows.filter((r) => r.flagged).length}; wrong ones among them: ${rows.filter((r) => r.flagged && !r.exact).length}.`, "",
+    reviewLine("this confidence rule", caught("confidence")),
+    ...(old ? [reviewLine("the earlier one", caught("oldConfidence")), reviewLine("this one minus the earlier", (rs) => caught("confidence")(rs) - caught("oldConfidence")(rs))] : []),
+    `Reviewing at random would catch ${(REVIEW * rows.filter((r) => !r.exact).length).toFixed(1)}.`, "",
   ].join("\n");
   console.log(md);
   if (opt("--out")) { fs.mkdirSync(opt("--out"), { recursive: true }); fs.writeFileSync(path.join(opt("--out"), "scores.md"), md); }

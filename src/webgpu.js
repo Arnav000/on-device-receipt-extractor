@@ -40,6 +40,10 @@ async function capPixels(img) {
 // print, so a missing field stays null instead of becoming 0 (results/webgpu-qwen3vl-12x2-*).
 const TRANSCRIBE_PROMPT = "Text Recognition:";
 
+// 716 is the longest transcript that ended on its own on the SROIE development receipts; 512 cut 23
+// of 200 short. A looping answer runs to any cap, so a higher one only makes it slower.
+export const MAX_NEW_TOKENS = 768;
+
 // Binarise at Otsu's threshold: the grey level that best splits the page into ink and paper.
 // It is computed from each image, so nothing here is a tuned constant.
 function binarise(tf, img) {
@@ -90,7 +94,7 @@ export async function extract(image, schema, { onSample = () => {} } = {}) {
   for (const [i, img] of (await renderings(tf, await tf.RawImage.fromBlob(image))).entries()) {
     onSample(i);
     const inputs = await processor(text, img);
-    const ids = await model.generate({ ...inputs, max_new_tokens: 512, do_sample: false });
+    const ids = await model.generate({ ...inputs, max_new_tokens: MAX_NEW_TOKENS, do_sample: false });
     const fresh = ids.slice(null, [inputs.input_ids.dims.at(-1), null]);
     raw.push(processor.batch_decode(fresh, { skip_special_tokens: true })[0]);
   }

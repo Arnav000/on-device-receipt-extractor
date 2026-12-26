@@ -136,7 +136,7 @@ test("the bootstrap is reproducible, resamples receipts, and pairs rows", () => 
 
 test("the report keeps the floor, marks review past the flagged receipts, and gives a gap with no verdict", () => {
   const gold = Array.from({ length: 20 }, (_, i) => ({ id: `r${i}`, fields: { ...blank, total: 1000, tax: i < 4 ? 100 : null } }));
-  const onDevice = Object.fromEntries(gold.map((g, i) => [g.id, tx(i < 2 ? "TOTAL 1,000\nPAJEK 100" : i < 4 ? "TOTAL 1,000\nTAX 100" : "TOTAL 1,000")]));
+  const onDevice = Object.fromEntries(gold.map((g, i) => [g.id, tx("TOTAL 1,000\nVISA 1,000" + (i < 2 ? "\nPAJEK 100" : i < 4 ? "\nTAX 100" : ""))]));
   const cloud = Object.fromEntries(gold.map((g, i) => [g.id, { answer: JSON.stringify({ total: 1000, tax: i < 4 ? 100 : null }) }]));
   const r = report({ ondevice: onDevice, cloud }, gold, { gaps: [["ondevice", "cloud"]], B: 300 });
   assert.ok(r.md.includes("all blank (floor)"));
