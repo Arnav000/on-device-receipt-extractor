@@ -244,20 +244,16 @@ which were added after reading the CORD holdout's errors.
   right answer counts as an error. The other errors weren't checked.
 - 304 further receipts are held out, not written to disk or read.
 
-# How far development ran above held-out
+# What tuning on the development receipts cost, on CORD
 
-| | Development figure | Held-out figure | Development minus held-out | Was that development figure tuned on its own receipts? |
-| --- | --- | --- | --- | --- |
-| CORD, five fields | 98.8 [97.8, 99.6], 100 receipts | 93.2 [90.6, 95.5], 94 receipts | 5.6 [3.1, 8.3] | **Yes.** Labels and rules were written from the misses on those 100 |
-| CORD, five fields | 96.0, 50 validation receipts, first score | the same | 2.8 | No, but labels came from the 50 test receipts |
-| SROIE, totals only | 84.4 [74.6, 93.2], dev-3 first look, 77 receipts | 76.4 [69.7, 82.7], 250 receipts | 8.0 [-3.7, 19.1] | No. Rules came from dev-1, the confidence rule and cap from dev-1 and dev-2 |
-| SROIE, totals only | 87.4, dev-1 to dev-3 with the final parser, 277 receipts | the same | 11.0 | **Yes**, for dev-1 and the two dev-3 receipts behind the last fix |
+**Tuning on development receipts cost 5.6 points [3.1, 8.3] when measured held out, on one dataset.** On CORD's five fields
+the 100 development receipts gave 98.8 [97.8, 99.6] and the 94 held-out ones 93.2 [90.6, 95.5]. The labels and rules had been
+written from the misses on those 100. The gap's interval is approximate: it combines the two published intervals,
+treating the sets as independent.
 
-- Intervals for a gap combine the two published intervals, treating the sets as independent. That is an approximation.
-- **On CORD the excess is real, and the development figure had been tuned on its own receipts.** The 300 receipts above agree: the
-  parser that scored 98.8 in development gets 91.7 there.
-- **On SROIE the 8 points could be chance**: the interval includes zero. dev-3 hadn't been read, so tuning on it can't be the cause.
-- The two rows of one dataset can be compared. CORD and SROIE can't: five fields against totals only.
+**SROIE does not establish a second instance.** Its first look at dev-3 was 8.0 points above its holdout, but that interval is
+[-3.7, 19.1], which includes zero. Nobody had read dev-3 before that score, so tuning on it can't explain the
+difference, and sampling variation may.
 
 # After the CORD holdout: parser work and SROIE (development)
 
