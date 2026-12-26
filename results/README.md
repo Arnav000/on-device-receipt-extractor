@@ -214,6 +214,51 @@ fixed or rescored, and this set can't test a fix for them.
 
 ---
 
+# Did the parser work help all five fields? CORD training receipts (development)
+
+**On 300 CORD training receipts not used before, the current parser reads 94.1% of fields right [92.6, 95.4], against
+91.7% [90.0, 93.3] for the parser at the CORD holdout run: a paired gain of 2.4 points [1.5, 3.5].** It fixed 39 fields
+and broke 3. Plan, split and exclusions: [CORD_TRAIN_PLAN.md](CORD_TRAIN_PLAN.md). Scores: `cord-train-dev/`.
+
+**This shows the work helped, not that it generalises.** The receipts come from the collection, and often the shops
+and tills, that the parser was written from. At least 18 of the 39 fixes are the labels `TL`, `CG` and `Bayar`,
+which were added after reading the CORD holdout's errors.
+
+| Field | Earlier parser | Current parser | Fixed | Broken |
+| --- | --- | --- | --- | --- |
+| subtotal | 92.0 [88.7, 95.0] | 92.3 [89.0, 95.0] | 1 | 0 |
+| tax | 93.0 [90.0, 95.7] | 95.3 [92.7, 97.7] | 8 | 1 |
+| total | 84.7 [80.3, 88.7] | 89.3 [85.7, 92.7] | 16 | 2 |
+| cash | 94.3 [91.7, 96.7] | 96.3 [94.0, 98.3] | 6 | 0 |
+| change | 94.3 [91.7, 96.7] | 97.0 [95.0, 98.7] | 8 | 0 |
+
+- **The 3 broken fields come from rules written on SROIE.** Two totals (`cord-train-0041`, `0135`) moved to the rounded amount,
+  where CORD labels the one before rounding. One tax (`0030`) stands on the line after its label, with no separator.
+- **The confidence rule earns its place here, by the test set in advance.** Reviewing the least trusted 20% catches 54.6 of the 89
+  wrong fields, against 43.5 with the rule at the holdout run and 17.8 at random. Paired difference 11.1 [1.1, 20.9],
+  so the low end is close to nothing. The cost: it flags 74 of 300 receipts against 31, and 119 right fields against 49.
+- **One slip against the plan.** The first score (`25ba1ee`) didn't cut the one transcript over 512 tokens back to the earlier
+  parser's cap. Scored as planned, the gap went from 2.3 to 2.4 points. Everything here uses the planned version.
+- **Labels are CORD's own, unchecked.** After the score was committed, every changed field was looked at on its image. The 39 fixes and 3
+  breaks stand. One label is wrong: `cord-train-0153` prints a total of 57,000 and CORD says 570,000, so the current parser's
+  right answer counts as an error. The other errors weren't checked.
+- 304 further receipts are held out, not written to disk or read.
+
+# How far development ran above held-out
+
+| | Development figure | Held-out figure | Development minus held-out | Was that development figure tuned on its own receipts? |
+| --- | --- | --- | --- | --- |
+| CORD, five fields | 98.8 [97.8, 99.6], 100 receipts | 93.2 [90.6, 95.5], 94 receipts | 5.6 [3.1, 8.3] | **Yes.** Labels and rules were written from the misses on those 100 |
+| CORD, five fields | 96.0, 50 validation receipts, first score | the same | 2.8 | No, but labels came from the 50 test receipts |
+| SROIE, totals only | 84.4 [74.6, 93.2], dev-3 first look, 77 receipts | 76.4 [69.7, 82.7], 250 receipts | 8.0 [-3.7, 19.1] | No. Rules came from dev-1, the confidence rule and cap from dev-1 and dev-2 |
+| SROIE, totals only | 87.4, dev-1 to dev-3 with the final parser, 277 receipts | the same | 11.0 | **Yes**, for dev-1 and the two dev-3 receipts behind the last fix |
+
+- Intervals for a gap combine the two published intervals, treating the sets as independent. That is an approximation.
+- **On CORD the excess is real, and the development figure had been tuned on its own receipts.** The 300 receipts above agree: the
+  parser that scored 98.8 in development gets 91.7 there.
+- **On SROIE the 8 points could be chance**: the interval includes zero. dev-3 hadn't been read, so tuning on it can't be the cause.
+- The two rows of one dataset can be compared. CORD and SROIE can't: five fields against totals only.
+
 # After the CORD holdout: parser work and SROIE (development)
 
 These are development figures. The held-out result is above.
@@ -342,13 +387,12 @@ can say what they are worth.
 
 ## What this doesn't show
 
-- **Nothing about subtotal, tax, cash or change on new receipts.** SROIE doesn't label them, and they
-  were 26 of the 32 CORD errors. SROIE is a good test of reading totals and the wrong test for closing
-  that gap.
+- **Nothing about subtotal, tax, cash or change on another collection.** SROIE doesn't label them, and they
+  were 26 of the 32 CORD errors. The CORD training receipts above measure them, on receipts like those tuned on.
 - **The page still shows whole units**, so it displays 9 for 9.05. The score to the sen uses the
   printed text the parser chose, which the page doesn't show yet.
 - **The CORD holdout's confidence figures belong to the earlier parser and the earlier rule.** The rule has
-  changed since ([SROIE_PLAN.md](SROIE_PLAN.md), Amendment 3), and its review curve on new CORD receipts is unmeasured.
+  changed since ([SROIE_PLAN.md](SROIE_PLAN.md), Amendment 3), and it was measured again only on the CORD training receipts above.
 - **CORD development moved by one field**, 494 to 495 of 500, with nothing broken.
 - **Licence.** Public copies of SROIE say CC-BY-4.0 and cite the organisers' page behind a login. It
   wasn't confirmed there.
