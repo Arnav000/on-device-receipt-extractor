@@ -246,6 +246,25 @@ the longer transcripts:
   shipped readings, 2.1 against 1.7 on `bicubic` and 1.1 against 1.9 on `full`. It now flags 18 of 100
   receipts there, against 3.
 
+### dev-3: the first look at code `269a7ac`
+
+77 receipts from 41 shops, scored once and committed before any of them was read
+(`sroie-dev-3/first-look`).
+
+- **Totals right to the sen: 84.4 [74.6, 93.2]**, 65 of 77. In whole units 87.0 [78.5, 94.8].
+- **The cap gained one receipt**: 64 right with the same transcripts cut back to 512 tokens. 6 ran past 512.
+- **The confidence rule carried over.** Reviewing the least trusted 20% catches 7.0 of the 12 wrong totals,
+  against 2.0 with the rule before and 2.4 at random. Paired difference 5.0 [1.2, 8.8]. It flagged 22 of 77.
+
+What the 12 errors were, read after that commit and not fixed:
+
+- In 9 the right amount is in the transcript. Two are one shop, `Sample Cash & Carry Sdn. Bhd.(123456-W)`: the
+  company number is read as cash, and cash minus a zero change then replaces the right total. Others
+  print `Amt Due`, `Net Amt` or only a subtotal, or give the total before rounding.
+- Two are misread digits, and one transcript (`sroie-train-0542`) looped to the cap.
+- **5 of the 12 still have full confidence**, both `Cash & Carry` receipts among them: the wrong cash
+  amount supports the wrong total it produced, so the check can't see it.
+
 ## How much of the 4.9-point gap this would have closed: an estimate
 
 **This is not a measurement, and it is an upper bound.** Of the 32 listed errors, 23 now read right, 16
