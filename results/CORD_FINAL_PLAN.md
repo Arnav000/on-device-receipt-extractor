@@ -4,7 +4,7 @@ Written on 2026-12-28.
 
 | Step | Receipts | State |
 | --- | --- | --- |
-| **1. The gap on the 300 held-out receipts already read** | the 300 training receipts scored on-device at `25ba1ee` | **approved by Arnav on 2026-12-28.** Written and committed before any cloud request |
+| **1. The gap on the 300 held-out receipts already read** | the 300 training receipts scored on-device at `25ba1ee` | **run on 2026-12-28: 1.6 points (0.2 to 3.0), unsettled.** Its plan was committed (`c7613c4`) before any cloud request |
 | **2. The sealed test** | 304 more training receipts, unread | **on hold.** Arnav decides with step 1's result in front of him |
 
 None of the 304 has been read by a model, scored or looked at. An earlier script loaded them to compare image hashes and printed prices, to remove
@@ -59,11 +59,20 @@ The labels aren't rechecked in this step.
    from 2.0 than 0.7 times this run's half-width. The two sets would have to be pooled, by a rule committed before any of the 304 is opened, and pooling after a first look is weaker evidence than one planned test.
 3. **No more parser work is planned.** The 304 are the only unread CORD receipts left, so they are worth more to a changed parser than to this one.
 
+**Result, added after the run (score committed as `80eabc4`).** Gemini 95.7% (94.3 to 96.9), on-device 94.1% (92.6 to 95.4). **Gap 1.6 points (0.2 to 3.0): unsettled.** The model and
+its version were the first run's, before and after. All 300 were answered, with 324 requests.
+
+**By the three conditions above, the 304 should stay sealed.** The first holds. The second doesn't: the half-width is 1.4, so the gap had to be more than about 1.0
+from 2.0, and it is 0.4 away. If the 304 repeated this gap, both sets together would give about 0.6 to 2.6, still unsettled. The third is Arnav's to say.
+
 Tooling: `eval/gemini-train-dev.mjs`, tested in `test/gemini-train-dev.test.mjs`. It calls the frozen `eval/cloud.mjs` and `eval/score.mjs` and changes neither.
 
 # Step 2: the sealed test (on hold)
 
 ## Read this first: what the sealed test can buy
+
+**Updated after step 1:** the best guess for this test's gap is now 1.6, not the 4.0 used below, with an interval reaching about 1.4 either side. That points to **unsettled** again.
+"Close enough" would need a gap below about 0.6, and "failed" one above about 3.4. The rest of this section is as written before step 1.
 
 **It buys a tighter interval, not a new answer.** The first run's gap was 4.9 points with an interval 6.8 points wide (1.3 to 8.1). This one's should
 be about 2.8 to 3.8 points wide. On the last scores, the likely outcome is **failed** or **unsettled**:

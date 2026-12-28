@@ -5,14 +5,20 @@
 This project set out to test one claim: that a model running inside your own browser reads receipts close enough to a
 cloud model that keeping the receipt private is worth what it costs in accuracy.
 
-**The claim is unsettled, and the evidence leans against it.** On 94 receipts kept aside and scored once, the
-on-device page got 93.2% of fields right (95% interval 90.6 to 95.5). A cloud model given the same receipts got 98.1% (95.3 to 99.8).
-The gap is 4.9 points (1.3 to 8.1).
+**The claim is unsettled.** "Close enough" was set at 2.0 points before any held-out run. Two paired runs against the same cloud model, on receipts held out from
+the parser being tested, both have intervals that contain it:
 
-- **There is a real gap.** Its interval excludes zero.
-- **It is probably over the limit, but 94 receipts can't settle that.** The limit is 2.0 points, set before the run. The interval contains it.
-- **The rule behind "unsettled" was written after this run and applied back to it.** The run's own [plan](HOLDOUT_PLAN.md) went by the measured gap, and
-  4.9 failed that. The [next plan](CORD_FINAL_PLAN.md) goes by the whole interval, and both runs are now judged that way.
+| Parser | Receipts | On-device | Cloud | Gap, points | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| **current** | 300 from CORD's training split | 94.1% (92.6 to 95.4) | 95.7% (94.3 to 96.9) | **1.6 (0.2 to 3.0)** | unsettled |
+| the earlier one, since replaced | 94 from CORD's test and validation splits | 93.2% (90.6 to 95.5) | 98.1% (95.3 to 99.8) | **4.9 (1.3 to 8.1)** | unsettled |
+
+- **The current page trails the cloud model.** Its interval excludes zero, narrowly.
+- **Whether it trails by more than 2.0 points isn't known.** The measured gap is under the limit, but the interval runs up to 3.0.
+- **1.6 against 4.9 isn't the parser's gain.** The receipts and labels differ too, and the cloud model itself scored lower on the 300. On the same 300, the earlier parser's
+  gap is 4.0 (2.3 to 5.7), so the parser changes took off 2.4 points (1.5 to 3.5).
+- **The rule behind "unsettled" was written after the 94-receipt run and before the 300-receipt one.** The first [plan](HOLDOUT_PLAN.md) went by the measured gap alone. By that
+  rule 4.9 failed and 1.6 would pass. The [later plan](CORD_FINAL_PLAN.md) goes by the whole interval, and both runs are judged that way.
 - **The two saw different images.** The cloud model got the original photos. The page shrinks them to about 0.5 megapixels to run
   on a laptop. **This was tested on-device, and shrinking made no measurable difference.** On the 100 development receipts, a sharper
   resize (exact bicubic, same size) moved accuracy by +0.2 points (−0.4 to 0.8), and images up to 2 megapixels by 0.0 (−1.2 to 1.0).
@@ -38,14 +44,15 @@ The gap is 4.9 points (1.3 to 8.1).
 | --- | --- | --- | --- |
 | **93.2%** of fields (90.6 to 95.5) | CORD, Indonesian receipts, 94 held out, five fields | the old one, **since replaced** | how accurate the page is today |
 | **98.1%** of fields (95.3 to 99.8) | the same 94 receipts, Gemini 3.5 Flash Lite | none: the model answers directly | how good the best cloud models are |
-| **94.1%** of fields (92.6 to 95.4) | CORD, 300 held-out training receipts, five fields | current | accuracy beyond CORD, or a gap to the cloud: see the two caveats below |
+| **94.1%** of fields (92.6 to 95.4) | CORD, 300 held-out training receipts, five fields | current | accuracy beyond CORD: see the two caveats below |
+| **95.7%** of fields (94.3 to 96.9) | the same 300 receipts, Gemini 3.5 Flash Lite | none: the model answers directly | how good the best cloud models are |
 | **76.4%** of totals (69.7 to 82.7) | SROIE, Malaysian receipts, 250 held out, 146 shops | current | subtotal, tax, cash or change: SROIE labels **only the total** |
 | **97.6%** of fields left after review (94.7 to 99.0) | the 93.2% run, on the 75 of 94 receipts not sent to a person | replaced, with its confidence rule | today's page, or matching the cloud |
 
 **The 94.1% is a held-out score for the current parser.** The parser was frozen (`bdf9704`) about five hours before these 300 receipts were split off (`7163007`),
 and they were scored before anyone looked at them. Two caveats go with it:
 - **The parser is fitted to CORD**, though it never saw these receipts. Its fixes came from the errors of CORD's held-out receipts, and these often come from the same shops.
-- **They are training-split receipts**, so GLM-OCR may have been trained on them, and so may the cloud models.
+- **They are training-split receipts**, so GLM-OCR may have been trained on them, and so may Gemini. That could move the gap either way.
 
 Don't compare rows from different receipts. 94.1% is not an improvement on 93.2%, and 76.4% is not a drop from it.
 
@@ -71,15 +78,15 @@ Two things support this:
 - On SROIE, the right total was in the transcript in 39 of the 59 misses. Some of those are disagreements over rounding or
   which total to label, so this supports the point less strongly.
 
-**What it doesn't show:** that a better parser would close the gap. That would need another held-out run, against the
-cloud model, on receipts nobody has read.
+**What it doesn't show:** that a better parser would close the gap. The later run on 300 receipts speaks to that: the changed parser narrowed the gap there and did not
+close it.
 
 ## 93.2% measures a parser that no longer exists
 
 After that run, its errors were read and the parser was changed because of them. More changes came from SROIE development receipts: rules for
 choosing between several totals, tax labels and decimals, a longer transcript limit and a new confidence rule. The 94 receipts are used up, so they can't fairly score the result.
 
-**So nobody knows how the current page compares with the cloud model, or how it does on all five fields outside CORD.** This is what is known:
+**So the current page has to be judged on other receipts. How it does on all five fields outside CORD is unknown.** This is what is known:
 
 - **The changes helped on held-out receipts of the same kind.** On the same 300 CORD training receipts, the old parser got 91.7% (90.0 to 93.3) and the current one
   94.1% (92.6 to 95.4), a gain of 2.4 points (1.5 to 3.5). It fixed 39 fields and broke 3, all
@@ -88,13 +95,29 @@ choosing between several totals, tax labels and decimals, a longer transcript li
   receipts' errors, and these receipts often come from the same kinds of till.
 - **It can't be added to 93.2%.** The old parser scored lower on these 300 than on the held-out 94, so they are different tests. Their labels are
   CORD's own and mostly unchecked; one was found to be wrong.
-- **No cloud model has read these 300**, so they give no gap.
+- **On these 300 it trails the cloud model by 1.6 points (0.2 to 3.0).** See "The gap for the current page".
 - **On SROIE the current parser has been scored on held-out receipts, for totals only:** 76.4% to the exact amount, or 82.8% (76.3 to 88.8) in
   whole units, as the page displays them. In whole units the old parser gets 56.8% on the same transcripts.
 
-Measuring the current page's gap needs the cloud model run on the same receipts. 304 more CORD training receipts are still unread. They could
-give that gap on similar receipts, but not on a new kind. [CORD_FINAL_PLAN.md](CORD_FINAL_PLAN.md) fixes how that test would be run, and why it
-would probably come out failed or unsettled. It has not been run.
+## The gap for the current page
+
+Gemini 3.5 Flash Lite read the same 300 receipts on 2026-12-28, with the prompt, model and version of the 94-receipt run. [CORD_FINAL_PLAN.md](CORD_FINAL_PLAN.md), step 1, fixed the comparison
+before the first request. 1,500 fields:
+
+| System | Fields right, % | Wrong | Gap to the cloud, points |
+| --- | --- | --- | --- |
+| On-device page, current parser | 94.1 (92.6 to 95.4) | 89 | **1.6 (0.2 to 3.0)** |
+| Gemini, answering directly | 95.7 (94.3 to 96.9) | 65 | |
+| On-device, earlier parser | 91.7 (90.0 to 93.3) | 125 | 4.0 (2.3 to 5.7) |
+| Leaving every field blank | 34.0 (31.7 to 36.3) | 990 | |
+
+- **The gap rests on 76 fields**: 50 that only the page got wrong and 26 that only Gemini did. The largest difference is on the total, 17 against 6.
+- **On 37 fields both gave the same answer and the label disagrees.** Some may be wrong labels, others mistakes both made. The labels are CORD's own and weren't checked here. These 37
+  lower both scores and don't affect the gap. A wrong label among the 76 would.
+- **The on-device readings are the ones saved on 2026-12-26**, from one laptop's RTX 4060, not a fresh run.
+- **Gemini answered all 300.** 24 requests failed with a server error and were sent again.
+
+304 more CORD training receipts are still unread. The plan's step 2 says how they would be tested. That has not been run.
 
 ## Does the page know when it is wrong?
 
@@ -171,11 +194,11 @@ does better or worse. Chrome's built-in model, the page's other route, has never
 
 | File | What it holds |
 | --- | --- |
-| [HOLDOUT_PLAN.md](HOLDOUT_PLAN.md), [SROIE_PLAN.md](SROIE_PLAN.md), [CORD_TRAIN_PLAN.md](CORD_TRAIN_PLAN.md), [CORD_FINAL_PLAN.md](CORD_FINAL_PLAN.md) | what was fixed before each run; the last has not been run |
+| [HOLDOUT_PLAN.md](HOLDOUT_PLAN.md), [SROIE_PLAN.md](SROIE_PLAN.md), [CORD_TRAIN_PLAN.md](CORD_TRAIN_PLAN.md), [CORD_FINAL_PLAN.md](CORD_FINAL_PLAN.md) | what was fixed before each run; step 2 of the last has not been run |
 | [NOTES.md](NOTES.md) | the working notes that used to be this file: every development run, the parser changes, the causes of the SROIE misses. They and CORD_TRAIN_PLAN.md still call the 300 training receipts a development set |
 | `holdout-ondevice/`, `holdout-gemini/`, `holdout-second-model/` | saved answers and scores for the CORD held-out run (`2ff0847`) |
 | `sroie-holdout/` | the SROIE held-out run (`58e640c`, parser `bdf9704`) |
-| `cord-train-dev/` | the 300 CORD training receipts (`a501368`) |
+| `cord-train-dev/` | the 300 CORD training receipts (`a501368`), and Gemini's answers and the gap on them (`80eabc4`, in `gemini/`) |
 
 Section names that the plans and code comments cite in `results/README.md` are now in NOTES.md.
 
