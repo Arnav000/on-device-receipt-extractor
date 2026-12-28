@@ -5,13 +5,14 @@
 This project set out to test one claim: that a model running inside your own browser reads receipts close enough to a
 cloud model that keeping the receipt private is worth what it costs in accuracy.
 
-**On this evidence the claim does not hold: the "close enough" half of it fails.** On 94 receipts kept aside and scored once, the
+**The claim is unsettled, and the evidence leans against it.** On 94 receipts kept aside and scored once, the
 on-device page got 93.2% of fields right (95% interval 90.6 to 95.5). A cloud model given the same receipts got 98.1% (95.3 to 99.8).
 The gap is 4.9 points (1.3 to 8.1).
 
 - **There is a real gap.** Its interval excludes zero.
-- **It is wider than the limit set in advance.** The [plan](HOLDOUT_PLAN.md) judged by the measured gap, and called 2.0 points or less close enough.
-- **Its true size is uncertain.** The interval also contains 2.0, so 94 receipts can't settle which side of that limit the true gap is on.
+- **It is probably over the limit, but 94 receipts can't settle that.** The limit is 2.0 points, set before the run. The interval contains it.
+- **The rule behind "unsettled" was written after this run and applied back to it.** The run's own [plan](HOLDOUT_PLAN.md) went by the measured gap, and
+  4.9 failed that. The [next plan](CORD_FINAL_PLAN.md) goes by the whole interval, and both runs are now judged that way.
 - **The two saw different images.** The cloud model got the original photos. The page shrinks them to about 0.5 megapixels to run
   on a laptop. **This was tested on-device, and shrinking made no measurable difference.** On the 100 development receipts, a sharper
   resize (exact bicubic, same size) moved accuracy by +0.2 points (−0.4 to 0.8), and images up to 2 megapixels by 0.0 (−1.2 to 1.0).
@@ -37,9 +38,14 @@ The gap is 4.9 points (1.3 to 8.1).
 | --- | --- | --- | --- |
 | **93.2%** of fields (90.6 to 95.5) | CORD, Indonesian receipts, 94 held out, five fields | the old one, **since replaced** | how accurate the page is today |
 | **98.1%** of fields (95.3 to 99.8) | the same 94 receipts, Gemini 3.5 Flash Lite | none: the model answers directly | how good the best cloud models are |
-| **94.1%** of fields (92.6 to 95.4) | CORD, 300 training receipts, five fields | current | accuracy on new receipts: these were unread before the score, but are **not a held-out test**: they come from the same collection, and often the same shops, as the ones the parser was built from |
+| **94.1%** of fields (92.6 to 95.4) | CORD, 300 held-out training receipts, five fields | current | accuracy beyond CORD, or a gap to the cloud: see the two caveats below |
 | **76.4%** of totals (69.7 to 82.7) | SROIE, Malaysian receipts, 250 held out, 146 shops | current | subtotal, tax, cash or change: SROIE labels **only the total** |
 | **97.6%** of fields left after review (94.7 to 99.0) | the 93.2% run, on the 75 of 94 receipts not sent to a person | replaced, with its confidence rule | today's page, or matching the cloud |
+
+**The 94.1% is a held-out score for the current parser.** The parser was frozen (`bdf9704`) about five hours before these 300 receipts were split off (`7163007`),
+and they were scored before anyone looked at them. Two caveats go with it:
+- **The parser is fitted to CORD**, though it never saw these receipts. Its fixes came from the errors of CORD's held-out receipts, and these often come from the same shops.
+- **They are training-split receipts**, so GLM-OCR may have been trained on them, and so may the cloud models.
 
 Don't compare rows from different receipts. 94.1% is not an improvement on 93.2%, and 76.4% is not a drop from it.
 
@@ -73,10 +79,9 @@ cloud model, on receipts nobody has read.
 After that run, its errors were read and the parser was changed because of them. More changes came from SROIE development receipts: rules for
 choosing between several totals, tax labels and decimals, a longer transcript limit and a new confidence rule. The 94 receipts are used up, so they can't fairly score the result.
 
-**So nobody knows how the current page compares with the cloud model, or how often it gets all five fields right on unseen
-receipts.** This is what is known:
+**So nobody knows how the current page compares with the cloud model, or how it does on all five fields outside CORD.** This is what is known:
 
-- **The changes helped on similar receipts.** On the same 300 CORD training receipts, the old parser got 91.7% (90.0 to 93.3) and the current one
+- **The changes helped on held-out receipts of the same kind.** On the same 300 CORD training receipts, the old parser got 91.7% (90.0 to 93.3) and the current one
   94.1% (92.6 to 95.4), a gain of 2.4 points (1.5 to 3.5). It fixed 39 fields and broke 3, all
   three through rules written for SROIE.
 - **That gain is partly built in.** At least 18 of the 39 fixes are three labels (`TL`, `CG`, `Bayar`) learned from the held-out
@@ -87,9 +92,9 @@ receipts.** This is what is known:
 - **On SROIE the current parser has been scored on held-out receipts, for totals only:** 76.4% to the exact amount, or 82.8% (76.3 to 88.8) in
   whole units, as the page displays them. In whole units the old parser gets 56.8% on the same transcripts.
 
-Measuring the current page properly needs unread receipts with all five fields labelled and the cloud model run on
-them too. 304 CORD training receipts are still unread. They could test this parser on similar receipts, but not on a new kind.
-[CORD_FINAL_PLAN.md](CORD_FINAL_PLAN.md) fixes how that test would be run. It has not been run.
+Measuring the current page's gap needs the cloud model run on the same receipts. 304 more CORD training receipts are still unread. They could
+give that gap on similar receipts, but not on a new kind. [CORD_FINAL_PLAN.md](CORD_FINAL_PLAN.md) fixes how that test would be run, and why it
+would probably come out failed or unsettled. It has not been run.
 
 ## Does the page know when it is wrong?
 
@@ -98,7 +103,7 @@ Each field gets a confidence, so that a person can check the least certain recei
 | Run | Rule | Reviewing the least trusted 20% catches | Picking at random |
 | --- | --- | --- | --- |
 | CORD, 94 held out | old | 23.0 of 32 wrong fields | 6.5 |
-| CORD, 300 training receipts, development | current | 54.6 of 89 wrong fields | 17.8 |
+| CORD, 300 held-out training receipts | current | 54.6 of 89 wrong fields | 17.8 |
 | SROIE, 250 held out | current | 28.7 of 59 wrong totals (19.8 to 37.9) | 11.8 |
 
 - **Where 97.6% comes from.** It is the first row: the one CORD held-out run of 2026-12-25 (commit `2ff0847`), with the old
@@ -167,7 +172,7 @@ does better or worse. Chrome's built-in model, the page's other route, has never
 | File | What it holds |
 | --- | --- |
 | [HOLDOUT_PLAN.md](HOLDOUT_PLAN.md), [SROIE_PLAN.md](SROIE_PLAN.md), [CORD_TRAIN_PLAN.md](CORD_TRAIN_PLAN.md), [CORD_FINAL_PLAN.md](CORD_FINAL_PLAN.md) | what was fixed before each run; the last has not been run |
-| [NOTES.md](NOTES.md) | the working notes that used to be this file: every development run, the parser changes, the causes of the SROIE misses |
+| [NOTES.md](NOTES.md) | the working notes that used to be this file: every development run, the parser changes, the causes of the SROIE misses. They and CORD_TRAIN_PLAN.md still call the 300 training receipts a development set |
 | `holdout-ondevice/`, `holdout-gemini/`, `holdout-second-model/` | saved answers and scores for the CORD held-out run (`2ff0847`) |
 | `sroie-holdout/` | the SROIE held-out run (`58e640c`, parser `bdf9704`) |
 | `cord-train-dev/` | the 300 CORD training receipts (`a501368`) |

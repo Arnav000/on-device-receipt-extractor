@@ -2,7 +2,25 @@
 
 Written on 2026-12-28. **Nothing here has been run.** None of the 304 receipts has been read by a model, scored or looked at. An earlier
 script loaded them to compare image hashes and printed prices, to remove duplicates, and printed only counts
-([CORD_TRAIN_PLAN.md](CORD_TRAIN_PLAN.md)).
+([CORD_TRAIN_PLAN.md](CORD_TRAIN_PLAN.md)). Corrected later the same day, still before anything was run or opened: what the 94.1% is, one rule for both
+runs, and the next section.
+
+## Read this first: what the test can buy
+
+**It buys a tighter interval, not a new answer.** The first run's gap was 4.9 points with an interval 6.8 points wide (1.3 to 8.1). This one's should
+be about 2.8 to 3.8 points wide. On the last scores, the likely outcome is **failed** or **unsettled**:
+
+| Verdict | Gap the test would have to measure | What that takes |
+| --- | --- | --- |
+| close enough | below about 0.1 to 0.6 points | with on-device near 94.1%, Gemini scoring below about 95%. It scored 98.1% last time |
+| unsettled | anything between | |
+| failed | above about 3.4 to 3.9 points | if both repeat their last scores, 98.1% and 94.1%, the gap is 4.0: right at this edge |
+
+These follow from the decision rule below and an interval reaching roughly 1.4 to 1.9 points either side of the gap. The low figure is the on-device spread
+on the 300 receipts alone; the high one is the first run's interval scaled from 94 receipts to 304. Both are approximate. The two last scores
+come from different receipts, so 4.0 is a guide and not a forecast.
+
+What it adds is the first gap measured for the current parser. It uses up the 304 receipts whatever it finds.
 
 ## The question
 
@@ -35,8 +53,13 @@ run, stop. It is checked again after the last receipt. If it moved during the ru
 - **It can show** whether the gap to the cloud model holds for the current parser on unread receipts from CORD.
 - **It can't show that anything generalises beyond CORD.** These are training-split receipts from the same collection, and often the same shops, as
   those the parser was built from.
-- **It can't show whether the fixes overfit the 300 receipts already scored.** They were never fitted to them. The parser was last changed at
-  15:44 on 2026-12-26, and the 300 were split off at 20:33 that day and scored after that. The 300 and the 304 are two random parts of one
+- **It won't give the current parser its first held-out score. The 300 already did: 94.1% (92.6 to 95.4).** The commits show the order on 2026-12-26: the
+  parser was last changed at 15:44 (`bdf9704`), the 300 were split off at 20:33 (`7163007`), and their score was committed at 21:00 (`25ba1ee`), before any was looked
+  at. The parser, page and runner are the same files in all three. [CORD_TRAIN_PLAN.md](CORD_TRAIN_PLAN.md) called the 300 a development part and said the score "isn't a held-out result".
+  That was too cautious for this parser, and right for any later one, because their errors have now been read. Two caveats go with the 94.1% wherever it is quoted:
+  - the parser is fitted to CORD, though it never saw these receipts: its fixes came from the errors of CORD's held-out receipts;
+  - these are training-split receipts, so GLM-OCR may have been trained on them, and so may the cloud models.
+- **It can't show whether the fixes overfit the 300**, because they were never fitted to them. The 300 and the 304 are two random parts of one
   pool, so on-device should land near 94.1% again. A similar score means the first one wasn't luck, and nothing more.
 - **What the fixes could have overfit** is the 100 development receipts, the errors of the 94 held-out ones and SROIE's development receipts. This run
   tests that only as far as the 304 differ from those.
@@ -86,7 +109,7 @@ gap with corrected labels is reported beside the primary one, as after the fact.
 
 ## The decision rule
 
-Applied once, to the primary gap's interval, before rounding:
+**One rule for both runs.** It goes by the gap's interval, before rounding. It is applied once to this run's primary gap:
 
 | Interval | Verdict |
 | --- | --- |
@@ -96,14 +119,12 @@ Applied once, to the primary gap's interval, before rounding:
 
 **An unsettled result is published**, in the same place and as prominently as the other two would be.
 
-- **This is stricter than the first run's rule**, which went by the measured gap alone. By this rule the first run, 4.9 (1.3 to 8.1), would be
-  unsettled. Its verdict stays as its own plan gave it, and the write-up says the two rules differ.
+- **Applied to the first run, 4.9 (1.3 to 8.1), the verdict is unsettled**, because that interval contains 2.0. The gap is real, since the interval excludes
+  zero, and it is probably over the limit, but 94 receipts can't settle which side it is on.
+- **This rule was written after that run and applied back to it.** The first run's own plan went by the measured gap alone, and 4.9 failed that. It also said to add
+  that 94 receipts can't settle the side when the interval contains 2.0. The write-up now gives the one verdict, unsettled, and says it was changed.
 - **"Close enough" means close to a free budget model**, not to the best cloud models.
-
-**"Close enough" is nearly out of reach. "Failed" and "unsettled" are both likely.** The interval should reach roughly 1.4 to 1.9 points either side of the gap. The low figure is the
-on-device spread on the 300 receipts alone; the high one is the first run's interval scaled from 94 receipts to 304. Both are approximate. So:
-- "close enough" needs a measured gap below about 0.1 to 0.6. With on-device near 94.1%, Gemini would have to score below about 95%;
-- "failed" needs a measured gap above about 3.4 to 3.9. If Gemini repeated its 98.1% and on-device its 94.1%, the gap would be 4.0, right at that edge.
+- **"Close enough" is nearly out of reach**: see "Read this first".
 
 ## What stays in the write-up
 
