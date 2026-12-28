@@ -2,6 +2,10 @@
 
     python data/split_cord_train.py           # write data/cord/train_split.json
     python data/split_cord_train.py --write   # also write the development part's images and labels
+    python data/split_cord_train.py --write-holdout   # write the held-out part to data/cord/spare-holdout
+
+--write-holdout is for the one sealed test (results/CORD_FINAL_PLAN.md). It works the split out again, stops if that
+isn't the committed train_split.json, and never writes that file. eval/guard.mjs refuses the folder without --holdout.
 
 The rule is in results/CORD_TRAIN_PLAN.md. A receipt is left out when it is one of 0-29, or when either
 test of find_duplicates.py matches it to any test or validation receipt. Training receipts that match each
@@ -39,7 +43,33 @@ def distances(a, b):
     return (a[:, None, :] != b[None, :, :]).sum(axis=2)
 
 
+def as_text(split):
+    return json.dumps(split, indent=0) + "\n"
+
+
+def write_part(train, split, part, folder):
+    """Write one part's images and labels to a folder that doesn't exist yet. Returns how many receipts."""
+    if folder.exists():
+        raise SystemExit(f"{folder} already exists; nothing written")
+    # Filled under another name first, so that a run that stops can't leave a folder that looks whole.
+    partial = folder.with_name(folder.name + ".partial")
+    (partial / "images").mkdir(parents=True, exist_ok=True)
+    lines = []
+    for i, rid in enumerate(split):
+        if split[rid] != part:
+            continue
+        row = train[i]
+        row["image"].convert("RGB").save(partial / "images" / f"{rid}.png")
+        lines.append(json.dumps({"id": rid, "fields": gold_fields(json.loads(row["ground_truth"])["gt_parse"])}))
+    (partial / "gold.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    partial.rename(folder)
+    return len(lines)
+
+
 def main():
+    holdout = "--write-holdout" in sys.argv
+    if holdout and (ROOT / "spare-holdout").exists():
+        raise SystemExit("data/cord/spare-holdout already exists; nothing written")
     train = load_dataset("naver-clova-ix/cord-v2", split="train")
     others = [fingerprint(load_dataset("naver-clova-ix/cord-v2", split=s)) for s in ("test", "validation")]
     hashes, prices = fingerprint(train)
@@ -86,7 +116,12 @@ def main():
         out[i] = "dev" if k < DEV else "holdout"
 
     split = {rid(i): out[i] for i in range(n)}
-    (ROOT / "train_split.json").write_text(json.dumps(split, indent=0) + "\n", encoding="utf-8")
+    if holdout:
+        if (ROOT / "train_split.json").read_text(encoding="utf-8") != as_text(split):
+            raise SystemExit("the split worked out now is not the committed train_split.json; nothing written")
+        print(f"the split matches; wrote {write_part(train, split, 'holdout', ROOT / 'spare-holdout')} held-out receipts")
+        return
+    (ROOT / "train_split.json").write_text(as_text(split), encoding="utf-8")
     for part in dict.fromkeys(sorted(split.values())):
         print(f"{part}: {sum(v == part for v in split.values())}")
     print("matched by image:", int(image[SEEN:].sum()), "by prices:", sum(price[SEEN:]), "without prices:", sum(not p for p in prices))

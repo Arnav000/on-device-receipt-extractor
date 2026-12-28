@@ -21,7 +21,7 @@ const OUT = "results/cord-train-dev/gemini";
 const ONDEVICE = "results/cord-train-dev/canvas1/predictions.jsonl";
 const ONDEVICE_512 = "results/cord-train-dev/first512/predictions.jsonl";
 // The prompt hash saved with every answer of the first held-out run.
-const PROMPT = "d7bdba8fcb87ae78fd35bc7f676256286ffeb6c82f87ecb76434d1e8ddce6dbd";
+export const PROMPT = "d7bdba8fcb87ae78fd35bc7f676256286ffeb6c82f87ecb76434d1e8ddce6dbd";
 export const DAILY_CAP = 450; // the free limit was 500 a day
 const GAP_MS = 4500; // the free limit was 15 a minute
 const GIVE_UP = 3;
@@ -84,7 +84,7 @@ export async function runJson({ dir = DIR, out = OUT, post = fetchPost, key, log
   }
 }
 
-async function models(file) {
+export async function models(file) {
   const all = [];
   let page = "";
   do {

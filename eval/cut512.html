@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Cut transcripts to the earlier parser's token limit</title>
+<!-- The parser at the first held-out run (2ff0847) worked on transcripts of at most 512 tokens. This cuts saved
+     ones back to that, with GLM-OCR's tokenizer. It loads the tokenizer only: no model runs.
+
+     Serve with eval/serve.mjs, then open /eval/cut512.html?from=<results folder>&out=<results folder>
+     It reads results/<from>/canvas1 and writes results/<out>/first512. A run that stops goes on where it was. -->
+<p id="status">Loading</p>
+<script type="module">
+const LIMIT = 512;
+const params = new URLSearchParams(location.search);
+const from = params.get("from"), out = params.get("out");
+const show = (text) => (document.getElementById("status").textContent = text);
+try {
+  const tf = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2");
+  const tokenizer = await tf.AutoTokenizer.from_pretrained("onnx-community/GLM-OCR-ONNX");
+  const res = await fetch(`/results/${from}/canvas1/predictions.jsonl`);
+  if (!res.ok) throw new Error(`no readings in results/${from}/canvas1`);
+  const rows = (await res.text()).split(/\r?\n/).filter(Boolean).map((l) => JSON.parse(l));
+  const done = new Set(await (await fetch(`/api/done?out=${out}&row=first512`)).json());
+  const count = (text) => tokenizer.encode(text, { add_special_tokens: false }).length;
+  let cut = 0, longest = 0;
+  for (const { id, raw } of rows) {
+    const ids = tokenizer.encode(raw[0], { add_special_tokens: false });
+    const over = ids.length > LIMIT;
+    cut += over;
+    if (done.has(id)) continue;
+    const text = over ? tokenizer.decode(ids.slice(0, LIMIT), { skip_special_tokens: true }) : raw[0];
+    // Counted again from the text that is saved, so the limit is checked and not assumed.
+    const kept = count(text);
+    if (kept > LIMIT) throw new Error(`${id} is still ${kept} tokens after the cut`);
+    longest = Math.max(longest, kept);
+    const saved = await fetch("/api/save", { method: "POST", body: JSON.stringify({ out, row: "first512", record: { id, row: "first512", tokens: ids.length, raw: [text] } }) });
+    if (!saved.ok) throw new Error(await saved.text());
+  }
+  show(`Done: ${rows.length} transcripts, ${cut} longer than ${LIMIT} tokens and cut. Longest saved now: ${longest}.`);
+} catch (err) {
+  show(`Failed: ${err.message}`);
+}
+</script>
