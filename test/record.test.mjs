@@ -404,3 +404,38 @@ test("a company's registration number is never an amount", () => {
   // An amount with a letter or a dash after it is still an amount.
   assert.equal(recordFromLines("TOTAL 25.80 Z\nCASH 50,000-\nCHANGE 24200").cash, 50000);
 });
+
+test("one printed decimal is dropped like two, and a thousands group never is", () => {
+  // cord-train-0744 and cord-train-0778: these were read as 98,178 and 49,541.
+  assert.equal(normalizeAmount("9,817.8"), 9817);
+  assert.equal(normalizeAmount("4,954.1"), 4954);
+  assert.equal(normalizeAmount("Rp 9.817,8"), 9817);
+  assert.equal(normalizeAmount("4.2"), 4);
+  for (const [text, amount] of [["9.817", 9817], ["9,817", 9817], ["9,817.80", 9817], ["98.178", 98178], ["9817", 9817], ["1.591.600", 1591600]]) assert.equal(normalizeAmount(text), amount, text);
+});
+
+test("a receipt printed with one decimal reads the same as with two", () => {
+  const bill = (tax, rounding) => ["SUBTOTAL 98,178", "PAJAK PPN 10 % " + tax, "PEMBULATAN " + rounding, "TOTAL 108,000", "TUNAI 110,000", "KEMBALI 2,000"].join("\n");
+  const want = { subtotal: 98178, tax: 9817, total: 108000, cash: 110000, change: 2000 };
+  assert.deepEqual(recordFromLines(bill("9,817.8", "4.2")), want);
+  assert.deepEqual(recordFromLines(bill("9,817.80", "4.20")), want);
+});
+
+test("sums count one decimal as tenths", () => {
+  // The total before rounding gives way to the one after: 107,995.8 + 4.2 = 108,000.
+  assert.equal(recordFromLines("SUBTOTAL 98,178\nTOTAL 107,995.8\nPEMBULATAN 4.2\nBAYARAN 108,000").total, 108000);
+});
+
+test("an amount with one decimal before its label needs a thousands group, so a quantity isn't a total", () => {
+  assert.equal(recordFromLines("CASH 50,000\n45,000.5 TOTAL").total, 45000);
+  assert.equal(recordFromLines("CASH 50,000\n1.0 TOTAL").total, null);
+});
+
+test("an unread amount with one decimal still counts as unclaimed", () => {
+  assert.deepEqual(unclaimedAmounts("TOTAL 50,000\nLAINNYA 9,817.8").map((u) => u.amount), [9817]);
+});
+
+test("a currency code stuck to an amount with one decimal comes off", () => {
+  assert.deepEqual(recordFromLines("TOTAL RM81.8\nCASH RM100.0\nCHANGE RM18.2"), { subtotal: null, tax: null, total: 81, cash: 100, change: 18 });
+  assert.equal(recordFromLines("TOTAL IDR9,817.8").total, 9817);
+});

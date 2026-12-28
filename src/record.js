@@ -3,14 +3,14 @@
 export const FIELDS = ["subtotal", "tax", "total", "cash", "change"];
 
 // Amounts are compared as integers. "1,591,600", "1.591.600" and 1591600 are the same amount.
-// A separator and exactly two final digits is a printed decimal part and is dropped, so
-// "316,017.00" is 316017 (LABELLING.md rule 1).
+// A separator and one or two final digits is a printed decimal part and is dropped, so
+// "316,017.00" is 316017 and "9,817.8" is 9817 (LABELLING.md rule 1).
 export function normalizeAmount(value) {
   if (value === null || value === undefined || value === "") return null;
   // A number gets the same treatment as text: decimals dropped, not rounded, and no sign, so a
   // JSON answer of 1234.56 or -1500 scores as the printed "1234.56" or "-1500" would.
   if (typeof value === "number") return Number.isFinite(value) ? Math.trunc(Math.abs(value)) : null;
-  const digits = String(value).trim().replace(/[.,]\d{2}$/, "").replace(/[^0-9]/g, "");
+  const digits = String(value).trim().replace(/[.,]\d{1,2}$/, "").replace(/[^0-9]/g, "");
   return digits === "" ? null : Number(digits);
 }
 
@@ -79,8 +79,9 @@ const joinSpacedLetters = (line) => line.replace(/\b[A-Z](?: [A-Z]){3,}\b/g, (m)
 const joinSpacedDigits = (line) => line.replace(/(?<![\d.,])\d{1,3}(?: \d{3})+(?![\d.,])/g, (m) => m.replace(/ /g, ""));
 
 // "RM36.96" is 36.96 in any currency: up to three letters stuck to a number that has a separator.
-// "PB1" and "x2" have none and stay whole.
-const ungluePrefix = (line) => line.replace(/(?<![A-Za-z\d])[A-Z]{1,3}(?=\d[\d.,]*[.,]\d{2,3}(?!\d))/gi, " ");
+// "PB1" and "x2" have none and stay whole. Before a single decimal ("RM81.8") it takes two or three
+// letters, so "x2.5" stays whole.
+const ungluePrefix = (line) => line.replace(/(?<![A-Za-z\d])([A-Z]{1,3}(?=\d[\d.,]*[.,]\d{2,3}(?!\d))|[A-Z]{2,3}(?=\d[\d.,]*[.,]\d(?!\d)))/gi, " ");
 
 // A Malaysian company's registration number is never an amount: at least four digits with no
 // separator, then a check letter after a hyphen, "EXAMPLE MARKETING SDN BHD (1234567-M)" (SROIE
@@ -106,8 +107,8 @@ const MOST_SPECIFIC = ["subtotal", "change", "tax", "total", "cash"];
 
 // The amount as printed, in hundredths, for sums: 50.00 - 48.60 is 1.40, not 50 - 48.
 function cents(token) {
-  const decimals = token.match(/[.,](\d{2})$/)?.[1] ?? "00";
-  return normalizeAmount(token) * 100 + Number(decimals);
+  const decimals = token.match(/[.,](\d{1,2})$/)?.[1] ?? "";
+  return normalizeAmount(token) * 100 + Number(decimals.padEnd(2, "0"));
 }
 
 // A lone label takes its amount from the next line, but a column header ("Qty U/Price Total(MYR)")
@@ -117,8 +118,11 @@ function cents(token) {
 const isLoneLabel = (line) => joinSpacedLetters(line).replace(ANY_LABEL, "").replace(/[^A-Z]/gi, "").length <= 3;
 const holdsLoneAmount = (line) => !/\d[/:-]\d/.test(line) && (line.replace(/[^A-Z]/gi, "").length <= 3 || /[.,]\d{2,3}$/.test(lineToken(line) ?? ""));
 
-// An amount written as a price. A date like "12.10.18" is not.
-const PRICE = /^\d{1,3}([.,]\d{3})*([.,]\d{2})?$/;
+// Digits grouped in threes, with one or two decimals if any: "28.182", "9,817.8".
+const GROUPED = /^\d{1,3}([.,]\d{3})+([.,]\d{1,2})?$/;
+
+// An amount written as a price. A date like "12.10.18" is not, nor is a quantity like "1.0".
+const isPrice = (token) => GROUPED.test(token) || /^\d{1,3}([.,]\d{2})?$/.test(token);
 
 // The fields a line gives an amount to. A label takes the amount printed after it, so
 // "Pay Cash 50,000 Change:8,000" fills both (v47, t36). A line with labels but no amount after
@@ -135,7 +139,7 @@ function readLabels(printed) {
     let token = lineToken(line.slice(hit.index + hit[0].length, hits[k + 1]?.index));
     if (token === null && hits.length === 1 && isLoneLabel(line)) {
       const before = lineToken(line.slice(0, hit.index));
-      if (/[.,]/.test(before) && PRICE.test(before)) token = before;
+      if (/[.,]/.test(before) && isPrice(before)) token = before;
     }
     const amount = normalizeAmount(token);
     if (amount === null && (k < hits.length - 1 || claims.length > 0)) return;
@@ -294,7 +298,7 @@ function itemAmount(line) {
   if (tokens.length === 0) return null;
   const [, minus, token] = tokens.at(-1);
   const digits = token.replace(/[.,]+$/, "");
-  const grouped = /^\d{1,3}([.,]\d{3})+([.,]\d{2})?$/.test(digits);
+  const grouped = GROUPED.test(digits);
   const amount = normalizeAmount(digits);
   if (amount === null) return null;
   if (!grouped && !(amount >= 100 && amount % 100 === 0)) return null;
@@ -400,7 +404,7 @@ function moneyAmounts(line) {
   const cleaned = dropRegistrationNumber(line).replace(/\d+([.,]\d+)?\s*%/g, "").replace(/\bRp\.?\s*/gi, " ");
   return (cleaned.match(/(?<![A-Za-z\d])\d[\d.,]*/g) ?? []).flatMap((token) => {
     const digits = token.replace(/[.,]+$/, "");
-    const grouped = /^\d{1,3}([.,]\d{3})+([.,]\d{2})?$/.test(digits);
+    const grouped = GROUPED.test(digits);
     const amount = normalizeAmount(digits);
     return amount !== null && (grouped || (amount >= 100 && amount % 100 === 0)) ? [amount] : [];
   });

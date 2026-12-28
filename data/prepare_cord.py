@@ -30,9 +30,9 @@ def amount(value):
         value = value[0] if value else None
         if value is None:
             return None
-    # A trailing separator plus exactly two digits is a printed decimal part ("316,017.00"):
+    # A trailing separator plus one or two digits is a printed decimal part ("316,017.00", "9,817.8"):
     # amounts are whole rupiah, so drop it before stripping the thousands separators.
-    text = re.sub(r"[.,]\d{2}\s*$", "", str(value).strip())
+    text = re.sub(r"[.,]\d{1,2}\s*$", "", str(value).strip())
     digits = re.sub(r"[^0-9]", "", text)
     return int(digits) if digits else None
 
