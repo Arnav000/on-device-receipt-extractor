@@ -15,7 +15,8 @@ the parser being tested, both have intervals that contain it:
 
 - **The current page trails the cloud model.** Its interval excludes zero, narrowly.
 - **Whether it trails by more than 2.0 points isn't known.** The measured gap is under the limit, but the interval runs up to 3.0.
-- **Checking the labels doesn't change that.** With the wrong ones corrected, the gap is 1.9 points (0.4 to 3.3), still unsettled. It was worked out after the fact and doesn't replace the 1.6.
+- **A label check moves the gap to 2.1 points (0.7 to 3.5) or 1.9 (0.4 to 3.3), one just over the 2.0 limit and one just under.** The 2.1 corrects the labels by the first readings of the images. The 1.9 does so after a second look, which moved two labels from "wrong" to "cannot tell".
+  Both are unsettled. Both were worked out after the fact and don't replace the 1.6. See "The gap for the current page".
 - **1.6 against 4.9 isn't the parser's gain.** The receipts and labels differ too, and the cloud model itself scored lower on the 300. On the same 300, the earlier parser's
   gap is 4.0 (2.3 to 5.7), so the parser changes took off 2.4 points (1.5 to 3.5).
 - **The rule behind "unsettled" was written after the 94-receipt run and before the 300-receipt one.** The first [plan](HOLDOUT_PLAN.md) went by the measured gap alone. By that
@@ -115,10 +116,16 @@ before the first request. 1,500 fields:
 - **The gap rests on 76 fields**: 50 that only the page got wrong and 26 that only Gemini did. The largest difference is on the total, 17 against 6.
 - **On 37 fields both gave the same answer and the label disagrees.** At least one is a wrong label, found earlier. The rest weren't part of the check below and may be wrong labels or mistakes both made. They
   lower both scores and don't affect the gap.
-- **The labels behind the gap were checked against the images**, by rules committed first, with both systems' answers hidden throughout and the labels hidden on the first reading ([LABEL_CHECK_PLAN.md](LABEL_CHECK_PLAN.md)). Of the 76, 2 labels were wrong
-  (2.6%, 0.3 to 9.2) and 5 couldn't be told. In a random 200 where both systems matched the label, none was wrong (0 to 1.8%) and 5 couldn't be told. **The corrected gap is 1.9 points (0.4 to 3.3)**, also counting one wrong label where the
-  two gave different wrong answers. On the first readings alone, before
-  a second look moved two labels from wrong to can't tell, it is 2.1 (0.7 to 3.5). The judge was an AI assistant that also worked on this parser, not a person.
+- **The labels behind the gap were checked against the images**, by rules committed first, with both systems' answers hidden throughout and the labels hidden on the first reading ([LABEL_CHECK_PLAN.md](LABEL_CHECK_PLAN.md)). In a random 200 where both systems matched the label, none was wrong (0 to 1.8%) and 5 couldn't be told.
+  For the 76, and so for the corrected gap, the answer depends on which readings are used:
+
+  | Labels corrected by | Wrong among the 76 | Cannot tell | Corrected gap, points | Against the 2.0 limit |
+  | --- | --- | --- | --- | --- |
+  | First readings | 4 (5.3%, 1.5 to 12.9) | 3 | **2.1 (0.7 to 3.5)** | just over; unsettled |
+  | After the second look | 2 (2.6%, 0.3 to 9.2) | 5 | **1.9 (0.4 to 3.3)** | just under; unsettled |
+
+  The second look moved two labels from "wrong" to "cannot tell", so they stand as CORD wrote them. Both moves favour the page: Gemini's answer matched the first reading each time. The second look was committed before either system's answers were revealed, but it did show the judge
+  the label's value. Both gaps also count one wrong label where the two systems gave different wrong answers. The judge was an AI assistant that also worked on this parser, not a person.
 - **The check found a fault in the page: an amount printed with one decimal is read ten times too high**, such as 98,178 for `9,817.8`. The script that prepared the labels had the same fault, so the page was scored right on both cases found.
   It hasn't been fixed.
 - **The on-device readings are the ones saved on 2026-12-26**, from one laptop's RTX 4060, not a fresh run.
