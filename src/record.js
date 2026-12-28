@@ -246,7 +246,7 @@ function settleTotal(lines, firstLabelled, record, used, printed) {
 }
 
 // Lines that add to a bill and are not tax, or that pay it.
-const NOT_TAX = /SERV|SVC|CHARGE|CHG|DIS[CK]|ROUND|BULAT|\bTIPS?\b|DONA|VOUCHER|CARD|DEBIT|CREDIT|VISA|MASTER|QTY|ITEM/i;
+const NOT_TAX = /SERV|SVC|LAYAN|BIAYA|CHARGE|CHG|DIS[CK]|ROUND|BULAT|\bTIPS?\b|DONA|VOUCHER|CARD|DEBIT|CREDIT|VISA|MASTER|QTY|ITEM/i;
 
 // Reads a field whose label the parser doesn't know, from what its amount must be:
 //   cash - change = total, so any two of them give the third;
@@ -256,8 +256,10 @@ const NOT_TAX = /SERV|SVC|CHARGE|CHG|DIS[CK]|ROUND|BULAT|\bTIPS?\b|DONA|VOUCHER|
 // label that filled no field and carries no label of a field still blank. (On h-t73 the labels
 // slipped down a line: "Cash 25.000", "Tendered: 3.000", "Change:".) It works for a label in any
 // language and for one the model misread ("KEMRALI 53,200"). Cash needs a change above zero,
-// because without one the matching line may be a card payment. An amount with no percentage that
-// closes the gap between subtotal and total is left unread: it may as well be a service charge.
+// because without one the matching line may be a card payment. An amount with no percentage is tax
+// only when it is 10% of the rest of the bill, Indonesia's restaurant tax and VAT, to the unit
+// printed and with decimals only if the total has them: "PJR 4,909" under 49,091 (cord-train-0331). Any other amount that closes the gap between
+// subtotal and total is left unread: it may as well be a service charge.
 function fillFromArithmetic(lines, firstLabelled, record, used, printed) {
   const fill = (field, matches) => {
     if (record[field] !== null) return;
@@ -272,6 +274,7 @@ function fillFromArithmetic(lines, firstLabelled, record, used, printed) {
     printed[field] = lineToken(lines[i]);
     used.add(i);
   };
+  const hasDecimals = (token) => /[.,]\d{1,2}$/.test(token);
   const known = (...fields) => fields.every((f) => record[f] !== null);
   const c = (field) => cents(printed[field]);
   fill("total", (a) => known("cash", "change") && a === c("cash") - c("change"));
@@ -280,8 +283,12 @@ function fillFromArithmetic(lines, firstLabelled, record, used, printed) {
   fill("tax", (a, line) => {
     if (NOT_TAX.test(line)) return false;
     const rate = Number(line.match(/(\d+(?:[.,]\d+)?)\s*%/)?.[1].replace(",", ".") ?? 0) / 100;
+    if (rate === 0) {
+      if (!known("total") || !/[A-Z]{2}/i.test(line) || /\d\s*[X@]\s*[\d.,]+\s+\d/i.test(line) || hasDecimals(lineToken(line)) !== hasDecimals(printed.total)) return false;
+      return Math.abs(a - 0.1 * (c("total") - a)) <= (hasDecimals(printed.total) ? 1 : 100);
+    }
     const bases = [known("subtotal") ? c("subtotal") : 0, known("total") ? c("total") - a : 0];
-    return rate > 0 && bases.some((b) => Math.abs(a - rate * b) <= Math.max(1, 0.02 * a));
+    return bases.some((b) => Math.abs(a - rate * b) <= Math.max(1, 0.02 * a));
   });
 }
 

@@ -235,10 +235,10 @@ test("rendering disagreement is reported but no longer lowers confidence", () =>
 });
 
 test("a blank field next to an amount no field read is flagged; a fully read receipt is not", () => {
-  // cord-validation-0022, rescaled rendering: PB1 came out as "PPI", which the parser doesn't
-  // know, so tax is null and 28,000 is left unread.
-  const missed = "1 RedVelvet Nutella 280,000\nSUBTOTAL 280,000\nPPI 28,000\nTOTAL 308,000\nBCA Card 308,000";
-  assert.deepEqual(unclaimedAmounts(missed).map((u) => u.amount), [28000]);
+  // cord-validation-0022 with another amount: PB1 came out as "PPI", which the parser doesn't
+  // know, and 27,000 isn't 10% of the bill, so tax is null and the amount is left unread.
+  const missed = "1 RedVelvet Nutella 280,000\nSUBTOTAL 280,000\nPPI 27,000\nTOTAL 307,000\nBCA Card 307,000";
+  assert.deepEqual(unclaimedAmounts(missed).map((u) => u.amount), [27000]);
   const out = combineRenderings([missed]);
   assert.equal(out.fields.tax.value, null);
   assert.equal(out.fields.tax.blankSuspect, true);
@@ -259,8 +259,8 @@ test("a repeat of a read amount, a service charge or discount that closes the su
   // A discount: subtotal - discount + tax = total.
   assert.deepEqual(unclaimedAmounts("SUB TOTAL 50,000\nDISKON 5,000\nTAX 4,500\nTOTAL 49,500"), []);
   // With tax null the gap could be the tax itself, so it stays unclaimed (the amounts of
-  // cord-test-0028, with its VAT label misread).
-  assert.deepEqual(unclaimedAmounts("Sub Total 369,000\nService 18,450\nVRT 38,745\nTOTAL 426,195").map((u) => u.amount), [18450, 38745]);
+  // cord-test-0028, with its VAT label misread and 1,000 more tax, so that it isn't 10%).
+  assert.deepEqual(unclaimedAmounts("Sub Total 369,000\nService 18,450\nVRT 39,745\nTOTAL 427,195").map((u) => u.amount), [18450, 39745]);
   // Item lines above the first label are the item-sum check's, not unclaimed.
   assert.deepEqual(unclaimedAmounts("NASI 30,000\nTEH 5,000\nTOTAL 35,000"), []);
 });
@@ -438,4 +438,25 @@ test("an unread amount with one decimal still counts as unclaimed", () => {
 test("a currency code stuck to an amount with one decimal comes off", () => {
   assert.deepEqual(recordFromLines("TOTAL RM81.8\nCASH RM100.0\nCHANGE RM18.2"), { subtotal: null, tax: null, total: 81, cash: 100, change: 18 });
   assert.equal(recordFromLines("TOTAL IDR9,817.8").total, 9817);
+});
+
+test("a line with an unread label holds the tax when it is 10% of the rest of the bill", () => {
+  const tax = (text) => recordFromLines(text).tax;
+  // cord-train-0331 (PB1 transcribed PJR), 0398, 0449, and 0472, where the prices include the tax.
+  assert.equal(tax("SUB TOTAL 49,091\nPJR 4,909\nTOTAL 54,000\nCASH 54,000"), 4909);
+  assert.equal(tax("Subtotal 40,909\nPBJ (10/) 4,091\nTake Away Total 45,000"), 4091);
+  assert.equal(tax("Subtotal 60,000\nFBI (100) 6,000\nTotal 66,000"), 6000);
+  assert.equal(tax("SUBTOTAL 56,000\nPB4 10X 5,600\nTOTAL 61,600"), 5600);
+  assert.equal(tax("TOTAL 3,100\nTUNAI 5,000\nKEMBALI 1,900\nPEN. OPP= PEN= 282"), 282);
+});
+
+test("an amount of 10% that is a service charge, a discount or not exactly 10% is not tax", () => {
+  const tax = (line) => recordFromLines(`SUBTOTAL 50,000\n${line}\nTOTAL 55,000`).tax;
+  for (const line of ["SERVICE 5,000", "BIAYA TAMBAHAN 5,000", "BIAYA LAYANAN 5,000", "PELAYANAN 5,000", "DISKON 5,000", "DONASI 5,000", "5,000", "LAINNYA 5,100", "LAIN 5% 5,000"]) assert.equal(tax(line), null, line);
+  // With sen printed, 10% means to the sen, and a whole number isn't an amount (SROIE dev-3 test-0169:
+  // "Missed Point Today: 7?" on a bill of 83.55).
+  assert.equal(recordFromLines("SUBTOTAL 50.00\nOTHER 4.60\nTOTAL 55.00").tax, null);
+  assert.equal(recordFromLines("TOTAL 83.55\nMissed Point Today: 7?").tax, null);
+  // An item is not tax either (SROIE spare-dev-2 test-0340, whose column header is the first label).
+  assert.equal(readLines("Qty U.price Total TAX\n1 x 2.10 2.10 ZRL\n1 x 0.20 0.20 ZRL\nTOTAL: 2.30").printed.tax, null);
 });
