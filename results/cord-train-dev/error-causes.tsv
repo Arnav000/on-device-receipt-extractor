@@ -1,0 +1,92 @@
+id	field	cause
+cord-train-0030	change	model misread or lost the amount
+cord-train-0030	tax	tax amount on the line after its rate
+cord-train-0041	total	total before or after rounding
+cord-train-0059	total	model misread or lost the amount
+cord-train-0064	total	total on a line Qty: n Amount: x
+cord-train-0077	subtotal	subtotal on a Total Item line
+cord-train-0077	tax	tax line with an unread label
+cord-train-0081	cash	label: image too faint to tell
+cord-train-0082	tax	tax line with an unread label
+cord-train-0098	subtotal	subtotal labelled HARGA JUAL
+cord-train-0103	total	total with an unread label, below subtotal and tax
+cord-train-0117	subtotal	label: only a Sub Total is printed, CORD calls it the total
+cord-train-0117	total	label: only a Sub Total is printed, CORD calls it the total
+cord-train-0124	total	total with an unread label, below subtotal and tax
+cord-train-0134	cash	model misread or lost the amount
+cord-train-0135	total	total before or after rounding
+cord-train-0153	total	label: looks wrong against the image
+cord-train-0182	cash	T-CASH, an e-wallet, read as cash
+cord-train-0191	subtotal	subtotal labelled HARGA JUAL
+cord-train-0191	tax	label: looks wrong against the image
+cord-train-0193	total	total on a line Qty: n Amount: x
+cord-train-0194	total	total on a line Qty: n Amount: x
+cord-train-0199	subtotal	subtotal labelled GROSS TOTAL
+cord-train-0215	cash	cash with an unread label, each worded differently
+cord-train-0215	change	change with an unread label, each worded differently
+cord-train-0219	total	model misread or lost the amount
+cord-train-0257	change	change with an unread label, each worded differently
+cord-train-0266	total	total with an unread label, below subtotal and tax
+cord-train-0284	subtotal	label: ITEMS TOTAL and SUBTOTAL both printed, CORD takes the first
+cord-train-0284	total	a TOTAL line above the subtotal taken as the total
+cord-train-0297	total	a TOTAL line above the subtotal taken as the total
+cord-train-0322	total	one-off layout
+cord-train-0327	cash	cash with an unread label, each worded differently
+cord-train-0327	tax	tax line with an unread label
+cord-train-0331	tax	tax line with an unread label
+cord-train-0347	subtotal	subtotal with an unread or misread label, above charges and tax
+cord-train-0347	tax	model misread or lost the amount
+cord-train-0386	subtotal	subtotal with an unread or misread label, above charges and tax
+cord-train-0392	cash	cash with an unread label, each worded differently
+cord-train-0392	subtotal	one-off layout
+cord-train-0392	total	one-off layout
+cord-train-0398	change	one-off layout
+cord-train-0398	tax	tax line with an unread label
+cord-train-0404	change	label: looks wrong against the image
+cord-train-0427	cash	cash with an unread label, each worded differently
+cord-train-0439	total	one-off layout
+cord-train-0449	change	model misread or lost the amount
+cord-train-0449	tax	tax line with an unread label
+cord-train-0465	cash	cash with an unread label, each worded differently
+cord-train-0465	subtotal	subtotal with an unread or misread label, above charges and tax
+cord-train-0465	total	total with an unread label, below subtotal and tax
+cord-train-0472	subtotal	subtotal labelled HARGA JUAL
+cord-train-0472	tax	tax line with an unread label
+cord-train-0473	subtotal	subtotal with an unread or misread label, above charges and tax
+cord-train-0488	total	one-off layout
+cord-train-0495	tax	label: looks wrong against the image
+cord-train-0500	total	label: looks wrong against the image
+cord-train-0515	change	model misread or lost the amount
+cord-train-0541	subtotal	label: only a Sub Total is printed, CORD calls it the total
+cord-train-0541	total	label: only a Sub Total is printed, CORD calls it the total
+cord-train-0544	change	change with an unread label, each worded differently
+cord-train-0544	total	total before or after rounding
+cord-train-0553	subtotal	label: only a Sub Total is printed, CORD calls it the total
+cord-train-0553	total	label: only a Sub Total is printed, CORD calls it the total
+cord-train-0555	total	label: looks wrong against the image
+cord-train-0556	subtotal	subtotal on a Total Item line
+cord-train-0573	total	model misread or lost the amount
+cord-train-0583	subtotal	label: only a Sub Total is printed, CORD calls it the total
+cord-train-0583	total	label: only a Sub Total is printed, CORD calls it the total
+cord-train-0598	subtotal	subtotal labelled HARGA JUAL
+cord-train-0670	total	label: looks wrong against the image
+cord-train-0678	cash	cash with an unread label, each worded differently
+cord-train-0685	cash	T-CASH, an e-wallet, read as cash
+cord-train-0694	total	label: looks wrong against the image
+cord-train-0702	total	model misread or lost the amount
+cord-train-0722	cash	cash with an unread label, each worded differently
+cord-train-0734	subtotal	subtotal with an unread or misread label, above charges and tax
+cord-train-0734	tax	tax line with an unread label
+cord-train-0743	subtotal	subtotal with an unread or misread label, above charges and tax
+cord-train-0744	tax	label: looks wrong against the image
+cord-train-0750	subtotal	label: ITEMS TOTAL and SUBTOTAL both printed, CORD takes the first
+cord-train-0750	total	a TOTAL line above the subtotal taken as the total
+cord-train-0754	change	model misread or lost the amount
+cord-train-0754	tax	tax line with an unread label
+cord-train-0763	subtotal	subtotal labelled GROSS TOTAL
+cord-train-0770	subtotal	label: only a Sub Total is printed, CORD calls it the total
+cord-train-0770	total	label: only a Sub Total is printed, CORD calls it the total
+cord-train-0777	total	total with an unread label, below subtotal and tax
+cord-train-0778	tax	label: looks wrong against the image
+cord-train-0788	tax	tax line with an unread label
+cord-train-0789	subtotal	model misread or lost the amount
