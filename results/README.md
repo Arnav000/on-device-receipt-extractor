@@ -132,7 +132,7 @@ before the first request. 1,500 fields:
 - **The on-device readings are the ones saved on 2026-12-26**, from one laptop's RTX 4060, not a fresh run.
 - **Gemini answered all 300.** 24 requests failed with a server error and were sent again.
 
-304 more CORD training receipts are still unread. The plan's step 2 says how the previous parser would be tested on them. That has not been run, and the plan would have to be amended first to test the present one.
+304 more CORD training receipts are still unread. The plan's step 2, amended on 2026-12-29, says how the frozen parser would be tested on them. That has not been run.
 
 ### The decimal fix
 
@@ -149,7 +149,7 @@ Later on 2026-12-29 the parser was changed again, this time from its errors on t
 
 - **On the 300, 70 fields now differ from the label, down from 91**, with none broken. This only says the known errors were fixed. It isn't an accuracy, and can't be compared with the 94.1% or with Gemini.
 - **About a third of the 70 may be the label's fault, not the page's**: 23 fields.
-- **Only the 304 sealed receipts can score this parser.** They haven't been opened.
+- **The parser is now frozen, at commit `27ecc70`.** Only the 304 sealed receipts can score it. They haven't been opened.
 
 The breakdown by cause, the rules, the side effects and what was left alone are in [PARSER_FIX_PLAN.md](PARSER_FIX_PLAN.md).
 

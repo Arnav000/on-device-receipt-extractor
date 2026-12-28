@@ -1,15 +1,15 @@
-# Measurement plan: the current parser against the cloud on CORD, in two steps
+# Measurement plan: the parser against the cloud on CORD, in two steps
 
 Written on 2026-12-28.
 
-**This plan is for the parser as it was then (`fce9c61`), called "the current parser" throughout.** The parser was changed on 2026-12-29 ("The decimal fix" and "Five more fixes" in [README.md](README.md)), so step 2 can't start as written. Testing the present parser needs this plan amended and committed first.
+**Step 2 was amended on 2026-12-29, before any of the 304 was opened, for the parser frozen at `27ecc70`.** "What changed on 2026-12-29" lists every change and why. Step 1 is left as it was written and run: there, "the current parser" is the previous one (`fce9c61`).
 
-**The 300 receipts of step 1 are development data from 2026-12-29 on.** The parser is being changed because of their errors ([PARSER_FIX_PLAN.md](PARSER_FIX_PLAN.md)), so no later score on them is a held-out one.
+**The 300 receipts of step 1 are development data from 2026-12-29 on.** The parser was changed because of their errors ([PARSER_FIX_PLAN.md](PARSER_FIX_PLAN.md)), so no later score on them is a held-out one.
 
 | Step | Receipts | State |
 | --- | --- | --- |
 | **1. The gap on the 300 held-out receipts already read** | the 300 training receipts scored on-device at `25ba1ee` | **run on 2026-12-28: 1.6 points (0.2 to 3.0), unsettled.** Its plan was committed (`c7613c4`) before any cloud request |
-| **2. The sealed test** | 304 more training receipts, unread | **on hold.** Arnav decides with step 1's result in front of him |
+| **2. The sealed test** | 304 more training receipts, unread | **not run.** Opening the 304 needs a separate yes from Arnav, and the tooling below built first |
 
 None of the 304 has been read by a model, scored or looked at. An earlier script loaded them to compare image hashes and printed prices, to remove
 duplicates, and printed only counts ([CORD_TRAIN_PLAN.md](CORD_TRAIN_PLAN.md)). Step 1 doesn't touch them. Everything after step 1 describes the sealed test,
@@ -71,12 +71,25 @@ from 2.0, and it is 0.4 away (0.1 with the [label check](LABEL_CHECK_PLAN.md)'s 
 
 Tooling: `eval/gemini-train-dev.mjs`, tested in `test/gemini-train-dev.test.mjs`. It calls the frozen `eval/cloud.mjs` and `eval/score.mjs` and changes neither.
 
-# Step 2: the sealed test (on hold)
+# Step 2: the sealed test (not run)
+
+## What changed on 2026-12-29
+
+| Change | Why |
+| --- | --- |
+| The parser is `src/record.js` blob `241cb2c`, frozen at `27ecc70`. It was `fce9c61`, at `bdf9704` | six fixes were made to it that day ([PARSER_FIX_PLAN.md](PARSER_FIX_PLAN.md)), and Arnav froze it. No parser change follows, whatever this test finds |
+| Gemini reads each receipt once, answering as JSON. Its secondary transcript row is dropped, with the rule for that row being late | it didn't affect the verdict, and it took the requests to 608, over a day's free limit |
+| This test now gives the parser its first held-out score, and a check on overfitting | the 300 were held out for the previous parser. This one was changed because of their errors |
+| Step 1's three conditions for spending the 304 no longer decide it | they asked whether more receipts would settle the previous parser's gap. The two sets can't be pooled for a new parser |
+| The labels of the 304 will drop one printed decimal, as `9,817.8` to 9,817, and `data/prepare_cord.py` (`3625e77`) joins the frozen files | the decimal fix was made to the label script too. The 300's labels were written before it, and two of them have the old fault |
+| Tooling: the Gemini runner needs pointing at the 304 | missing from the first list |
+
+**Not changed:** the decision rule and its 2.0 limit, what counts as an unanswered receipt, the seven days and what a stalled run means, the cloud model and prompt, the reading model (GLM-OCR), the image size, the scoring, and which receipts.
 
 ## Read this first: what the sealed test can buy
 
-**Updated after step 1:** the best guess for this test's gap is now 1.6, not the 4.0 used below, with an interval reaching about 1.4 either side. That points to **unsettled** again.
-"Close enough" would need a gap below about 0.6, and "failed" one above about 3.4. The rest of this section is as written before step 1.
+**Updated on 2026-12-29:** the best guess comes from step 1, a gap of 1.6 for the previous parser with an interval reaching about 1.4 either side. The new fixes should narrow it, by an unknown amount: they repaired 21 of 1,500 fields on the receipts they were written from,
+at most 1.4 points, and new receipts usually give less. **"Unsettled" is still the likeliest verdict.** "Close enough" needs a measured gap below about 0.6, and "failed" one above about 3.4. The rest of this section was written before step 1, for the previous parser, and uses a gap of 4.0.
 
 **It buys a tighter interval, not a new answer.** The first run's gap was 4.9 points with an interval 6.8 points wide (1.3 to 8.1). This one's should
 be about 2.8 to 3.8 points wide. On the last scores, the likely outcome is **failed** or **unsettled**:
@@ -91,22 +104,22 @@ These follow from the decision rule below and an interval reaching roughly 1.4 t
 on the 300 receipts alone; the high one is the first run's interval scaled from 94 receipts to 304. Both are approximate. The two last scores
 come from different receipts, so 4.0 is a guide and not a forecast.
 
-Step 1 gives the first gap for the current parser, so this test would only add precision to it. It uses up the 304 receipts whatever it finds.
+This test uses up the 304 receipts whatever it finds.
 
 ## The question
 
-The 4.9-point gap to the cloud model was measured with a parser that has since been replaced. **How far behind the same cloud model is
-the current parser, on CORD receipts nobody has read?**
+The 4.9-point and 1.6-point gaps to the cloud model were measured with parsers that have since been replaced. **How far behind the same cloud model is
+the frozen parser, on CORD receipts nobody has read?**
 
 ## What is frozen
 
-**The commit scored is `bdf9704`**, which covers the parser, the page and the runners. The split is newer, from `7163007`. From this plan's commit
+**The commit scored is `27ecc70`**, which covers the parser, the page, the runners and the split. From this plan's commit
 until the score is committed, these files don't change. The run starts only if `git hash-object <file>` on the working copy and
 `git rev-parse HEAD:<file>` both begin with these values:
 
 | File | Blob | What it fixes |
 | --- | --- | --- |
-| `src/record.js` | `fce9c61` | the parser and the confidence rule |
+| `src/record.js` | `241cb2c` | the parser and the confidence rule |
 | `src/webgpu.js` | `d9999ad` | the model, image size, 768-token limit, transformers.js 4.3.2 |
 | `eval/ondevice.html`, `eval/bicubic.js` | `c4bd76b`, `67271af` | the on-device runner and the size it shrinks to |
 | `eval/serve.mjs`, `eval/guard.mjs` | `4e3f6d2`, `80f0ad5` | the local server and the folder guard |
@@ -114,6 +127,7 @@ until the score is committed, these files don't change. The run starts only if `
 | `eval/cloud.mjs` | `e7a24f8` | the cloud runner |
 | `schema/receipt.schema.json` | `0ddf2f0` | the schema in the cloud prompt |
 | `eval/score.mjs`, `eval/metrics.mjs` | `724716b`, `6f25608` | the scoring |
+| `data/prepare_cord.py` | `3625e77` | how CORD's text becomes a label |
 | `data/cord/train_split.json` | `0c517a2` | which 304 receipts: those marked `holdout` |
 
 The model weights load from the default branch of `onnx-community/GLM-OCR-ONNX`. It was last seen at `aea46198`. If it has moved before the
@@ -121,19 +135,18 @@ run, stop. It is checked again after the last receipt. If it moved during the ru
 
 ## What the number can and can't show
 
-- **It can show** whether the gap to the cloud model holds for the current parser on unread receipts from CORD.
+- **It can show** how far the frozen parser is behind the cloud model on unread receipts from CORD.
 - **It can't show that anything generalises beyond CORD.** These are training-split receipts from the same collection, and often the same shops, as
   those the parser was built from.
-- **It won't give the current parser its first held-out score. The 300 already did: 94.1% (92.6 to 95.4).** The commits show the order on 2026-12-26: the
+- **It gives the frozen parser its first held-out score.** The previous parser's was on the 300: 94.1% (92.6 to 95.4). The commits show the order on 2026-12-26: the
   parser was last changed at 15:44 (`bdf9704`), the 300 were split off at 20:33 (`7163007`), and their score was committed at 21:00 (`25ba1ee`), before any was looked
   at. The parser, page and runner are the same files in all three. [CORD_TRAIN_PLAN.md](CORD_TRAIN_PLAN.md) called the 300 a development part and said the score "isn't a held-out result".
-  That was too cautious for this parser, and right for any later one, because their errors have now been read. Two caveats go with the 94.1% wherever it is quoted:
+  That was too cautious for that parser, and right for the frozen one, which was changed because of their errors. Two caveats go with the 94.1% wherever it is quoted:
   - the parser is fitted to CORD, though it never saw these receipts: its fixes came from the errors of CORD's held-out receipts;
   - these are training-split receipts, so GLM-OCR may have been trained on them, and so may the cloud models.
-- **It can't show whether the fixes overfit the 300**, because they were never fitted to them. The 300 and the 304 are two random parts of one
-  pool, so on-device should land near 94.1% again. A similar score means the first one wasn't luck, and nothing more.
-- **What the fixes could have overfit** is the 100 development receipts, the errors of the 94 held-out ones and SROIE's development receipts. This run
-  tests that only as far as the 304 differ from those.
+- **It can show whether the fixes overfit the 300.** The 300 and the 304 are two random parts of one pool. The frozen parser gets 95.3% of the 300 right, a development number, so a clearly lower score here would mean the fixes
+  were partly fitted to those receipts.
+- **The parser was also fitted to** the 100 development receipts, the errors of the 94 held-out ones and SROIE's development receipts. This run tests that only as far as the 304 differ from those.
 - **Either model may have been trained on these receipts.** The first plan kept training receipts out of its headline for this reason. It can't be
   checked, and could move the gap either way.
 
@@ -141,9 +154,8 @@ run, stop. It is checked again after the last receipt. If it moved during the ru
 
 | Row | Role | How it runs |
 | --- | --- | --- |
-| On-device, current parser | primary | `canvas1` in `eval/ondevice.html`: one reading per receipt, on the RTX 4060. The page's fields come from its first reading, which this reproduces |
+| On-device, frozen parser | primary | `canvas1` in `eval/ondevice.html`: one reading per receipt, on the RTX 4060. The page's fields come from its first reading, which this reproduces |
 | Gemini, image and schema, answering as JSON | primary | `eval/cloud.mjs`, original images, frozen prompt, temperature 0 |
-| Gemini transcript, read by our parser | secondary | the same run, after every JSON answer is in |
 | The parser at the first held-out run (`2ff0847`) | secondary | on the same on-device transcripts, cut to its 512-token limit |
 | All blank | floor | |
 
@@ -160,7 +172,7 @@ run, stop. It is checked again after the last receipt. If it moved during the ru
    304. Only the `model` line of `eval/cloud-config.json` changes, committed with its new blob before any receipt is opened, and the new gap is not compared with
    the 4.9. If there is no such model, stop.
 
-Nothing is paid for. The free limit was 500 requests a day on 2026-12-25 and the two cloud rows need 608, so they take two days. It is read again before the run.
+Nothing is paid for. The one cloud row needs 304 requests, plus retries: step 1 took 324 for 300 receipts. The free limit was 500 a day and 15 a minute on 2026-12-25, so it fits in one day. It is read again before the run.
 
 ## What is measured
 
@@ -170,8 +182,7 @@ comes from 10,000 resamples of whole receipts, the same receipts drawn for both 
 Secondary, and none of it changes the verdict:
 - each system's accuracy with its interval, and each field apart;
 - the error categories;
-- the current parser against the earlier one, with fields fixed and broken;
-- the Gemini transcript row;
+- the frozen parser against the earlier one, with fields fixed and broken;
 - wrong fields caught by reviewing the least trusted 20% of receipts, against random.
 
 **Labels are CORD's own, unchecked.** A check of 500 development fields found 3 wrong. A field on which the two systems give the same answer adds nothing to the
@@ -214,6 +225,7 @@ This tooling doesn't exist yet. It is built and tested on the 300 receipts alrea
    existing `report` with the rows above. It must refuse to score unless every row has exactly these 304 ids once,
    counting the failures listed under "The run".
 3. **The earlier parser's limit.** Its transcripts are cut to 512 tokens, with a check that none is longer. This was forgotten in the first score of the 300.
+4. **The Gemini run.** `eval/gemini-train-dev.mjs` has the pace (one request every 4.5 seconds), the cap (450 in any 24 hours) and the three-failure rule, but is written for the 300. It needs pointing at the 304, with nothing else changed.
 
 Then, still before opening: the full test suite passes, the frozen files match, the tooling's own blobs are added to the table above, the weights haven't moved, the model list is committed, and the browser reports the
 NVIDIA adapter on a receipt from the 300. It once ran on the AMD graphics by mistake.
@@ -224,10 +236,17 @@ NVIDIA adapter on a receipt from the 300. It once ran on the AMD graphics by mis
 2. An answer that can't be read counts as five blanks. Only a failed request or an engine failure is sent again.
    After three failures on separate starts of the runner, the receipt counts as five blanks for that system. It is listed in the report and never left out.
 3. Nothing is scored until all rows are complete. There is no interim look.
-4. The cloud runs have seven days from their first request. If the Gemini transcript row isn't complete by then, it is dropped and reported as dropped. If the JSON row isn't,
+4. The cloud run has seven days from its first request. If it isn't complete by then,
    there is no verdict, and that is published.
 5. The score is committed before any receipt, transcript or error is read.
 6. If any other check fails, stop and report. Don't fix and rerun.
 7. Afterwards the 304 are spent. The parser isn't changed and scored on them again.
 
 `data/cord/holdout/` is not used, and no earlier held-out run is rescored.
+
+**How the run splits if something stops it.** Both runners save each answer as it arrives, and a restart skips the receipts already saved, so any stop costs at most the receipt in progress.
+
+| | Requests or readings | Time, if nothing stops | If it stops |
+| --- | --- | --- | --- |
+| The page | 304 readings | about 25 minutes, from the 300 | after a sleep or a crash, the page is opened again and goes on. The laptop has to be awake and plugged in, with the browser on the NVIDIA chip |
+| Gemini | 304 requests plus retries | about 25 minutes at one every 4.5 seconds | at the daily limit or the 450 cap it stops, and goes on when the limit allows. It doesn't need the graphics chip, so the two can be run apart |

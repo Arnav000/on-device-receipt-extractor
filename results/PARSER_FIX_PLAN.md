@@ -81,4 +81,12 @@ these errors, so it flatters the parser and must not be set beside the 94.1% or 
 **What can still go wrong.** An unread line that is 10% of the rest of the bill and isn't tax, such as a delivery fee, is read as tax with full confidence. Reading an amount also clears the doubt it cast on blank fields: the blanks still wrong on
 `cord-train-0077` (subtotal) and in one older reading of `cord-test-0027` (cash) are no longer flagged. The confidence rule's code wasn't changed.
 
-**The parser to freeze is blob `241cb2c` of `src/record.js`, commit `27ecc70`.** It has no held-out score. Testing it on the 304 needs [CORD_FINAL_PLAN.md](CORD_FINAL_PLAN.md) amended and committed first, and Arnav's yes.
+## Frozen, 2026-12-29
+
+**The parser is frozen at commit `27ecc70`, blob `241cb2c` of `src/record.js`.** No parser change follows, and GLM-OCR stays as the reading model. It has no held-out score. [CORD_FINAL_PLAN.md](CORD_FINAL_PLAN.md) says how it would be tested on the 304, which needs a separate yes from Arnav.
+
+**A correction to the breakdown, made after the freeze: one of the 57 parser errors was the model's.** On `cord-train-0322` the amounts are printed slightly higher than their labels, and the model wrote the total's amount on the line above `Total.` instead of beside it. That makes 56 the parser's and 12
+the model's, and 35 and 12 among the 70 left. The tables above and `error-causes.tsv` keep the first sorting.
+
+- **How it was checked.** Reading order can only matter where the label and its amount came out on different lines, or where a fix depends on which line comes first. Those receipts were compared with their images: `0030`, `0257`, `0284`, `0297`, `0322`, `0392` and `0750`. Apart from `0322`, the transcript follows the print.
+- **The model shares the blame in another way**: it misread some of the labels the parser then didn't know. Five were confirmed on the images: `PB1` as `P01` and `ITEMS :1` as `ITEMS-1` (`0734`), `PB1` as `PG1` (`0754`), `PPN` as `FPN` (`0077`) and `Kembalian` as `Sembilan` (`0544`). Others, such as `SUBTITI`, look the same but weren't checked.
