@@ -13,7 +13,10 @@ The gap is 4.9 points (1.3 to 8.1).
 - **It is wider than the limit set in advance.** The [plan](HOLDOUT_PLAN.md) judged by the measured gap, and called 2.0 points or less close enough.
 - **Its true size is uncertain.** The interval also contains 2.0, so 94 receipts can't settle which side of that limit the true gap is on.
 - **The two saw different images.** The cloud model got the original photos. The page shrinks them to about 0.5 megapixels to run
-  on a laptop. That is part of what running on-device costs.
+  on a laptop. **This was tested on-device, and shrinking made no measurable difference.** On the 100 development receipts, a sharper
+  resize (exact bicubic, same size) moved accuracy by +0.2 points (−0.4 to 0.8), and images up to 2 megapixels by 0.0 (−1.2 to 1.0).
+  That test has limits: the parser was tuned on those receipts, the page was level with the cloud model on them, and the largest photos were still
+  shrunk. See "The resize" in [NOTES.md](NOTES.md).
 - **The cloud model was a free budget one**, Gemini 3.5 Flash Lite. A stronger model would probably lead by more, but no
   such model was run as a fair comparison.
 - **What privacy is worth was not measured.** That is a judgement for whoever owns the receipts. This gives only its price in accuracy.
@@ -86,6 +89,7 @@ receipts.** This is what is known:
 
 Measuring the current page properly needs unread receipts with all five fields labelled and the cloud model run on
 them too. 304 CORD training receipts are still unread. They could test this parser on similar receipts, but not on a new kind.
+[CORD_FINAL_PLAN.md](CORD_FINAL_PLAN.md) fixes how that test would be run. It has not been run.
 
 ## Does the page know when it is wrong?
 
@@ -162,7 +166,7 @@ does better or worse. Chrome's built-in model, the page's other route, has never
 
 | File | What it holds |
 | --- | --- |
-| [HOLDOUT_PLAN.md](HOLDOUT_PLAN.md), [SROIE_PLAN.md](SROIE_PLAN.md), [CORD_TRAIN_PLAN.md](CORD_TRAIN_PLAN.md) | what was fixed before each run |
+| [HOLDOUT_PLAN.md](HOLDOUT_PLAN.md), [SROIE_PLAN.md](SROIE_PLAN.md), [CORD_TRAIN_PLAN.md](CORD_TRAIN_PLAN.md), [CORD_FINAL_PLAN.md](CORD_FINAL_PLAN.md) | what was fixed before each run; the last has not been run |
 | [NOTES.md](NOTES.md) | the working notes that used to be this file: every development run, the parser changes, the causes of the SROIE misses |
 | `holdout-ondevice/`, `holdout-gemini/`, `holdout-second-model/` | saved answers and scores for the CORD held-out run (`2ff0847`) |
 | `sroie-holdout/` | the SROIE held-out run (`58e640c`, parser `bdf9704`) |
