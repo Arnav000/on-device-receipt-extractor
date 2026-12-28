@@ -1,0 +1,59 @@
+### CORD training receipts, held out from the current parser: 300 receipts, 1500 fields
+
+Confidence for transcript rows: committed.
+
+Accuracy in percent with a 95% interval from 10000 bootstrap resamples of receipts (all five fields of a receipt move together).
+
+"Misattributed" and "not found in any transcript" look in every transcript of the receipt from these rows: on-device. Scoring other rows together can move a field between those two.
+
+| Row | All fields | subtotal | tax | total | cash | change | Invented, of fields not printed | Blank, of fields printed | Unusable answers |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| on-device | 94.1 [92.6, 95.4] | 92.3 [89.0, 95.0] | 95.3 [92.7, 97.7] | 89.3 [85.7, 92.7] | 96.3 [94.0, 98.3] | 97.0 [95.0, 98.7] | 2.5 [1.3, 3.9] | 5.7 [4.1, 7.3] | 3 |
+| gemini-json | 95.7 [94.3, 96.9] | 92.0 [89.0, 95.0] | 97.3 [95.3, 99.0] | 93.0 [90.0, 95.7] | 97.3 [95.3, 99.0] | 98.7 [97.3, 99.7] | 2.5 [1.3, 3.9] | 3.2 [2.2, 4.4] | 0 |
+| earlier parser | 91.7 [90.0, 93.3] | 92.0 [88.7, 95.0] | 93.0 [90.0, 95.7] | 84.7 [80.3, 88.7] | 94.3 [91.7, 96.7] | 94.3 [91.7, 96.7] | 2.5 [1.3, 3.9] | 8.6 [6.6, 10.7] | 0 |
+| all blank (floor) | 34.0 [31.7, 36.3] | 33.7 [28.3, 39.0] | 56.7 [51.0, 62.3] | 2.7 [1.0, 4.7] | 37.7 [32.0, 43.3] | 39.3 [33.7, 45.0] | 0.0 [0.0, 0.0] | 100.0 [100.0, 100.0] | 0 |
+
+Wrong fields by category (first that fits; every wrong field has exactly one):
+
+| Category | on-device | gemini-json | earlier parser | all blank (floor) |
+| --- | --- | --- | --- | --- |
+| unusable answer | 3 | 0 | 0 | 0 |
+| invented value: zero | 1 | 1 | 1 | 0 |
+| invented value: misattributed | 12 | 12 | 12 | 0 |
+| invented value: not found in any transcript | 0 | 0 | 0 | 0 |
+| missed label | 35 | 0 | 0 | 0 |
+| missed label or item line (ambiguous) | 13 | 0 | 0 | 0 |
+| never transcribed | 5 | 0 | 0 | 0 |
+| blank, no transcript | 0 | 32 | 85 | 990 |
+| copied value | 5 | 2 | 5 | 0 |
+| wrong value | 15 | 18 | 22 | 0 |
+| **all wrong fields** | 89 | 65 | 125 | 990 |
+
+Where each wrong amount (not a blank) could have come from:
+
+| Trace | on-device | gemini-json | earlier parser | all blank (floor) |
+| --- | --- | --- | --- | --- |
+| zero | 1 | 1 | 1 | 0 |
+| another field's amount | 12 | 12 | 12 | 0 |
+| on a line of a transcript | 20 | 7 | 26 | 0 |
+| in no transcript | 0 | 13 | 1 | 0 |
+
+Review curve, on-device: 74 of 300 receipts flagged; 45 of 89 wrong fields and 119 of 1411 right fields flagged.
+
+| Review share | Receipts reviewed | Accuracy on the rest | Wrong fields reviewed (expected) | Random review: wrong fields reviewed | |
+| --- | --- | --- | --- | --- | --- |
+| 0% | 0 | 94.1 [92.6, 95.4] | 0.0 | 0.0 |  |
+| 5% | 15 | 94.9 [93.5, 96.3] | 16.7 | 4.5 |  |
+| 10% | 30 | 95.9 [94.5, 97.1] | 33.9 | 8.9 |  |
+| 20% | 60 | 97.1 [95.9, 98.2] | 54.6 | 17.8 |  |
+| 50% | 150 | 97.8 [96.8, 98.7] | 72.4 | 44.5 | random selection, not measurement |
+
+ECE 0.070 [0.054, 0.087]. Reliability: [0.0, 0.1): 15 fields, mean confidence 0.00, accuracy 0.800; [0.2, 0.3): 66 fields, mean confidence 0.25, accuracy 0.697; [0.5, 0.6): 83 fields, mean confidence 0.50, accuracy 0.735; [0.9, 1.0): 1336 fields, mean confidence 1.00, accuracy 0.967.
+
+Gap, gemini-json minus on-device, at no review: 1.6 points [0.2, 3.0], paired bootstrap.
+
+Gap, gemini-json minus earlier parser, at no review: 4.0 points [2.3, 5.7], paired bootstrap.
+
+Verdict on the first gap: **unsettled** (unrounded interval 0.198333333 to 3).
+
+Requests sent: 324. Unanswered receipts, scored as five blanks: none.
