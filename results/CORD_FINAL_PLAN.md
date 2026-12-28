@@ -9,7 +9,7 @@ Written on 2026-12-28.
 | Step | Receipts | State |
 | --- | --- | --- |
 | **1. The gap on the 300 held-out receipts already read** | the 300 training receipts scored on-device at `25ba1ee` | **run on 2026-12-28: 1.6 points (0.2 to 3.0), unsettled.** Its plan was committed (`c7613c4`) before any cloud request |
-| **2. The sealed test** | 304 more training receipts, unread | **not run.** Opening the 304 needs a separate yes from Arnav, and the tooling below built first |
+| **2. The sealed test** | 304 more training receipts, unread | **not run.** The tooling is built. Opening the 304 needs a separate yes from Arnav |
 
 None of the 304 has been read by a model, scored or looked at. An earlier script loaded them to compare image hashes and printed prices, to remove
 duplicates, and printed only counts ([CORD_TRAIN_PLAN.md](CORD_TRAIN_PLAN.md)). Step 1 doesn't touch them. Everything after step 1 describes the sealed test,
@@ -83,8 +83,14 @@ Tooling: `eval/gemini-train-dev.mjs`, tested in `test/gemini-train-dev.test.mjs`
 | Step 1's three conditions for spending the 304 no longer decide it | they asked whether more receipts would settle the previous parser's gap. The two sets can't be pooled for a new parser |
 | The labels of the 304 will drop one printed decimal, as `9,817.8` to 9,817, and `data/prepare_cord.py` (`3625e77`) joins the frozen files | the decimal fix was made to the label script too. The 300's labels were written before it, and two of them have the old fault |
 | Tooling: the Gemini runner needs pointing at the 304 | missing from the first list |
+| The tooling is built, at `33fe7c8`, and joins the frozen files | the plan asked for it before any receipt is opened |
 
 **Not changed:** the decision rule and its 2.0 limit, what counts as an unanswered receipt, the seven days and what a stalled run means, the cloud model and prompt, the reading model (GLM-OCR), the image size, the scoring, and which receipts.
+
+**The two sets don't have the same labels.** The 300 were labelled before the decimal fix and scored on those labels, and the 304 will be labelled after it. Written again today, the 300 differ in two tax labels of 1,500 fields.
+That is at most 0.13 points, but the two results are still not on the same footing, and the write-up says so wherever they stand side by side.
+
+**What decides using the 304 now:** Arnav's yes, given to get a first held-out score for this parser. It isn't given because a clear verdict is likely. "Unsettled" is still the likeliest one.
 
 ## Read this first: what the sealed test can buy
 
@@ -113,7 +119,7 @@ the frozen parser, on CORD receipts nobody has read?**
 
 ## What is frozen
 
-**The commit scored is `27ecc70`**, which covers the parser, the page, the runners and the split. From this plan's commit
+**The commit scored is `27ecc70`**, which covers the parser, the page, the runners and the split. The tooling came later, at `33fe7c8`. From this plan's commit
 until the score is committed, these files don't change. The run starts only if `git hash-object <file>` on the working copy and
 `git rev-parse HEAD:<file>` both begin with these values:
 
@@ -129,6 +135,9 @@ until the score is committed, these files don't change. The run starts only if `
 | `eval/score.mjs`, `eval/metrics.mjs` | `724716b`, `6f25608` | the scoring |
 | `data/prepare_cord.py` | `3625e77` | how CORD's text becomes a label |
 | `data/cord/train_split.json` | `0c517a2` | which 304 receipts: those marked `holdout` |
+| `eval/sealed-test.mjs`, `eval/gemini-train-dev.mjs` | `c4e0360`, `8334902` | the test's checks and score, and the pace, cap and three-failure rule. Added at `33fe7c8` |
+| `eval/cut512.html` | `e89016f` | the earlier parser's token limit. Added at `33fe7c8` |
+| `data/split_cord_train.py` | `0951160` | writing the 304 to disk. Changed at `33fe7c8` |
 
 The model weights load from the default branch of `onnx-community/GLM-OCR-ONNX`. It was last seen at `aea46198`. If it has moved before the
 run, stop. It is checked again after the last receipt. If it moved during the run, there is no verdict, and that is published.
@@ -216,7 +225,7 @@ the parser and the labelling all differ. The gain from the parser is read only f
 
 ## Before any receipt is opened
 
-This tooling doesn't exist yet. It is built and tested on the 300 receipts already read, then committed, and its commit is added here:
+**Built on 2026-12-29, at `33fe7c8`**, without opening any of the 304. What was asked for:
 
 1. **Writing the 304 to disk.** `data/split_cord_train.py` writes only the first 300. The new option must reproduce `train_split.json` byte for byte
    or stop, and print counts only. The folder is `data/cord/spare-holdout/`, because `eval/guard.mjs` already refuses that name without `--holdout`. It would not
@@ -227,7 +236,26 @@ This tooling doesn't exist yet. It is built and tested on the 300 receipts alrea
 3. **The earlier parser's limit.** Its transcripts are cut to 512 tokens, with a check that none is longer. This was forgotten in the first score of the 300.
 4. **The Gemini run.** `eval/gemini-train-dev.mjs` has the pace (one request every 4.5 seconds), the cap (450 in any 24 hours) and the three-failure rule, but is written for the 300. It needs pointing at the 304, with nothing else changed.
 
-Then, still before opening: the full test suite passes, the frozen files match, the tooling's own blobs are added to the table above, the weights haven't moved, the model list is committed, and the browser reports the
+**How it was tried**, with no model run and no cloud request:
+
+| Piece | Tried on | Not tried |
+| --- | --- | --- |
+| `data/split_cord_train.py --write-holdout` | made-up receipts (`test/test_split_cord_train.py`), and its writing step on the 300: the same images, and the same labels but for the two taxes above | working the split out again from CORD itself, because that loads the 304. If it doesn't match, nothing is written |
+| `eval/sealed-test.mjs score` | the 300 (the same 95.3%, 95.7% and 0.3 as before), and made-up answers under the 304's names in a separate copy of the repository | |
+| `eval/cut512.html` | the 300: identical to the cut saved before | |
+| `eval/sealed-test.mjs gemini` | its runner on the 300 with a stand-in for the API, one failed request included | real requests to the API, last made on 2026-12-28 |
+| `eval/sealed-test.mjs record` | only that the weights are still at `aea46198` | the command itself, which reads the API's model list |
+
+**The commands, in order:**
+
+1. `node eval/sealed-test.mjs record sealed before --holdout`, then commit what it saved. It opens nothing. It stops if the weights have moved, and if it prints that the model is missing, stop there
+2. `python data/split_cord_train.py --write-holdout`, then `node eval/sealed-test.mjs check sealed --holdout`
+3. `node eval/serve.mjs --holdout`, then open `/eval/ondevice.html?dir=data/cord/spare-holdout&out=cord-sealed&rows=canvas1`. After an engine failure: `node eval/sealed-test.mjs page-failed sealed <id> --holdout`, and open the page again
+4. `node eval/sealed-test.mjs gemini sealed --holdout`, which can run at the same time as the page
+5. open `/eval/cut512.html?from=cord-sealed&out=cord-sealed`
+6. `node eval/sealed-test.mjs record sealed after --holdout`, then `node eval/sealed-test.mjs score sealed --holdout`, and commit the score before anything is read
+
+Then, still before opening: the full test suite passes, the frozen files match, the weights haven't moved, the model list is committed, and the browser reports the
 NVIDIA adapter on a receipt from the 300. It once ran on the AMD graphics by mistake.
 
 ## The run
