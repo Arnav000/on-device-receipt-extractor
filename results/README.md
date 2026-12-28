@@ -15,6 +15,7 @@ the parser being tested, both have intervals that contain it:
 
 - **The current page trails the cloud model.** Its interval excludes zero, narrowly.
 - **Whether it trails by more than 2.0 points isn't known.** The measured gap is under the limit, but the interval runs up to 3.0.
+- **Checking the labels doesn't change that.** With the wrong ones corrected, the gap is 1.9 points (0.4 to 3.3), still unsettled. It was worked out after the fact and doesn't replace the 1.6.
 - **1.6 against 4.9 isn't the parser's gain.** The receipts and labels differ too, and the cloud model itself scored lower on the 300. On the same 300, the earlier parser's
   gap is 4.0 (2.3 to 5.7), so the parser changes took off 2.4 points (1.5 to 3.5).
 - **The rule behind "unsettled" was written after the 94-receipt run and before the 300-receipt one.** The first [plan](HOLDOUT_PLAN.md) went by the measured gap alone. By that
@@ -94,7 +95,7 @@ choosing between several totals, tax labels and decimals, a longer transcript li
 - **That gain is partly built in.** At least 18 of the 39 fixes are three labels (`TL`, `CG`, `Bayar`) learned from the held-out
   receipts' errors, and these receipts often come from the same kinds of till.
 - **It can't be added to 93.2%.** The old parser scored lower on these 300 than on the held-out 94, so they are different tests. Their labels are
-  CORD's own and mostly unchecked; one was found to be wrong.
+  CORD's own. One was found to be wrong earlier, and a later check found 3 more among the 278 it covered; see "The gap for the current page".
 - **On these 300 it trails the cloud model by 1.6 points (0.2 to 3.0).** See "The gap for the current page".
 - **On SROIE the current parser has been scored on held-out receipts, for totals only:** 76.4% to the exact amount, or 82.8% (76.3 to 88.8) in
   whole units, as the page displays them. In whole units the old parser gets 56.8% on the same transcripts.
@@ -112,8 +113,14 @@ before the first request. 1,500 fields:
 | Leaving every field blank | 34.0 (31.7 to 36.3) | 990 | |
 
 - **The gap rests on 76 fields**: 50 that only the page got wrong and 26 that only Gemini did. The largest difference is on the total, 17 against 6.
-- **On 37 fields both gave the same answer and the label disagrees.** Some may be wrong labels, others mistakes both made. The labels are CORD's own and weren't checked here. These 37
-  lower both scores and don't affect the gap. A wrong label among the 76 would.
+- **On 37 fields both gave the same answer and the label disagrees.** At least one is a wrong label, found earlier. The rest weren't part of the check below and may be wrong labels or mistakes both made. They
+  lower both scores and don't affect the gap.
+- **The labels behind the gap were checked against the images**, by rules committed first, with both systems' answers hidden throughout and the labels hidden on the first reading ([LABEL_CHECK_PLAN.md](LABEL_CHECK_PLAN.md)). Of the 76, 2 labels were wrong
+  (2.6%, 0.3 to 9.2) and 5 couldn't be told. In a random 200 where both systems matched the label, none was wrong (0 to 1.8%) and 5 couldn't be told. **The corrected gap is 1.9 points (0.4 to 3.3)**, also counting one wrong label where the
+  two gave different wrong answers. On the first readings alone, before
+  a second look moved two labels from wrong to can't tell, it is 2.1 (0.7 to 3.5). The judge was an AI assistant that also worked on this parser, not a person.
+- **The check found a fault in the page: an amount printed with one decimal is read ten times too high**, such as 98,178 for `9,817.8`. The script that prepared the labels had the same fault, so the page was scored right on both cases found.
+  It hasn't been fixed.
 - **The on-device readings are the ones saved on 2026-12-26**, from one laptop's RTX 4060, not a fresh run.
 - **Gemini answered all 300.** 24 requests failed with a server error and were sent again.
 
@@ -195,10 +202,11 @@ does better or worse. Chrome's built-in model, the page's other route, has never
 | File | What it holds |
 | --- | --- |
 | [HOLDOUT_PLAN.md](HOLDOUT_PLAN.md), [SROIE_PLAN.md](SROIE_PLAN.md), [CORD_TRAIN_PLAN.md](CORD_TRAIN_PLAN.md), [CORD_FINAL_PLAN.md](CORD_FINAL_PLAN.md) | what was fixed before each run; step 2 of the last has not been run |
+| [LABEL_CHECK_PLAN.md](LABEL_CHECK_PLAN.md) | the rules and result of the label check on the 300 |
 | [NOTES.md](NOTES.md) | the working notes that used to be this file: every development run, the parser changes, the causes of the SROIE misses. They and CORD_TRAIN_PLAN.md still call the 300 training receipts a development set |
 | `holdout-ondevice/`, `holdout-gemini/`, `holdout-second-model/` | saved answers and scores for the CORD held-out run (`2ff0847`) |
 | `sroie-holdout/` | the SROIE held-out run (`58e640c`, parser `bdf9704`) |
-| `cord-train-dev/` | the 300 CORD training receipts (`a501368`), and Gemini's answers and the gap on them (`80eabc4`, in `gemini/`) |
+| `cord-train-dev/` | the 300 CORD training receipts (`a501368`), and Gemini's answers and the gap on them (`80eabc4`, in `gemini/`), and the label check (`label-check/`) |
 
 Section names that the plans and code comments cite in `results/README.md` are now in NOTES.md.
 

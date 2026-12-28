@@ -1,6 +1,6 @@
 # Label check on the 300 receipts: how each field is judged
 
-Written on 2026-12-28 and committed before any image was opened for this check.
+Written on 2026-12-28 and committed (`afd4dee`) before any image was opened for this check. The result is at the end, added afterwards.
 
 The 1.6-point gap (0.2 to 3.0) rests on 76 fields where one system matched CORD's label and the other didn't. CORD's labels were never checked on these receipts.
 This check asks how many of those labels are wrong, and what the gap would be with them corrected. **The corrected gap is reported beside the 1.6 and never replaces it.** The
@@ -60,3 +60,36 @@ noted. The label then stands in the corrected gap. The gap is also given with ev
 3. What the decision rule would say of the corrected gap, marked as after the fact.
 
 No sealed receipt is opened, no reading model is run, and the parser isn't changed.
+
+## Result, added after the check
+
+**The corrected gap is 1.9 points (0.4 to 3.3), beside the measured 1.6 (0.2 to 3.0). Both are unsettled.** The first readings were committed as `cb967d6` and the second look as
+`02e7fa8`, both before unblinding. Every judgement is in [`label-check/result.json`](cord-train-dev/label-check/result.json).
+
+| Group | Fields | Label right | Label wrong | Cannot tell |
+| --- | --- | --- | --- | --- |
+| Only on-device differs from the label | 50 | 47 | 0 | 3 |
+| Only Gemini differs from the label | 26 | 22 | 2 | 2 |
+| **The 76 together** | 76 | 69 | **2: 2.6% (0.3 to 9.2)** | 5 |
+| Both match, random sample | 200 | 195 | **0: 0.0% (0.0 to 1.8)** | 5 |
+| Both differ, different answers | 2 | 1 | 1 | 0 |
+
+The rates have exact binomial intervals, which treat fields as independent. They overlap, so this doesn't show that the disputed labels are worse than ordinary ones.
+
+- **Both wrong labels among the 76 had counted for the page.** They are taxes printed with one decimal, `9,817.8` and `4,954.1`, labelled 98,178 and 49,541. The script that turned CORD's
+  text into our labels only drops two-digit decimals, and so does the page's parser. The page made the same mistake as the label and was scored right. CORD's own text was probably right, but it wasn't opened to confirm that.
+- **The page therefore reads an amount with one decimal ten times too high.** The parser was left as it is.
+- **Gemini gains one of the two.** It answered 4,954 for one and left the other blank.
+- **The third wrong label** is `10.000%`, a tax rate labelled as the amount 10,000. The tax is 546. Gemini gave that and the page left it blank. The 76 alone, without this field, give 1.8 (0.4 to 3.2).
+- **The five that can't be told, of the 76:** three where only the page differs (a total labelled `HOLD`/`BFWD`, a total labelled `PAID`, and cash on an unpaid bill showing `Payment 0`), and two where only Gemini does (a
+  category total that may be a subtotal, and a payment line under a blurred one). Settled for the page wherever possible, the gap is 1.5 (0.1 to 2.8). Settled for Gemini, 2.1 (0.7 to 3.5). Both are unsettled too.
+- **The second look lowered the count.** The first pass disagreed with 4 of the 76 labels (5.3%, 1.5 to 12.9), not 2. The second look moved two of them, both matching Gemini's answer, to "cannot tell": cash on `cord-train-0476` and the subtotal on
+  `cord-train-0757`. On the first readings alone the gap is 2.1 (0.7 to 3.5): still unsettled, but the measured gap is then just over the 2.0 limit.
+- **One of those five is a close call.** The total on receipt `cord-train-0465` was committed as "cannot tell", because it is labelled only `HOLD` and `BFWD`. The judge's working notes also have it as 56,760, which is the label.
+  The committed judgement stands. Reading it as 56,760 would make it four that can't be told and leave the corrected gap at 1.9.
+- **The five in the sample** are lines blurred in the image, which may hide a tax or a subtotal. Both systems and the label leave them blank.
+
+With the three labels corrected, the page gets 93.9% and Gemini 95.8%. Those two figures leave out any label error the systems share, and the 37 fields on which both gave the same answer against the label weren't part of this check.
+
+**More limits.** The opening says CORD's labels were never checked on these receipts. That was too strong: [NOTES.md](NOTES.md) records an earlier check of some fields, which found one wrong label, a total on `cord-train-0153` that is among the 37. The first pass was also quick,
+about three minutes for 190 receipts, mostly from reduced images, three to a sheet. Only the 5 disagreements and a few unclear lines were looked at again enlarged. A label that is wrong in a way the judge misread identically would be missed.

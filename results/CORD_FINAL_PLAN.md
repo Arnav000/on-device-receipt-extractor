@@ -63,7 +63,7 @@ The labels aren't rechecked in this step.
 its version were the first run's, before and after. All 300 were answered, with 324 requests.
 
 **By the three conditions above, the 304 should stay sealed.** The first holds. The second doesn't: the half-width is 1.4, so the gap had to be more than about 1.0
-from 2.0, and it is 0.4 away. If the 304 repeated this gap, both sets together would give about 0.6 to 2.6, still unsettled. The third is Arnav's to say.
+from 2.0, and it is 0.4 away (0.1 with the [label check](LABEL_CHECK_PLAN.md)'s corrections). If the 304 repeated this gap, both sets together would give about 0.6 to 2.6, still unsettled. The third is Arnav's to say.
 
 Tooling: `eval/gemini-train-dev.mjs`, tested in `test/gemini-train-dev.test.mjs`. It calls the frozen `eval/cloud.mjs` and `eval/score.mjs` and changes neither.
 
