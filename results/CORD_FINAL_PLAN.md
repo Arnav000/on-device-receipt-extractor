@@ -2,7 +2,7 @@
 
 Written on 2026-12-28.
 
-**This plan is for the parser as it was then (`fce9c61`), called "the current parser" throughout.** The parser was fixed on 2026-12-29 ("The decimal fix" in [README.md](README.md)), so step 2 can't start as written. Testing the fixed parser needs this plan amended and committed first.
+**This plan is for the parser as it was then (`fce9c61`), called "the current parser" throughout.** The parser was changed on 2026-12-29 ("The decimal fix" and "Five more fixes" in [README.md](README.md)), so step 2 can't start as written. Testing the present parser needs this plan amended and committed first.
 
 **The 300 receipts of step 1 are development data from 2026-12-29 on.** The parser is being changed because of their errors ([PARSER_FIX_PLAN.md](PARSER_FIX_PLAN.md)), so no later score on them is a held-out one.
 

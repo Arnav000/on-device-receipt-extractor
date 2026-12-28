@@ -13,7 +13,7 @@ the parser being tested, both have intervals that contain it:
 | **previous** | 300 from CORD's training split | 94.1% (92.6 to 95.4) | 95.7% (94.3 to 96.9) | **1.6 (0.2 to 3.0)** | unsettled |
 | the earlier one, since replaced | 94 from CORD's test and validation splits | 93.2% (90.6 to 95.5) | 98.1% (95.3 to 99.8) | **4.9 (1.3 to 8.1)** | unsettled |
 
-- **The parser has been fixed once since these runs, and the fixed one has no held-out score.** The 94.1% and its gaps belong to the previous parser (`fce9c61`). See "The decimal fix".
+- **The parser has changed since these runs, and the present one has no held-out score.** The 94.1% and its gaps belong to the previous parser (`fce9c61`). See "The decimal fix" and "Five more fixes".
 - **On the 300, the page trailed the cloud model.** Its interval excludes zero, narrowly.
 - **Whether it trails by more than 2.0 points isn't known.** The measured gap is under the limit, but the interval runs up to 3.0.
 - **A label check moves the gap to 2.1 points (0.7 to 3.5) or 1.9 (0.4 to 3.3), one just over the 2.0 limit and one just under.** The 2.1 corrects the labels by the first readings of the images. The 1.9 does so after a second look, which moved two labels from "wrong" to "cannot tell".
@@ -132,7 +132,7 @@ before the first request. 1,500 fields:
 - **The on-device readings are the ones saved on 2026-12-26**, from one laptop's RTX 4060, not a fresh run.
 - **Gemini answered all 300.** 24 requests failed with a server error and were sent again.
 
-304 more CORD training receipts are still unread. The plan's step 2 says how the previous parser would be tested on them. That has not been run, and the plan would have to be amended first to test the fixed one.
+304 more CORD training receipts are still unread. The plan's step 2 says how the previous parser would be tested on them. That has not been run, and the plan would have to be amended first to test the present one.
 
 ### The decimal fix
 
@@ -142,6 +142,16 @@ On 2026-12-29 the parser and the label script were changed to drop one printed d
 - **Side effects were checked on receipts already read, which is not a score.** The previous and fixed parsers read the same saved transcripts of 930 receipts, including the 300. Four fields changed, all from an amount printed or transcribed with one decimal: the two taxes, a SROIE total
   of `81.8` (818 before, 81 now), and a misread subtotal that is wrong either way. No confidence changed. The two spent holdouts were not reread.
 - **The committed labels were left alone**, so the published scores can be reproduced, from commit `43e1e31`. The fixed label script would change only those two of the 2,000 CORD labels on the 400 receipts prepared with it. Until they are updated, scoring marks the fixed parser wrong on both, although it reads them correctly.
+
+### Five more fixes
+
+Later on 2026-12-29 the parser was changed again, this time from its errors on the 300. **That makes the 300 development receipts: no later score on them is held out.** Five recurring causes were fixed, mostly by reading a line from what its amount must be when its label is unknown or misread.
+
+- **On the 300, 70 fields now differ from the label, down from 91**, with none broken. This only says the known errors were fixed. It isn't an accuracy, and can't be compared with the 94.1% or with Gemini.
+- **About a third of the 70 may be the label's fault, not the page's**: 23 fields.
+- **Only the 304 sealed receipts can score this parser.** They haven't been opened.
+
+The breakdown by cause, the rules, the side effects and what was left alone are in [PARSER_FIX_PLAN.md](PARSER_FIX_PLAN.md).
 
 ## Does the page know when it is wrong?
 
@@ -219,6 +229,7 @@ does better or worse. Chrome's built-in model, the page's other route, has never
 | File | What it holds |
 | --- | --- |
 | [HOLDOUT_PLAN.md](HOLDOUT_PLAN.md), [SROIE_PLAN.md](SROIE_PLAN.md), [CORD_TRAIN_PLAN.md](CORD_TRAIN_PLAN.md), [CORD_FINAL_PLAN.md](CORD_FINAL_PLAN.md) | what was fixed before each run; step 2 of the last has not been run |
+| [PARSER_FIX_PLAN.md](PARSER_FIX_PLAN.md) | the parser's remaining errors on the 300 by cause, and the five fixes made from them |
 | [LABEL_CHECK_PLAN.md](LABEL_CHECK_PLAN.md) | the rules and result of the label check on the 300 |
 | [NOTES.md](NOTES.md) | the working notes that used to be this file: every development run, the parser changes, the causes of the SROIE misses. They and CORD_TRAIN_PLAN.md still call the 300 training receipts a development set |
 | `holdout-ondevice/`, `holdout-gemini/`, `holdout-second-model/` | saved answers and scores for the CORD held-out run (`2ff0847`) |

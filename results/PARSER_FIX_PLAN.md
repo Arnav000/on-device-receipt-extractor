@@ -55,3 +55,30 @@ Each field has one main cause, sorted by hand from the saved transcripts. Every 
 - **On 38 of the 91, Gemini gives the page's answer.**
 - **Causes 1 to 3 are read by arithmetic, not by adding labels**, because the labels differ by shop and are often misread. Nothing is computed into the record: the amount must be printed.
 - **The 10% in fix 1 is Indonesia's usual restaurant tax and VAT rate.** It is a fact about that country in this period, not about receipts. A 10% service charge would look the same, so lines that name one are excluded.
+
+## Result
+
+**All five fixes were kept. The parser now differs from the label on 70 of the 1,500 fields, down from 91: 21 repaired, none broken.** That is 95.3% on these receipts, **a development number and not a result**. The rules were written from
+these errors, so it flatters the parser and must not be set beside the 94.1% or Gemini's 95.7%.
+
+| Fix | Repaired on the 300 | Elsewhere | Not repaired, of its cause |
+| --- | --- | --- | --- |
+| 1. A tax line read by its 10% (`6a5bba0`) | 7: six of the ten, and `0030` | 2 on CORD's first development receipts | 4 |
+| 2. A total read by the sum of the bill (`9cf8267`) | 4, all from one shop | | 1 |
+| 3. A subtotal read by the sum of the bill (`5a2cea1`) | 3 | | 3 |
+| 4. A total above the subtotal gives way (`41de1b3`) | 3 | 1 on SROIE | 0 |
+| 5. `HARGA JUAL` is a subtotal (`55a5a31`) | 4 | | 0 |
+
+- **What is left, 70 fields:** 23 where the label may be wrong or follows another convention, 11 the model misread, and 36 the parser misses. No cause among the 36 that was left alone has both a general rule and three receipts.
+- **Side effects** were checked after each fix on the saved transcripts of all 930 receipts already read. Together the changes repaired 24 fields, broke none that matched its label, and changed three others:
+  `0495`'s tax is now the 546 printed on it, where the label says 10,000; one SROIE total is wrong either way; and one SROIE service charge (`SRVC 5%`) is no longer taken for tax. SROIE labels only totals, so that last one was judged from its transcript.
+- **A wider version of fix 1 was tried and dropped.** Looking above the first label too would repair three more taxes, but it read an item on `cord-train-0717` as tax.
+- **Review.** One reviewer who hadn't written the changes found that the first version took a 10% service charge (`SC 5,000`), a discount or an e-wallet payment for tax, and let a line such as `TOTAL PCS 3` replace a correct total. None of the 930 receipts
+  showed a new error of this kind. The rules were tightened, with those cases as tests (`27ecc70`), and lost no repair. That last change was tested but not reviewed again.
+- **Three existing tests had an example changed**, because the parser now reads the amount each one used as unreadable. What they check is the same.
+- **The page itself** read nine of these receipts, one or more for each fix and one for the decimal fix, on the RTX 4060. All nine tables matched what the parser gives on the saved transcripts.
+
+**What can still go wrong.** An unread line that is 10% of the rest of the bill and isn't tax, such as a delivery fee, is read as tax with full confidence. Reading an amount also clears the doubt it cast on blank fields: the blanks still wrong on
+`cord-train-0077` (subtotal) and in one older reading of `cord-test-0027` (cash) are no longer flagged. The confidence rule's code wasn't changed.
+
+**The parser to freeze is blob `241cb2c` of `src/record.js`, commit `27ecc70`.** It has no held-out score. Testing it on the 304 needs [CORD_FINAL_PLAN.md](CORD_FINAL_PLAN.md) amended and committed first, and Arnav's yes.
