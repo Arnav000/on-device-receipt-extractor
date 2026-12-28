@@ -162,9 +162,9 @@ function readLabels(printed) {
 // rule 3), except that GRAND TOTAL outranks TOTAL (t13), and TOTAL outranks a NET TOTAL that is
 // not larger (v21). The outranked total is the amount before tax or charges, so it becomes the
 // subtotal unless the receipt printed one. A printed SUBTOTAL also replaces the sum of an
-// ITEMS:n line, which is taken before any discount. A total printed above the subtotal is of the items
-// or a count of them ("ITEMS TOTAL 127,000", "Total Menu 13"; cord-train-0284, 0297), so the next one
-// replaces it, unless the payment comes first.
+// ITEMS:n or HARGA JUAL line, which is taken before any discount. A total printed above the subtotal is of the items
+// or a count of them ("ITEMS TOTAL 127,000", "Total Menu 13"; cord-train-0284, 0297), so a later
+// one replaces it when the subtotal and the lines between come to it, within 1% for rounding.
 //
 // Card payments get no rule. On every development and test receipt that prints both, the card
 // amount equals the total, so repeating it says nothing against a total. t39 is a known miss:
@@ -187,7 +187,7 @@ export function readLines(text) {
   let usable = false;
   let totalRank = 0;
   let subtotalIsItems = false;
-  let totalIsAboveSubtotal = false;
+  let billAt = -1; // the line of a subtotal that has a total above it
   lines.forEach((line, i) => {
     let claims = readLabels(line);
     const next = lines[i + 1];
@@ -202,15 +202,17 @@ export function readLines(text) {
           record.subtotal ??= record.total;
           record.total = null;
         }
-        if (totalIsAboveSubtotal && rank >= totalRank && record.cash === null && record.change === null) record.total = null;
-        totalIsAboveSubtotal = false;
+        if (billAt !== -1) {
+          const bill = lines.slice(billAt + 1, i).reduce((sum, l) => sum + signedCents(l), cents(printed.subtotal));
+          if (Math.abs(bill - cents(token)) <= 0.01 * cents(token)) record.total = null;
+        }
         if (record.total === null) totalRank = rank;
       }
       if (field === "subtotal") {
         if (subtotalIsItems && /^SUB/i.test(label)) record.subtotal = null;
         if (record.subtotal === null) {
-          subtotalIsItems = /^ITEMS/i.test(label);
-          totalIsAboveSubtotal = record.total !== null;
+          subtotalIsItems = /^(ITEMS|HARGA)/i.test(label);
+          billAt = record.total === null ? -1 : i;
         }
       }
       if (record[field] !== null) continue;
@@ -263,8 +265,11 @@ function signedCents(line) {
   return off ? -cents(token) : cents(token);
 }
 
+// "1 x 2.10 2.10": a quantity, a unit price and an amount.
+const isItemLine = (line) => /\b(\d+|[A-Z]+)\s*[X@]\s*[\d.,]+\s+\d/i.test(line);
+
 // Lines that add to a bill and are not tax, or that pay it.
-const NOT_TAX = /SERV|SVC|LAYAN|BIAYA|CHARGE|CHG|DIS[CK]|ROUND|BULAT|\bTIPS?\b|DONA|VOUCHER|CARD|DEBIT|CREDIT|VISA|MASTER|QTY|ITEM/i;
+const NOT_TAX = /SERV|SVC|\bSRVC?\b|\bS\.?C\b|LAYAN|BIAYA|CHARGE|CHG|DIS[CK]|ROUND|BULAT|\bTIPS?\b|DONA|VOUCHER|CARD|DEBIT|CREDIT|VISA|MASTER|QTY|ITEM/i;
 
 // Reads a field whose label the parser doesn't know, from what its amount must be:
 //   cash - change = total, so any two of them give the third;
@@ -306,11 +311,15 @@ function fillFromArithmetic(lines, firstLabelled, record, used, printed) {
   fill("total", (a, line, k) => known("subtotal", "tax") && at("subtotal") < at("tax") && at("tax") < k && a === c("subtotal") + between(at("subtotal"), k));
   fill("cash", (a, line) => known("total", "change") && c("change") > 0 && a === c("total") + c("change") && !CARD.test(line));
   fill("change", (a) => known("cash", "total") && a === c("cash") - c("total"));
-  fill("tax", (a, line) => {
+  fill("tax", (a, line, k) => {
     if (NOT_TAX.test(line)) return false;
     const rate = Number(line.match(/(\d+(?:[.,]\d+)?)\s*%/)?.[1].replace(",", ".") ?? 0) / 100;
     if (rate === 0) {
-      if (!known("total") || !/[A-Z]{2}/i.test(line) || /\d\s*[X@]\s*[\d.,]+\s+\d/i.test(line) || hasDecimals(lineToken(line)) !== hasDecimals(printed.total)) return false;
+      if (!known("total") || !/[A-Z]{2}/i.test(line) || isItemLine(line) || signedCents(line) < 0 || hasDecimals(lineToken(line)) !== hasDecimals(printed.total)) return false;
+      // Below the total stand the payments, then the tax the prices include. Between a subtotal and the
+      // total, a tax can't end below the subtotal.
+      if (k > at("total") && !(known("change") && k > at("change"))) return false;
+      if (known("subtotal") && c("subtotal") > c("total")) return false;
       return Math.abs(a - 0.1 * (c("total") - a)) <= (hasDecimals(printed.total) ? 1 : 100);
     }
     const bases = [known("subtotal") ? c("subtotal") : 0, known("total") ? c("total") - a : 0];
@@ -319,7 +328,7 @@ function fillFromArithmetic(lines, firstLabelled, record, used, printed) {
   // The subtotal stands above the first label, among the items, so a line needs a word on it and a
   // price above it: a bill's only item also adds up to the total with the tax.
   if (record.subtotal === null && known("tax", "total")) {
-    const i = lines.findIndex((line, k) => k < at("tax") && at("tax") < at("total") && /[A-Z]{3}/i.test(line) && !used.has(k) && readLabels(line).length === 0
+    const i = lines.findIndex((line, k) => k < at("tax") && at("tax") < at("total") && /[A-Z]{3}/i.test(line) && !isItemLine(line) && !used.has(k) && readLabels(line).length === 0
       && lineToken(line) !== null && cents(lineToken(line)) + between(k, at("total")) === c("total") && lines.slice(0, k).some((l) => itemAmount(l) !== null));
     if (i !== -1) {
       record.subtotal = lineAmount(lines[i]);

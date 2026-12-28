@@ -504,3 +504,24 @@ test("HARGA JUAL is a subtotal, but only as a line's label", () => {
   assert.deepEqual(recordFromLines("MAGNUM 25,900\nHARGA JUAL 25,900\nTOTAL 25,900\nTUNAI 25,900\nPPN= 2,355"), { subtotal: 25900, tax: 2355, total: 25900, cash: 25900, change: null });
   assert.equal(recordFromLines("Harga/liter Rp. 5.150\nTotal Rp. 200.000").subtotal, null);
 });
+
+// Cases from the review of the five rules above, made up unless a receipt is named.
+test("a 10% amount is not tax when it is a service charge, taken off, or paid", () => {
+  const tax = (text) => recordFromLines(text).tax;
+  for (const line of ["SC 5,000", "S.C 5,000", "SRVC 5,000", "SC 10% 5,000"]) assert.equal(tax(`SUBTOTAL 50,000\n${line}\nTOTAL 55,000`), null, line);
+  for (const line of ["PROMO -5,000", "VCR (5,000)", "LAIN 5,000"]) assert.equal(tax(`SUBTOTAL 60,000\n${line}\nTOTAL 55,000`), null, line);
+  assert.equal(tax("TOTAL 110,000\nGOPAY 10,000\nOVO 100,000"), null);
+  assert.equal(tax("TOTAL 55,000\nAnda Hemat 5,000\nTUNAI 60,000\nKEMBALI 5,000"), null);
+});
+
+test("a total below the subtotal replaces one above it only when the bill adds up to it", () => {
+  const total = (...below) => recordFromLines(["TOTAL 100,000", "SUBTOTAL 90,909", "TAX 9,091", ...below].join("\n")).total;
+  for (const line of ["TOTAL PCS 3", "TOTAL SAVINGS 5,000", "TOTAL POIN 100", "TOTAL 90,909"]) assert.equal(total(line), 100000, line);
+  // A GST summary under a card payment.
+  assert.equal(readLines("TOTAL 10.60\nVISA 10.60\nGST SUMMARY\nSUBTOTAL 10.00\nGST 0.60\nTOTAL 10.00 0.60").printed.total, "10.60");
+});
+
+test("a printed SUBTOTAL replaces HARGA JUAL, and an item line is no subtotal", () => {
+  assert.equal(recordFromLines("HARGA JUAL 33,500\nDISKON 3,500\nSUBTOTAL 30,000\nTOTAL 30,000").subtotal, 30000);
+  assert.equal(recordFromLines("NASI GORENG 36,000\n1 PORSI X 36,000 36,000\nPB1 3,600\nTOTAL 39,600").subtotal, null);
+});

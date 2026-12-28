@@ -180,7 +180,8 @@ test("cloud: the original bytes are sent, failed requests retry, answers never d
 });
 
 test("an unknown subtotal label above the first known label is a missed label when it totals the lines above", () => {
-  assert.equal(cat("subtotal", { subtotal: 50000, tax: 5000, total: 55000 }, tx("NASI 30,000\nTEH 20,000\nJUMLAH 50,000\nTAX 5,000\nTOTAL 55,000")).category, "missed label");
+  // Without a tax line the parser leaves the subtotal unread; with one it reads it by the sum.
+  assert.equal(cat("subtotal", { subtotal: 50000, total: 55000 }, tx("NASI 30,000\nTEH 20,000\nJUMLAH 50,000\nSERVICE 5,000\nTOTAL 55,000")).category, "missed label");
   // One item whose price equals the subtotal stays ambiguous: nothing above it to total.
   assert.equal(cat("subtotal", { subtotal: 41000, total: 41000 }, tx("1 BBQ Chicken 41,000\nTotal 41,000")).category, "missed label or item line (ambiguous)");
 });
