@@ -498,3 +498,9 @@ test("a total printed above the subtotal gives way to one printed below it", () 
   assert.equal(recordFromLines("TOTAL 50,000\nSUBTOTAL 45,455\nTAX 4,545").total, 50000);
   assert.equal(recordFromLines("TOTAL 50,000\nSUBTOTAL 45,455\nCASH 60,000\nTOTAL 45,455").total, 50000);
 });
+
+test("HARGA JUAL is a subtotal, but only as a line's label", () => {
+  // cord-train-0098.
+  assert.deepEqual(recordFromLines("MAGNUM 25,900\nHARGA JUAL 25,900\nTOTAL 25,900\nTUNAI 25,900\nPPN= 2,355"), { subtotal: 25900, tax: 2355, total: 25900, cash: 25900, change: null });
+  assert.equal(recordFromLines("Harga/liter Rp. 5.150\nTotal Rp. 200.000").subtotal, null);
+});

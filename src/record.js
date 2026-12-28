@@ -43,8 +43,9 @@ const FIELD_LABELS = {
   // NET SALES t19, NETL / NETI / NET1 AMT v05 [NET1 AMT].
   // ITEMS:13 561,800 t38, also t36, v47: the item count, then the sum of the items. With no
   // grouped amount after the count (v04) it is not a label.
+  // HARGA JUAL (selling price) d0098, d0191, d0472, d0598: the sum of the items ("d" is cord-train).
   // A total that says it excludes tax: "Total Sales (Excluding GST)", SROIE dev-1.
-  subtotal: /\bSUB[\s._-]*(TOTAL|TTL)\b|\bNET[LI1]?\s+(SALES|AMT)\b|^ITEMS\s*:\s*\d+(?=\s+\d{1,3}[.,]\d{3})|\bTOTAL\b[^\d:]*\bEXCL?(UDING|USIVE)?\b(\.?\s*(OF\s+)?(GST|TAX|VAT)\b)?/,
+  subtotal: /\bSUB[\s._-]*(TOTAL|TTL)\b|\bNET[LI1]?\s+(SALES|AMT)\b|^HARGA\s+JUAL\b|^ITEMS\s*:\s*\d+(?=\s+\d{1,3}[.,]\d{3})|\bTOTAL\b[^\d:]*\bEXCL?(UDING|USIVE)?\b(\.?\s*(OF\s+)?(GST|TAX|VAT)\b)?/,
   // PB-1 t05, PBI t07 and t14 [PB1], P.Rest t42 and v48 (restaurant tax). VAT t28, not
   // followed by another word, since "VAT REG NO" is a registration number. GST the same, SROIE
   // dev-1. After "incl." the word describes a total, not a tax line: "Total Incl. GST 27.27".
