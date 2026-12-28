@@ -470,3 +470,22 @@ test("a total with an unread label is the printed amount that subtotal, charges 
   assert.equal(recordFromLines("SUBTOTAL 940,000\nTax 10% 94,000\nDU 1,096,040").total, null);
   assert.equal(recordFromLines("SUBTOTAL 100,000\nSERVICE 5,000\nLAIN 105,000").total, null);
 });
+
+test("a subtotal with an unread label adds up to the total with the charges and tax under it", () => {
+  const subtotal = (text) => recordFromLines(text).subtotal;
+  // cord-train-0386 (SUBTITI), 0473 (NETTO) and 0743, where a voucher is taken off.
+  assert.equal(subtotal("3 OCHA 30,000\n** FOOD 998,000\nSUBTITI 1,028,000\nService Charge 61,680\nPB1 108,968\nTOTAL 1,198,648"), 1028000);
+  assert.equal(subtotal("1 x 29000 29,000\nNETTO..... 29,000\nPB1 (10%)..... 2,900\nTOTAL BAYAR..... 31,900"), 29000);
+  assert.equal(subtotal("1 Pucai M 638,000\nSUO1TOTAL 638,000\nFAVE 600 ( 600,000)\nService 38,280\nTax 67,628\nTOTAL 143,908"), 638000);
+});
+
+test("an item, a service base or a bill without tax gives no subtotal", () => {
+  const subtotal = (text) => recordFromLines(text).subtotal;
+  // The only item: nothing above it for it to sum.
+  assert.equal(subtotal("MIE 36,000\nPB1 3,600\nTOTAL 39,600"), null);
+  // The last of several items doesn't add up to the total.
+  assert.equal(subtotal("NASI 20,000\nMIE 36,000\nPB1 5,600\nTOTAL 61,600"), null);
+  // A line of figures has no label. Nor is anything a subtotal when no tax follows it.
+  assert.equal(subtotal("MIE\n1 x 36,000\n36,000\nPB1 3,600\nTOTAL 39,600"), null);
+  assert.equal(subtotal("MIE 36,000\nLAIN 36,000\nTOTAL 36,000"), null);
+});

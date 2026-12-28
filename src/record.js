@@ -261,6 +261,8 @@ const NOT_TAX = /SERV|SVC|LAYAN|BIAYA|CHARGE|CHG|DIS[CK]|ROUND|BULAT|\bTIPS?\b|D
 //   cash - change = total, so any two of them give the third;
 //   total = the subtotal and every line from there to the tax or below it, up to the total:
 //   "SUBTOTAL 940,000, SERVICE CHARGE 56,400, Tax 99,640, DU 1,096,040" (cord-train-0103);
+//   subtotal = what is left of the total without the lines between them, when one of those is the tax:
+//   "NETTO 29,000, PB1 2,900, TOTAL BAYAR 31,900" (cord-train-0473);
 //   tax = the percentage printed on its line, of the subtotal or of everything before the tax
 //   (within 2%, since tills round to the nearest hundred: 10% of 27,272 printed as 2,700, h-v95).
 // Nothing is computed into the record: the amount must be printed on a line below the first
@@ -305,6 +307,17 @@ function fillFromArithmetic(lines, firstLabelled, record, used, printed) {
     const bases = [known("subtotal") ? c("subtotal") : 0, known("total") ? c("total") - a : 0];
     return bases.some((b) => Math.abs(a - rate * b) <= Math.max(1, 0.02 * a));
   });
+  // The subtotal stands above the first label, among the items, so a line needs a word on it and a
+  // price above it: a bill's only item also adds up to the total with the tax.
+  if (record.subtotal === null && known("tax", "total")) {
+    const i = lines.findIndex((line, k) => k < at("tax") && at("tax") < at("total") && /[A-Z]{3}/i.test(line) && !used.has(k) && readLabels(line).length === 0
+      && lineToken(line) !== null && cents(lineToken(line)) + between(k, at("total")) === c("total") && lines.slice(0, k).some((l) => itemAmount(l) !== null));
+    if (i !== -1) {
+      record.subtotal = lineAmount(lines[i]);
+      printed.subtotal = lineToken(lines[i]);
+      used.add(i);
+    }
+  }
 }
 
 // An item price: the last number on a line, negative when printed with a leading minus
