@@ -1,11 +1,69 @@
-# Measurement plan: the current parser against the cloud, on 304 unread CORD receipts
+# Measurement plan: the current parser against the cloud on CORD, in two steps
 
-Written on 2026-12-28. **Nothing here has been run.** None of the 304 receipts has been read by a model, scored or looked at. An earlier
-script loaded them to compare image hashes and printed prices, to remove duplicates, and printed only counts
-([CORD_TRAIN_PLAN.md](CORD_TRAIN_PLAN.md)). Corrected later the same day, still before anything was run or opened: what the 94.1% is, one rule for both
-runs, and the next section.
+Written on 2026-12-28.
 
-## Read this first: what the test can buy
+| Step | Receipts | State |
+| --- | --- | --- |
+| **1. The gap on the 300 held-out receipts already read** | the 300 training receipts scored on-device at `25ba1ee` | **approved by Arnav on 2026-12-28.** Written and committed before any cloud request |
+| **2. The sealed test** | 304 more training receipts, unread | **on hold.** Arnav decides with step 1's result in front of him |
+
+None of the 304 has been read by a model, scored or looked at. An earlier script loaded them to compare image hashes and printed prices, to remove
+duplicates, and printed only counts ([CORD_TRAIN_PLAN.md](CORD_TRAIN_PLAN.md)). Step 1 doesn't touch them. Everything after step 1 describes the sealed test,
+except where step 1 says it uses the same rule.
+
+## Step 1: Gemini on the 300 receipts already read
+
+**This is the measurement the project's claim needs: a paired gap to the cloud model, over all five fields, on receipts held out from the current
+parser.** It isn't a rehearsal for the sealed test. The parser was frozen before these receipts were split off and read ("What the number can and can't
+show" gives the commits), and no cloud model has read them.
+
+**What is compared**
+
+| Row | Role | Source |
+| --- | --- | --- |
+| On-device, current parser | primary | the 300 readings saved at `25ba1ee` (`results/cord-train-dev/canvas1/predictions.jsonl`, blob `54bcf71`), not a fresh run |
+| Gemini, image and schema, answering as JSON | primary | a new run, one answer per receipt, original images |
+| The parser at the first held-out run (`2ff0847`) | secondary | the same readings, cut to its 512-token limit (`first512/`) |
+| All blank | floor | |
+
+- **The readings carry that run's machine state.** They were made on 2026-12-26 on the RTX 4060 with that day's browser, driver and model weights. Another
+  graphics chip can read a receipt differently, and this step doesn't measure that.
+- **The on-device score is already known: 94.1%.** Nothing on that side can change now. The cloud side is unknown, and its prompt was frozen on
+  2026-12-25.
+- **No Gemini transcript row.** It would double the requests past one day's free limit and doesn't affect the verdict.
+
+**The cloud side is the first held-out run's**: the same model, `gemini-3.5-flash-lite`, the same JSON prompt (hash `d7bdba8f`, checked at the start), temperature 0 and image setting.
+So this gap and the 4.9 have the same opponent. They still differ in receipts, parser and labels: the 94 were labelled from the images, while these carry
+CORD's own labels, mostly unchecked. The difference between the two gaps is therefore not the parser's gain. The earlier parser's gap on these same 300 is reported for that.
+
+**The model's name is checked against the API.** The `models` list is read and committed before the first request, and read again after the last. If `gemini-3.5-flash-lite` is
+gone, the replacement rule under "The systems" applies, and **the result says that a fallback model makes the gap not directly comparable with the 4.9**. A changed version is
+reported beside the verdict.
+
+**Free tier only.** 300 requests plus retries, against a free limit of 500 a day and 15 a minute when read in AI Studio on 2026-12-25. The API doesn't report that limit or
+whether the key's project has billing, so neither can be checked by the script. It sends at most one request every 4.5 seconds and stops at 450 in any 24 hours, failures included.
+
+**Unanswered receipts and stalls**, as in "The run" below:
+- Only a failed request is sent again. An answer is never replaced, however bad. An unreadable one counts as five blanks.
+- A receipt whose request fails on three separate starts counts as five blanks, and is listed.
+- Reaching the daily limit pauses the run and counts against no receipt.
+- If any receipt still has neither an answer nor three failures seven days after the first request, there is no verdict, and that is published.
+- Nothing is scored until all 300 are in. The score is committed before any answer or error is read.
+
+**The verdict** uses "The decision rule" below, unchanged, on the gap's 95% interval from 10,000 resamples of whole receipts. An unsettled result is published like the others.
+The labels aren't rechecked in this step.
+
+**When I would then spend the 304, written before the result.** Only if all three hold:
+1. **Step 1 is unsettled.** If it is "close enough" or "failed", the question is answered for this parser.
+2. **The gap is far enough from 2.0 for more receipts to settle it.** Both sets together would have an interval about 0.7 times as wide. So the measured gap must be further
+   from 2.0 than 0.7 times this run's half-width. The two sets would have to be pooled, by a rule committed before any of the 304 is opened, and pooling after a first look is weaker evidence than one planned test.
+3. **No more parser work is planned.** The 304 are the only unread CORD receipts left, so they are worth more to a changed parser than to this one.
+
+Tooling: `eval/gemini-train-dev.mjs`, tested in `test/gemini-train-dev.test.mjs`. It calls the frozen `eval/cloud.mjs` and `eval/score.mjs` and changes neither.
+
+# Step 2: the sealed test (on hold)
+
+## Read this first: what the sealed test can buy
 
 **It buys a tighter interval, not a new answer.** The first run's gap was 4.9 points with an interval 6.8 points wide (1.3 to 8.1). This one's should
 be about 2.8 to 3.8 points wide. On the last scores, the likely outcome is **failed** or **unsettled**:
@@ -20,7 +78,7 @@ These follow from the decision rule below and an interval reaching roughly 1.4 t
 on the 300 receipts alone; the high one is the first run's interval scaled from 94 receipts to 304. Both are approximate. The two last scores
 come from different receipts, so 4.0 is a guide and not a forecast.
 
-What it adds is the first gap measured for the current parser. It uses up the 304 receipts whatever it finds.
+Step 1 gives the first gap for the current parser, so this test would only add precision to it. It uses up the 304 receipts whatever it finds.
 
 ## The question
 
@@ -109,7 +167,7 @@ gap with corrected labels is reported beside the primary one, as after the fact.
 
 ## The decision rule
 
-**One rule for both runs.** It goes by the gap's interval, before rounding. It is applied once to this run's primary gap:
+**One rule for every run.** It goes by the gap's interval, before rounding. It is applied once to each run's primary gap:
 
 | Interval | Verdict |
 | --- | --- |
