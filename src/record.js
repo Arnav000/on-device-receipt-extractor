@@ -245,11 +245,22 @@ function settleTotal(lines, firstLabelled, record, used, printed) {
   if (by > 0 && by < total) take(rounding + 1, total + by) || take(rounding + 1, total - by);
 }
 
+// What a line adds to a bill, in hundredths: less than zero for "-10,000", "10,000-" and "(10,000)".
+function signedCents(line) {
+  const token = lineToken(line);
+  if (token === null) return 0;
+  const [before, after] = [line.slice(0, line.lastIndexOf(token)), line.slice(line.lastIndexOf(token) + token.length)];
+  const off = /-\s*(Rp\.?\s*)?$/i.test(before) || /^\s*-/.test(after) || (/\(\s*(Rp\.?\s*)?$/i.test(before) && /^\s*\)/.test(after));
+  return off ? -cents(token) : cents(token);
+}
+
 // Lines that add to a bill and are not tax, or that pay it.
 const NOT_TAX = /SERV|SVC|LAYAN|BIAYA|CHARGE|CHG|DIS[CK]|ROUND|BULAT|\bTIPS?\b|DONA|VOUCHER|CARD|DEBIT|CREDIT|VISA|MASTER|QTY|ITEM/i;
 
 // Reads a field whose label the parser doesn't know, from what its amount must be:
 //   cash - change = total, so any two of them give the third;
+//   total = the subtotal and every line from there to the tax or below it, up to the total:
+//   "SUBTOTAL 940,000, SERVICE CHARGE 56,400, Tax 99,640, DU 1,096,040" (cord-train-0103);
 //   tax = the percentage printed on its line, of the subtotal or of everything before the tax
 //   (within 2%, since tills round to the nearest hundred: 10% of 27,272 printed as 2,700, h-v95).
 // Nothing is computed into the record: the amount must be printed on a line below the first
@@ -267,7 +278,7 @@ function fillFromArithmetic(lines, firstLabelled, record, used, printed) {
       if (k <= firstLabelled || used.has(k)) return false;
       const token = lineToken(line);
       const amount = token === null ? 0 : cents(token);
-      return amount > 0 && readLabels(line).every((c) => c.field === field || record[c.field] !== null) && matches(amount, line);
+      return amount > 0 && readLabels(line).every((c) => c.field === field || record[c.field] !== null) && matches(amount, line, k);
     });
     if (i === -1) return;
     record[field] = lineAmount(lines[i]);
@@ -277,7 +288,11 @@ function fillFromArithmetic(lines, firstLabelled, record, used, printed) {
   const hasDecimals = (token) => /[.,]\d{1,2}$/.test(token);
   const known = (...fields) => fields.every((f) => record[f] !== null);
   const c = (field) => cents(printed[field]);
+  // The line a field was read from, and what the lines between two others add to the bill.
+  const at = (field) => lines.findIndex((line, k) => used.has(k) && lineToken(line) === printed[field]);
+  const between = (from, to) => lines.slice(from + 1, to).reduce((sum, line) => sum + signedCents(line), 0);
   fill("total", (a) => known("cash", "change") && a === c("cash") - c("change"));
+  fill("total", (a, line, k) => known("subtotal", "tax") && at("subtotal") < at("tax") && at("tax") < k && a === c("subtotal") + between(at("subtotal"), k));
   fill("cash", (a, line) => known("total", "change") && c("change") > 0 && a === c("total") + c("change") && !CARD.test(line));
   fill("change", (a) => known("cash", "total") && a === c("cash") - c("total"));
   fill("tax", (a, line) => {

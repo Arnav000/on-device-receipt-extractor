@@ -460,3 +460,13 @@ test("an amount of 10% that is a service charge, a discount or not exactly 10% i
   // An item is not tax either (SROIE spare-dev-2 test-0340, whose column header is the first label).
   assert.equal(readLines("Qty U.price Total TAX\n1 x 2.10 2.10 ZRL\n1 x 0.20 0.20 ZRL\nTOTAL: 2.30").printed.tax, null);
 });
+
+test("a total with an unread label is the printed amount that subtotal, charges and tax add up to", () => {
+  // cord-train-0103, whose total is labelled DU.
+  assert.equal(recordFromLines("SUBTOTAL 940,000\nSERVICE CHARGE 56,400\nTax 10% 99,640\nDU 1,096,040").total, 1096040);
+  // A discount printed with a minus or in brackets is taken off.
+  for (const off of ["PROMO -10,000", "PROMO (10,000)", "PROMO 10,000-"]) assert.equal(recordFromLines(`SUBTOTAL 100,000\n${off}\nTax 9,000\nDU 99,000`).total, 99000, off);
+  // Not computed: the sum has to be printed. Not without a tax: the line may be anything.
+  assert.equal(recordFromLines("SUBTOTAL 940,000\nTax 10% 94,000\nDU 1,096,040").total, null);
+  assert.equal(recordFromLines("SUBTOTAL 100,000\nSERVICE 5,000\nLAIN 105,000").total, null);
+});
