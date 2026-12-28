@@ -10,13 +10,14 @@ the parser being tested, both have intervals that contain it:
 
 | Parser | Receipts | On-device | Cloud | Gap, points | Verdict |
 | --- | --- | --- | --- | --- | --- |
-| **current** | 300 from CORD's training split | 94.1% (92.6 to 95.4) | 95.7% (94.3 to 96.9) | **1.6 (0.2 to 3.0)** | unsettled |
+| **previous** | 300 from CORD's training split | 94.1% (92.6 to 95.4) | 95.7% (94.3 to 96.9) | **1.6 (0.2 to 3.0)** | unsettled |
 | the earlier one, since replaced | 94 from CORD's test and validation splits | 93.2% (90.6 to 95.5) | 98.1% (95.3 to 99.8) | **4.9 (1.3 to 8.1)** | unsettled |
 
-- **The current page trails the cloud model.** Its interval excludes zero, narrowly.
+- **The parser has been fixed once since these runs, and the fixed one has no held-out score.** The 94.1% and its gaps belong to the previous parser (`fce9c61`). See "The decimal fix".
+- **On the 300, the page trailed the cloud model.** Its interval excludes zero, narrowly.
 - **Whether it trails by more than 2.0 points isn't known.** The measured gap is under the limit, but the interval runs up to 3.0.
 - **A label check moves the gap to 2.1 points (0.7 to 3.5) or 1.9 (0.4 to 3.3), one just over the 2.0 limit and one just under.** The 2.1 corrects the labels by the first readings of the images. The 1.9 does so after a second look, which moved two labels from "wrong" to "cannot tell".
-  Both are unsettled. Both were worked out after the fact and don't replace the 1.6. See "The gap for the current page".
+  Both are unsettled. Both were worked out after the fact and don't replace the 1.6. See "The gap on the 300 receipts".
 - **1.6 against 4.9 isn't the parser's gain.** The receipts and labels differ too, and the cloud model itself scored lower on the 300. On the same 300, the earlier parser's
   gap is 4.0 (2.3 to 5.7), so the parser changes took off 2.4 points (1.5 to 3.5).
 - **The rule behind "unsettled" was written after the 94-receipt run and before the 300-receipt one.** The first [plan](HOLDOUT_PLAN.md) went by the measured gap alone. By that
@@ -46,12 +47,12 @@ the parser being tested, both have intervals that contain it:
 | --- | --- | --- | --- |
 | **93.2%** of fields (90.6 to 95.5) | CORD, Indonesian receipts, 94 held out, five fields | the old one, **since replaced** | how accurate the page is today |
 | **98.1%** of fields (95.3 to 99.8) | the same 94 receipts, Gemini 3.5 Flash Lite | none: the model answers directly | how good the best cloud models are |
-| **94.1%** of fields (92.6 to 95.4) | CORD, 300 held-out training receipts, five fields | current | accuracy beyond CORD: see the two caveats below |
+| **94.1%** of fields (92.6 to 95.4) | CORD, 300 held-out training receipts, five fields | previous | accuracy beyond CORD: see the two caveats below |
 | **95.7%** of fields (94.3 to 96.9) | the same 300 receipts, Gemini 3.5 Flash Lite | none: the model answers directly | how good the best cloud models are |
-| **76.4%** of totals (69.7 to 82.7) | SROIE, Malaysian receipts, 250 held out, 146 shops | current | subtotal, tax, cash or change: SROIE labels **only the total** |
+| **76.4%** of totals (69.7 to 82.7) | SROIE, Malaysian receipts, 250 held out, 146 shops | previous | subtotal, tax, cash or change: SROIE labels **only the total** |
 | **97.6%** of fields left after review (94.7 to 99.0) | the 93.2% run, on the 75 of 94 receipts not sent to a person | replaced, with its confidence rule | today's page, or matching the cloud |
 
-**The 94.1% is a held-out score for the current parser.** The parser was frozen (`bdf9704`) about five hours before these 300 receipts were split off (`7163007`),
+**The 94.1% is a held-out score for the previous parser.** The parser was frozen (`bdf9704`) about five hours before these 300 receipts were split off (`7163007`),
 and they were scored before anyone looked at them. Two caveats go with it:
 - **The parser is fitted to CORD**, though it never saw these receipts. Its fixes came from the errors of CORD's held-out receipts, and these often come from the same shops.
 - **They are training-split receipts**, so GLM-OCR may have been trained on them, and so may Gemini. That could move the gap either way.
@@ -88,27 +89,27 @@ close it.
 After that run, its errors were read and the parser was changed because of them. More changes came from SROIE development receipts: rules for
 choosing between several totals, tax labels and decimals, a longer transcript limit and a new confidence rule. The 94 receipts are used up, so they can't fairly score the result.
 
-**So the current page has to be judged on other receipts. How it does on all five fields outside CORD is unknown.** This is what is known:
+**So the parser that replaced it had to be judged on other receipts. How it does on all five fields outside CORD is unknown.** This is what is known:
 
-- **The changes helped on held-out receipts of the same kind.** On the same 300 CORD training receipts, the old parser got 91.7% (90.0 to 93.3) and the current one
+- **The changes helped on held-out receipts of the same kind.** On the same 300 CORD training receipts, the old parser got 91.7% (90.0 to 93.3) and the previous one, which replaced it,
   94.1% (92.6 to 95.4), a gain of 2.4 points (1.5 to 3.5). It fixed 39 fields and broke 3, all
   three through rules written for SROIE.
 - **That gain is partly built in.** At least 18 of the 39 fixes are three labels (`TL`, `CG`, `Bayar`) learned from the held-out
   receipts' errors, and these receipts often come from the same kinds of till.
 - **It can't be added to 93.2%.** The old parser scored lower on these 300 than on the held-out 94, so they are different tests. Their labels are
-  CORD's own. One was found to be wrong earlier, and a later check found 3 more among the 278 it covered; see "The gap for the current page".
-- **On these 300 it trails the cloud model by 1.6 points (0.2 to 3.0).** See "The gap for the current page".
-- **On SROIE the current parser has been scored on held-out receipts, for totals only:** 76.4% to the exact amount, or 82.8% (76.3 to 88.8) in
+  CORD's own. One was found to be wrong earlier, and a later check found 3 more among the 278 it covered; see "The gap on the 300 receipts".
+- **On these 300 it trails the cloud model by 1.6 points (0.2 to 3.0).** See "The gap on the 300 receipts".
+- **On SROIE the previous parser has been scored on held-out receipts, for totals only:** 76.4% to the exact amount, or 82.8% (76.3 to 88.8) in
   whole units, as the page displays them. In whole units the old parser gets 56.8% on the same transcripts.
 
-## The gap for the current page
+## The gap on the 300 receipts
 
 Gemini 3.5 Flash Lite read the same 300 receipts on 2026-12-28, with the prompt, model and version of the 94-receipt run. [CORD_FINAL_PLAN.md](CORD_FINAL_PLAN.md), step 1, fixed the comparison
 before the first request. 1,500 fields:
 
 | System | Fields right, % | Wrong | Gap to the cloud, points |
 | --- | --- | --- | --- |
-| On-device page, current parser | 94.1 (92.6 to 95.4) | 89 | **1.6 (0.2 to 3.0)** |
+| On-device page, previous parser | 94.1 (92.6 to 95.4) | 89 | **1.6 (0.2 to 3.0)** |
 | Gemini, answering directly | 95.7 (94.3 to 96.9) | 65 | |
 | On-device, earlier parser | 91.7 (90.0 to 93.3) | 125 | 4.0 (2.3 to 5.7) |
 | Leaving every field blank | 34.0 (31.7 to 36.3) | 990 | |
@@ -127,11 +128,20 @@ before the first request. 1,500 fields:
   The second look moved two labels from "wrong" to "cannot tell", so they stand as CORD wrote them. Both moves favour the page: Gemini's answer matched the first reading each time. The second look was committed before either system's answers were revealed, but it did show the judge
   the label's value. Both gaps also count one wrong label where the two systems gave different wrong answers. The judge was an AI assistant that also worked on this parser, not a person.
 - **The check found a fault in the page: an amount printed with one decimal is read ten times too high**, such as 98,178 for `9,817.8`. The script that prepared the labels had the same fault, so the page was scored right on both cases found.
-  It hasn't been fixed.
+  Those are the only two of the 1,500 labels it affects, and both gaps above already count them. It is now fixed; see "The decimal fix".
 - **The on-device readings are the ones saved on 2026-12-26**, from one laptop's RTX 4060, not a fresh run.
 - **Gemini answered all 300.** 24 requests failed with a server error and were sent again.
 
-304 more CORD training receipts are still unread. The plan's step 2 says how they would be tested. That has not been run.
+304 more CORD training receipts are still unread. The plan's step 2 says how the previous parser would be tested on them. That has not been run, and the plan would have to be amended first to test the fixed one.
+
+### The decimal fix
+
+On 2026-12-29 the parser and the label script were changed to drop one printed decimal as they already dropped two, so `9,817.8` reads as 9,817. Nothing else in the parser was changed.
+
+- **The old fault was silent.** The page gave both wrong amounts its full confidence of 1, so its review step would not have flagged them.
+- **Side effects were checked on receipts already read, which is not a score.** The previous and fixed parsers read the same saved transcripts of 930 receipts, including the 300. Four fields changed, all from an amount printed or transcribed with one decimal: the two taxes, a SROIE total
+  of `81.8` (818 before, 81 now), and a misread subtotal that is wrong either way. No confidence changed. The two spent holdouts were not reread.
+- **The committed labels were left alone**, so the published scores can be reproduced, from commit `43e1e31`. The fixed label script would change only those two of the 2,000 CORD labels on the 400 receipts prepared with it. Until they are updated, scoring marks the fixed parser wrong on both, although it reads them correctly.
 
 ## Does the page know when it is wrong?
 
@@ -140,8 +150,8 @@ Each field gets a confidence, so that a person can check the least certain recei
 | Run | Rule | Reviewing the least trusted 20% catches | Picking at random |
 | --- | --- | --- | --- |
 | CORD, 94 held out | old | 23.0 of 32 wrong fields | 6.5 |
-| CORD, 300 held-out training receipts | current | 54.6 of 89 wrong fields | 17.8 |
-| SROIE, 250 held out | current | 28.7 of 59 wrong totals (19.8 to 37.9) | 11.8 |
+| CORD, 300 held-out training receipts | current rule, previous parser | 54.6 of 89 wrong fields | 17.8 |
+| SROIE, 250 held out | current rule, previous parser | 28.7 of 59 wrong totals (19.8 to 37.9) | 11.8 |
 
 - **Where 97.6% comes from.** It is the first row: the one CORD held-out run of 2026-12-25 (commit `2ff0847`), with the old
   parser and old rule. A person would check 19 of the 94 receipts, and 97.6% of fields on the other 75 were right.

@@ -223,7 +223,7 @@ fixed or rescored, and this set can't test a fix for them.
 
 # Did the parser work help all five fields? CORD training receipts (development)
 
-**On 300 CORD training receipts not used before, the current parser reads 94.1% of fields right [92.6, 95.4], against
+**On 300 CORD training receipts not used before, the parser of 2026-12-26 (`fce9c61`; one decimal fix came later) reads 94.1% of fields right [92.6, 95.4], against
 91.7% [90.0, 93.3] for the parser at the CORD holdout run: a paired gain of 2.4 points [1.5, 3.5].** It fixed 39 fields
 and broke 3. Plan, split and exclusions: [CORD_TRAIN_PLAN.md](CORD_TRAIN_PLAN.md). Scores: `cord-train-dev/`.
 
@@ -231,7 +231,7 @@ and broke 3. Plan, split and exclusions: [CORD_TRAIN_PLAN.md](CORD_TRAIN_PLAN.md
 and tills, that the parser was written from. At least 18 of the 39 fixes are the labels `TL`, `CG` and `Bayar`,
 which were added after reading the CORD holdout's errors.
 
-| Field | Earlier parser | Current parser | Fixed | Broken |
+| Field | Earlier parser | Parser of 2026-12-26 | Fixed | Broken |
 | --- | --- | --- | --- | --- |
 | subtotal | 92.0 [88.7, 95.0] | 92.3 [89.0, 95.0] | 1 | 0 |
 | tax | 93.0 [90.0, 95.7] | 95.3 [92.7, 97.7] | 8 | 1 |
