@@ -489,3 +489,12 @@ test("an item, a service base or a bill without tax gives no subtotal", () => {
   assert.equal(subtotal("MIE\n1 x 36,000\n36,000\nPB1 3,600\nTOTAL 39,600"), null);
   assert.equal(subtotal("MIE 36,000\nLAIN 36,000\nTOTAL 36,000"), null);
 });
+
+test("a total printed above the subtotal gives way to one printed below it", () => {
+  // cord-train-0284 and 0297: a total of the items, and a count of them.
+  assert.equal(recordFromLines("ITEMS TOTAL 127,000\nSILVER CARD 10% (12,700)\nSUBTOTAL 114,300\nService Charge 9,525\nTax 13,653\nTOTAL 137,478").total, 137478);
+  assert.equal(recordFromLines("Total Menu 13\nSUBTOTAL 273,000\nBIAYA TAMBAHAN 27,300\nPAJAK PPN 10 % 0\nTOTAL 300,300").total, 300300);
+  // With no total below the subtotal, or only one below the payment (a tax summary), it stays.
+  assert.equal(recordFromLines("TOTAL 50,000\nSUBTOTAL 45,455\nTAX 4,545").total, 50000);
+  assert.equal(recordFromLines("TOTAL 50,000\nSUBTOTAL 45,455\nCASH 60,000\nTOTAL 45,455").total, 50000);
+});

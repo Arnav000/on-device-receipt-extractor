@@ -161,7 +161,9 @@ function readLabels(printed) {
 // rule 3), except that GRAND TOTAL outranks TOTAL (t13), and TOTAL outranks a NET TOTAL that is
 // not larger (v21). The outranked total is the amount before tax or charges, so it becomes the
 // subtotal unless the receipt printed one. A printed SUBTOTAL also replaces the sum of an
-// ITEMS:n line, which is taken before any discount.
+// ITEMS:n line, which is taken before any discount. A total printed above the subtotal is of the items
+// or a count of them ("ITEMS TOTAL 127,000", "Total Menu 13"; cord-train-0284, 0297), so the next one
+// replaces it, unless the payment comes first.
 //
 // Card payments get no rule. On every development and test receipt that prints both, the card
 // amount equals the total, so repeating it says nothing against a total. t39 is a known miss:
@@ -184,6 +186,7 @@ export function readLines(text) {
   let usable = false;
   let totalRank = 0;
   let subtotalIsItems = false;
+  let totalIsAboveSubtotal = false;
   lines.forEach((line, i) => {
     let claims = readLabels(line);
     const next = lines[i + 1];
@@ -198,11 +201,16 @@ export function readLines(text) {
           record.subtotal ??= record.total;
           record.total = null;
         }
+        if (totalIsAboveSubtotal && rank >= totalRank && record.cash === null && record.change === null) record.total = null;
+        totalIsAboveSubtotal = false;
         if (record.total === null) totalRank = rank;
       }
       if (field === "subtotal") {
         if (subtotalIsItems && /^SUB/i.test(label)) record.subtotal = null;
-        if (record.subtotal === null) subtotalIsItems = /^ITEMS/i.test(label);
+        if (record.subtotal === null) {
+          subtotalIsItems = /^ITEMS/i.test(label);
+          totalIsAboveSubtotal = record.total !== null;
+        }
       }
       if (record[field] !== null) continue;
       record[field] = amount;
