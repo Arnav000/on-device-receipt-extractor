@@ -9,9 +9,9 @@ Written on 2026-12-28.
 | Step | Receipts | State |
 | --- | --- | --- |
 | **1. The gap on the 300 held-out receipts already read** | the 300 training receipts scored on-device at `25ba1ee` | **run on 2026-12-28: 1.6 points (0.2 to 3.0), unsettled.** Its plan was committed (`c7613c4`) before any cloud request |
-| **2. The sealed test** | 304 more training receipts, unread | **not run.** The tooling is built. Opening the 304 needs a separate yes from Arnav |
+| **2. The sealed test** | 304 more training receipts, unread | **run once on 2026-12-29: 1.6 points (0.4 to 3.0), unsettled.** The result is at the end. The rest of step 2 is as it was written before the run |
 
-None of the 304 has been read by a model, scored or looked at. An earlier script loaded them to compare image hashes and printed prices, to remove
+None of the 304 had been read by a model, scored or looked at before the test. An earlier script loaded them to compare image hashes and printed prices, to remove
 duplicates, and printed only counts ([CORD_TRAIN_PLAN.md](CORD_TRAIN_PLAN.md)). Step 1 doesn't touch them. Everything after step 1 describes the sealed test,
 except where step 1 says it uses the same rule.
 
@@ -71,7 +71,7 @@ from 2.0, and it is 0.4 away (0.1 with the [label check](LABEL_CHECK_PLAN.md)'s 
 
 Tooling: `eval/gemini-train-dev.mjs`, tested in `test/gemini-train-dev.test.mjs`. It calls the frozen `eval/cloud.mjs` and `eval/score.mjs` and changes neither.
 
-# Step 2: the sealed test (not run)
+# Step 2: the sealed test
 
 ## What changed on 2026-12-29
 
@@ -301,3 +301,15 @@ The tests cover each check by itself, but mostly not that the commands call them
 | --- | --- | --- | --- |
 | The page | 304 readings | about 25 minutes, from the 300 | after a sleep or a crash, the page is opened again and goes on. The laptop has to be awake and plugged in, with the browser on the NVIDIA chip |
 | Gemini | 304 requests plus retries | about 25 minutes at one every 4.5 seconds | at the daily limit or the 450 cap it stops, and goes on when the limit allows. It doesn't need the graphics chip, so the two can be run apart |
+
+## Result, added after the run
+
+Arnav said yes to opening the 304 on 2026-12-29, and the test was run once that day. The score was committed as `90a46ec` before any receipt or answer was read.
+
+**On-device 95.7% (94.4 to 96.9), Gemini 97.4% (96.4 to 98.3). Gap 1.6 points (0.4 to 3.0): unsettled.** The scores are in [`cord-sealed/scores.md`](cord-sealed/scores.md) and the write-up in [README.md](README.md).
+
+- **Complete.** Both systems answered all 304. No receipt was counted as a failure. Gemini took 333 requests: 304 answers, 26 server errors and 3 with no response.
+- **The split, the weights and the model's version were as planned**, and the last two were the same after the run.
+- **Standby.** The laptop went into standby for about 37 minutes in all. Only idle sleep was being held off, and Windows' own sleep settings were left as they were. Both runs carried on by themselves.
+- **One departure from the plan:** step 1 of the commands has Windows' graphics settings give the browser the NVIDIA chip. A browser launch option did it instead. The page named that chip before the run and at its start.
+- **The label check** left the verdict as it is: the corrected gap is 1.7 (0.5 to 3.1). See [LABEL_CHECK_PLAN.md](LABEL_CHECK_PLAN.md).
