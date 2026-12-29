@@ -93,3 +93,24 @@ With the three labels corrected, the page gets 93.9% and Gemini 95.8%. Those two
 
 **More limits.** The opening says CORD's labels were never checked on these receipts. That was too strong: [NOTES.md](NOTES.md) records an earlier check of some fields, which found one wrong label, a total on `cord-train-0153` that is among the 37. The first pass was also quick,
 about three minutes for 190 receipts, mostly from reduced images, three to a sheet. Only the 5 disagreements and a few unclear lines were looked at again enlarged. A label that is wrong in a way the judge misread identically would be missed.
+
+# The same check on the 304 sealed receipts
+
+Written on 2026-12-29, after the score was committed (`90a46ec`) and before any of the 304 images was opened. [CORD_FINAL_PLAN.md](CORD_FINAL_PLAN.md) set its scope before the run: only the fields where the two systems
+differ, with the system names hidden. **The corrected gap is reported beside the measured 1.6 points (0.4 to 3.0) and never replaces it. The verdict stays unsettled whatever this finds.**
+
+| Group | Fields | Checked |
+| --- | --- | --- |
+| Only on-device differs from the label | 46 | all |
+| Only Gemini differs from the label | 21 | all |
+| Both differ, with different answers | 2 | both |
+| Both match the label | 1,434 | none: they can't move the gap |
+| Both differ, with the same answer | 17 | none: they can't move the gap |
+
+The rules for judging an amount, the two passes, what "cannot tell" means and the handling of those fields are the ones above, unchanged. `eval/label-check.mjs ... sealed --holdout` draws, hides and scores. Three things differ:
+
+- **No random sample.** So this can't say whether the disputed labels are worse than ordinary ones.
+- **The judge knows that each of the 47 receipts has at least one disputed field**, but not which, nor what either system or the label says.
+- **Two receipts to a sheet, not three**, so the print is larger.
+
+The corrected gap is given both ways, by the first readings alone and after the second look, because on the 300 the two differed. The judge is again an AI assistant that built this parser. It has seen none of these receipts, transcripts or answers, only the scores.

@@ -4,29 +4,35 @@
 // node eval/label-check.mjs second    list the fields whose reading differs from the label, sources hidden
 // node eval/label-check.mjs score     unblind: label errors by group and direction, and the corrected gap
 //
+// Add "sealed --holdout" for the 304 of results/CORD_FINAL_PLAN.md's step 2, whose check covers only the fields where the
+// two systems differ, so it draws no sample.
+//
 // items.json says which group each field is in, so nobody judging opens it before "score".
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { FIELDS, normalizeAmount } from "../src/record.js";
-import { loadRow, readJsonl } from "./score.mjs";
+import { loadRow, readJsonl, refuseHoldout } from "./score.mjs";
 import { scoreRows, accuracy, bootstrapDraws, interval } from "./metrics.mjs";
 import { verdict } from "./gemini-train-dev.mjs";
 
-const OUT = "results/cord-train-dev/label-check";
+const SETS = {
+  dev: { data: "data/cord/train-dev", out: "results/cord-train-dev", sample: 200 },
+  sealed: { data: "data/cord/spare-holdout", out: "results/cord-sealed", sample: 0 },
+};
+let set = SETS.dev;
 const SEED = "cord-label-check-1";
-const SAMPLE = 200;
 const B = 10000;
 const A = "on-device", G = "gemini";
-const at = (name) => path.join(OUT, name);
+const at = (name) => path.join(set.out, "label-check", name);
 const hash = (s) => crypto.createHash("sha256").update(`${SEED}:${s}`).digest("hex");
 const byHash = (key) => (a, b) => (hash(key(a)) < hash(key(b)) ? -1 : 1);
 const keyOf = (x) => `${x.id}/${x.field}`;
 
 function load() {
-  const gold = readJsonl("data/cord/train-dev/gold.jsonl");
-  const rows = { [A]: loadRow("results/cord-train-dev/canvas1/predictions.jsonl"), [G]: loadRow("results/cord-train-dev/gemini/cloud-json/predictions.jsonl") };
+  const gold = readJsonl(`${set.data}/gold.jsonl`);
+  const rows = { [A]: loadRow(`${set.out}/canvas1/predictions.jsonl`), [G]: loadRow(`${set.out}/gemini/cloud-json/predictions.jsonl`) };
   return { gold, scored: scoreRows(rows, gold) };
 }
 
@@ -80,10 +86,10 @@ function draw() {
   const count = {};
   for (const x of all) count[x.group] = (count[x.group] ?? 0) + 1;
   console.log(count);
-  const sample = all.filter((x) => x.group === "both match").sort(byHash(keyOf)).slice(0, SAMPLE);
+  const sample = all.filter((x) => x.group === "both match").sort(byHash(keyOf)).slice(0, set.sample);
   const items = [...all.filter((x) => !/^both match|same answer/.test(x.group)), ...sample].map(({ id, field, group }) => ({ id, field, group })).sort(byHash(keyOf));
   const ids = [...new Set(items.map((x) => x.id))].sort(byHash((id) => `order:${id}`));
-  fs.mkdirSync(OUT, { recursive: true });
+  fs.mkdirSync(at(""), { recursive: true });
   fs.writeFileSync(at("items.json"), "[\n" + items.map((x) => JSON.stringify(x)).join(",\n") + "\n]\n");
   fs.writeFileSync(at("order.json"), "[\n" + ids.map((id, i) => JSON.stringify({ code: `r${String(i + 1).padStart(3, "0")}`, id })).join(",\n") + "\n]\n");
   console.log(`${items.length} fields on ${ids.length} receipts`);
@@ -107,6 +113,8 @@ function second() {
 }
 
 function score() {
+  // The 300's was worked out with the parser of that day, and this one would change it.
+  if (fs.existsSync(at("result.json"))) throw new Error(`${at("result.json")} is already worked out`);
   const { gold, scored, items } = saved();
   const again = Object.fromEntries(tsv(at("second.tsv")).map(([c, f, v]) => [`${c}/${f}`, v]));
   for (const x of items) {
@@ -136,9 +144,11 @@ function score() {
     if (x.judgement === "wrong" && ((x.group === "only on-device differs" && x.onDevice === x.reading.value) || (x.group === "only gemini differs" && x.gemini === x.reading.value))) g["wrong, other system right"]++;
   }
   const corrected = relabel(scored, truth([...one, ...different]));
+  // As the first readings alone would correct them, before the second look.
+  const byFirst = Object.fromEntries([...one, ...different].filter((x) => judge(parseReading(x.first), x.label) === "wrong").map((x) => [keyOf(x), parseReading(x.first).value]));
   const out = {
     groups,
-    gap: { asLabelled: gap(scored), corrected: gap(corrected), correctedOneSidedOnly: gap(relabel(scored, truth(one))), withSampleToo: gap(relabel(scored, truth(items))), unsureToOnDevice: settled("onDevice"), unsureToGemini: settled("gemini") },
+    gap: { asLabelled: gap(scored), corrected: gap(corrected), correctedByFirstReadings: gap(relabel(scored, byFirst)), correctedOneSidedOnly: gap(relabel(scored, truth(one))), withSampleToo: gap(relabel(scored, truth(items))), unsureToOnDevice: settled("onDevice"), unsureToGemini: settled("gemini") },
     accuracy: { asLabelled: level(scored), corrected: level(corrected) },
     fields: items.map(({ code, id, field, group, label, onDevice, gemini, first, final, judgement }) => ({ code, id, field, group, label, onDevice, gemini, first, final, judgement })),
   };
@@ -149,6 +159,8 @@ function score() {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const job = { draw, second, score }[process.argv[2]];
-  if (!job) { console.error("usage: node eval/label-check.mjs draw | second | score"); process.exit(2); }
+  if (!job) { console.error("usage: node eval/label-check.mjs draw | second | score [sealed --holdout]"); process.exit(2); }
+  if (process.argv[3] === "sealed") set = SETS.sealed;
+  refuseHoldout(set.data, process.argv.includes("--holdout"));
   job();
 }
