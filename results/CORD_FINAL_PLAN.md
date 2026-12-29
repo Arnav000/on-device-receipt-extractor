@@ -83,7 +83,7 @@ Tooling: `eval/gemini-train-dev.mjs`, tested in `test/gemini-train-dev.test.mjs`
 | Step 1's three conditions for spending the 304 no longer decide it | they asked whether more receipts would settle the previous parser's gap. The two sets can't be pooled for a new parser |
 | The labels of the 304 will drop one printed decimal, as `9,817.8` to 9,817, and `data/prepare_cord.py` (`3625e77`) joins the frozen files | the decimal fix was made to the label script too. The 300's labels were written before it, and two of them have the old fault |
 | Tooling: the Gemini runner needs pointing at the 304 | missing from the first list |
-| The tooling is built, at `33fe7c8` and `945c620`, and joins the frozen files | the plan asked for it before any receipt is opened |
+| The tooling is built, at `33fe7c8`, `945c620` and `fc0f6ad`, and joins the frozen files | the plan asked for it before any receipt is opened |
 
 **Not changed:** the decision rule and its 2.0 limit, what counts as an unanswered receipt, the seven days and what a stalled run means, the cloud model and prompt, the reading model (GLM-OCR), the image size, the scoring, and which receipts.
 
@@ -119,7 +119,7 @@ the frozen parser, on CORD receipts nobody has read?**
 
 ## What is frozen
 
-**The commit scored is `27ecc70`**, which covers the parser, the page, the runners and the split. The tooling came later, at `33fe7c8` and `945c620`. From this plan's commit
+**The commit scored is `27ecc70`**, which covers the parser, the page, the runners and the split. The tooling came later, at `33fe7c8`, `945c620` and `fc0f6ad`. From this plan's commit
 until the score is committed, these files don't change. The run starts only if `git hash-object <file>` on the working copy and
 `git rev-parse HEAD:<file>` both begin with these values:
 
@@ -135,8 +135,8 @@ until the score is committed, these files don't change. The run starts only if `
 | `eval/score.mjs`, `eval/metrics.mjs` | `724716b`, `6f25608` | the scoring |
 | `data/prepare_cord.py` | `3625e77` | how CORD's text becomes a label |
 | `data/cord/train_split.json` | `0c517a2` | which 304 receipts: those marked `holdout` |
-| `eval/sealed-test.mjs`, `eval/gemini-train-dev.mjs` | `266e0fd`, `8334902` | the test's checks and score, and the pace, cap and three-failure rule. Added at `33fe7c8`, and the first changed after the review, at `945c620` |
-| `eval/cut512.html` | `e89016f` | the earlier parser's token limit. Added at `33fe7c8` |
+| `eval/sealed-test.mjs`, `eval/gemini-train-dev.mjs` | `9132b98`, `8334902` | the test's checks and score, and the pace, cap and three-failure rule. Added at `33fe7c8`, and the first changed after each review, at `945c620` and `fc0f6ad` |
+| `eval/cut512.html` | `f911938` | the earlier parser's token limit. Added at `33fe7c8`, changed at `fc0f6ad` |
 | `data/split_cord_train.py` | `0951160` | writing the 304 to disk. Changed at `33fe7c8` |
 
 The model weights load from the default branch of `onnx-community/GLM-OCR-ONNX`. It was last seen at `aea46198`. If it has moved before the
@@ -225,7 +225,7 @@ the parser and the labelling all differ. The gain from the parser is read only f
 
 ## Before any receipt is opened
 
-**Built on 2026-12-29, at `33fe7c8`, and corrected after a review at `945c620`**, without opening any of the 304. What was asked for:
+**Built on 2026-12-29, at `33fe7c8`, and corrected after two reviews, at `945c620` and `fc0f6ad`**, without opening any of the 304. What was asked for:
 
 1. **Writing the 304 to disk.** `data/split_cord_train.py` writes only the first 300. The new option must reproduce `train_split.json` byte for byte
    or stop, and print counts only. The folder is `data/cord/spare-holdout/`, because `eval/guard.mjs` already refuses that name without `--holdout`. It would not
@@ -242,15 +242,15 @@ the parser and the labelling all differ. The gain from the parser is read only f
 | --- | --- | --- |
 | `data/split_cord_train.py --write-holdout` | made-up receipts (`test/test_split_cord_train.py`), and its writing step on the 300: the same images, and the same labels but for the two taxes above | working the split out again from CORD itself, because that loads the 304. If it doesn't match, nothing is written |
 | `eval/sealed-test.mjs score` | the 300 (the same 95.3%, 95.7% and 0.3 as before), and made-up answers under the 304's names in a separate copy of the repository | |
-| `eval/cut512.html` | the 300: identical to the cut saved before | |
+| `eval/cut512.html` | the 300: identical to the cut saved before. 200 made-up transcripts in Thai, Tamil, Hindi and mixed scripts: none over the limit | |
 | `eval/sealed-test.mjs gemini` | its runner on the 300 with a stand-in for the API, one failed request included | real requests to the API, last made on 2026-12-28 |
 | `eval/sealed-test.mjs record` | only that the weights are still at `aea46198` | the command itself, which reads the API's model list |
 
-**The commands, in order**, from the repository's folder, in the same `.venv` that made the split. Nothing is upgraded, cloned again or checked out again before the run: a different pillow could change the split, and different line endings change the prompt.
+**The commands, in order**, from the repository's folder, in Git Bash, in the same `.venv` that made the split. PowerShell refuses `npm` on this machine. Nothing is upgraded, cloned again or checked out again before the run: a different pillow could change the split, and different line endings change the prompt.
 
 Before anything is opened:
 
-1. The full test suite passes. The free daily limit is read in AI Studio. The laptop is on mains power and set not to sleep, and Windows' graphics settings give the browser the NVIDIA chip.
+1. `npm test` and `.venv/Scripts/python -X utf8 test/test_split_cord_train.py` pass. The free daily limit is read in AI Studio. The laptop is on mains power and set not to sleep, and Windows' graphics settings give the browser the NVIDIA chip.
 2. `node eval/serve.mjs --holdout`, with its output kept in a file. In the browser that will do the run, open `/eval/ondevice.html?dir=data/cord/train-dev&out=adapter-check&rows=canvas1&n=1`. Its first line must name the NVIDIA adapter. It once ran on the AMD graphics by mistake.
 3. `node eval/sealed-test.mjs record sealed before --holdout`, then commit the two files it saved. It stops if the weights have moved or the model is missing.
 4. `node eval/sealed-test.mjs ready sealed --holdout`. It must say Ready.
@@ -258,7 +258,7 @@ Before anything is opened:
 The 304 are opened by the next command:
 
 5. `.venv/Scripts/python data/split_cord_train.py --write-holdout`, then `node eval/sealed-test.mjs check sealed --holdout`
-6. Open `/eval/ondevice.html?dir=data/cord/spare-holdout&out=cord-sealed&rows=canvas1`. If the page has to be opened again, step 2's check comes first. After an engine failure: `node eval/sealed-test.mjs page-failed sealed <id> --holdout`
+6. Open `/eval/ondevice.html?dir=data/cord/spare-holdout&out=cord-sealed&rows=canvas1`. If the page has to be opened again, step 2's check comes first. After an engine failure, once for each failure the page shows: `node eval/sealed-test.mjs page-failed sealed <id> --holdout`
 7. `node eval/sealed-test.mjs gemini sealed --holdout`, at the same time as the page or later the same day
 8. Open `/eval/cut512.html?from=cord-sealed&out=cord-sealed`
 9. `node eval/sealed-test.mjs record sealed after --holdout`, then `node eval/sealed-test.mjs score sealed --holdout`. Commit the score before anything is read. Files are added by name, never with `git add -A`
@@ -266,13 +266,20 @@ The 304 are opened by the next command:
 **If something goes wrong**, decided before the run:
 
 - **"request failed" from Gemini** is one failure for that receipt. Wait ten minutes before the next start, so that a short outage can't use up all three. A start that can't reach the API at all counts nothing.
-- **Gemini rejects an image with HTTP 400.** The runner stops and counts nothing, because a bad key gives a 400 too. If the message is about the image, `node eval/sealed-test.mjs gemini-failed sealed --holdout` counts one failure, and `gemini` is started again. The third makes it five blanks, as for any other failure.
+- **Gemini rejects an image with HTTP 400, 413 or another 4xx.** The runner stops and counts nothing, because a bad key gives a 400 too. A 401, 403, 404 or 429 is never about an image, and the command refuses it. If the message is about the image, `node eval/sealed-test.mjs gemini-failed sealed --holdout` counts one failure, and `gemini` is started again. The third makes it five blanks, as for any other failure.
 - **"line N is incomplete"** means a save was cut off. If it is the file's last line, that line is deleted. A receipt without an answer is then asked again. A complete answer is never deleted.
+- **"complete but has no line break after it"** means only the line break is missing: add one and delete nothing. If two complete answers ended up on one line, they are split into two lines.
+  These files are edited in an editor that keeps UTF-8 without a BOM, never with PowerShell, which can change the characters.
+- **"already running as process N"** when nothing is running: a start was killed and Windows gave its number to another program. If process N isn't `node`, `results/cord-sealed/gemini/running.lock` is deleted.
 - **Seven days pass with answers missing.** `gemini` refuses to go on. No script writes this up: "no verdict" is written in `results/README.md` by hand.
 - **The split doesn't match.** Nothing is written. Stop and report.
 
 **Reviewed on 2026-12-29** by an AI assistant that hadn't written the scripts. The scoring, the gap's direction and the decision rule matched this plan. It found that a rejected image would have blocked the run for good, that restarts while offline could blank a receipt, that two Gemini starts
-could save answers twice, and that several checks came after the opening. These were fixed at `945c620`, and the order above was changed. The fixes themselves were not reviewed again.
+could save answers twice, and that several checks came after the opening. These were fixed at `945c620`, and the order above was changed.
+
+**Reviewed a second time the same day** by another AI assistant that had written neither the scripts nor the first review. The first fixes work, and the commands, their order and the frozen files match. It found two ways the run could still get stuck after the opening: an image rejected
+with a 4xx other than 400, and a transcript whose cut lands inside a character and then counts as more than 512 tokens. It also found that the half-line message could tell someone to delete a complete answer. All three were fixed at `fc0f6ad`.
+The tests cover each check by itself, but mostly not that the commands call them. That was tried by running the commands on made-up receipts. These last fixes were tested and not reviewed again.
 
 ## The run
 
