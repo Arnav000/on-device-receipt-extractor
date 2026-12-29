@@ -1,0 +1,150 @@
+{
+ "groups": {
+  "only on-device differs": {
+   "fields": 46,
+   "right": 43,
+   "wrong": 0,
+   "cannot tell": 3,
+   "wrong, other system right": 0
+  },
+  "only gemini differs": {
+   "fields": 21,
+   "right": 15,
+   "wrong": 0,
+   "cannot tell": 6,
+   "wrong, other system right": 0
+  },
+  "both differ, different answers": {
+   "fields": 2,
+   "right": 1,
+   "wrong": 1,
+   "cannot tell": 0,
+   "wrong, other system right": 0
+  }
+ },
+ "gap": {
+  "asLabelled": {
+   "points": 1.644736842,
+   "lo": 0.394736842,
+   "hi": 2.960526316,
+   "verdict": "unsettled"
+  },
+  "corrected": {
+   "points": 1.710526316,
+   "lo": 0.458881579,
+   "hi": 3.092105263,
+   "verdict": "unsettled"
+  },
+  "correctedByFirstReadings": {
+   "points": 1.710526316,
+   "lo": 0.458881579,
+   "hi": 3.092105263,
+   "verdict": "unsettled"
+  },
+  "correctedOneSidedOnly": {
+   "points": 1.644736842,
+   "lo": 0.394736842,
+   "hi": 2.960526316,
+   "verdict": "unsettled"
+  },
+  "withSampleToo": {
+   "points": 1.710526316,
+   "lo": 0.458881579,
+   "hi": 3.092105263,
+   "verdict": "unsettled"
+  },
+  "unsureToOnDevice": {
+   "points": 1.315789474,
+   "lo": 0.065789474,
+   "hi": 2.565789474,
+   "verdict": "unsettled"
+  },
+  "unsureToGemini": {
+   "points": 2.5,
+   "lo": 1.315789474,
+   "hi": 3.815789474,
+   "verdict": "unsettled"
+  }
+ },
+ "accuracy": {
+  "asLabelled": {
+   "on-device": 0.9572368421052632,
+   "gemini": 0.9736842105263158
+  },
+  "corrected": {
+   "on-device": 0.9572368421052632,
+   "gemini": 0.9743421052631579
+  }
+ },
+ "fields": [
+  {"code":"r021","id":"cord-train-0413","field":"subtotal","group":"only on-device differs","label":250000,"onDevice":null,"gemini":250000,"first":"?","final":"?","judgement":"cannot tell"},
+  {"code":"r023","id":"cord-train-0132","field":"subtotal","group":"only gemini differs","label":107272,"onDevice":107272,"gemini":null,"first":"107272","final":"107272","judgement":"right"},
+  {"code":"r002","id":"cord-train-0692","field":"tax","group":"only gemini differs","label":1546,"onDevice":1546,"gemini":155,"first":"1546","final":"1546","judgement":"right"},
+  {"code":"r018","id":"cord-train-0241","field":"cash","group":"only on-device differs","label":null,"onDevice":500,"gemini":null,"first":"-","final":"-","judgement":"right"},
+  {"code":"r042","id":"cord-train-0667","field":"total","group":"only gemini differs","label":105999,"onDevice":105999,"gemini":null,"first":"105999","final":"105999","judgement":"right"},
+  {"code":"r030","id":"cord-train-0381","field":"total","group":"only on-device differs","label":16000,"onDevice":null,"gemini":16000,"first":"16000","final":"16000","judgement":"right"},
+  {"code":"r024","id":"cord-train-0564","field":"tax","group":"only on-device differs","label":3273,"onDevice":null,"gemini":3273,"first":"3273","final":"3273","judgement":"right"},
+  {"code":"r041","id":"cord-train-0402","field":"subtotal","group":"only on-device differs","label":225000,"onDevice":null,"gemini":225000,"first":"225000","final":"225000","judgement":"right"},
+  {"code":"r008","id":"cord-train-0640","field":"cash","group":"only on-device differs","label":50000,"onDevice":null,"gemini":50000,"first":"50000","final":"50000","judgement":"right"},
+  {"code":"r006","id":"cord-train-0138","field":"total","group":"only on-device differs","label":422730,"onDevice":366000,"gemini":422730,"first":"422730","final":"422730","judgement":"right"},
+  {"code":"r029","id":"cord-train-0471","field":"change","group":"only on-device differs","label":20000,"onDevice":null,"gemini":20000,"first":"?","final":"?","judgement":"cannot tell"},
+  {"code":"r011","id":"cord-train-0271","field":"cash","group":"only gemini differs","label":50000,"onDevice":50000,"gemini":36000,"first":"50000","final":"50000","judgement":"right"},
+  {"code":"r009","id":"cord-train-0308","field":"total","group":"only on-device differs","label":140000,"onDevice":142000,"gemini":140000,"first":"140000","final":"140000","judgement":"right"},
+  {"code":"r028","id":"cord-train-0668","field":"tax","group":"only on-device differs","label":8636,"onDevice":636,"gemini":8636,"first":"8636","final":"8636","judgement":"right"},
+  {"code":"r032","id":"cord-train-0137","field":"cash","group":"only gemini differs","label":null,"onDevice":null,"gemini":88000,"first":"?","final":"?","judgement":"cannot tell"},
+  {"code":"r038","id":"cord-train-0363","field":"total","group":"only on-device differs","label":58000,"onDevice":null,"gemini":58000,"first":"58000","final":"58000","judgement":"right"},
+  {"code":"r025","id":"cord-train-0323","field":"tax","group":"only gemini differs","label":3909,"onDevice":3909,"gemini":null,"first":"3909","final":"3909","judgement":"right"},
+  {"code":"r004","id":"cord-train-0601","field":"subtotal","group":"only gemini differs","label":116200,"onDevice":116200,"gemini":58100,"first":"?","final":"?","judgement":"cannot tell"},
+  {"code":"r045","id":"cord-train-0264","field":"cash","group":"only on-device differs","label":null,"onDevice":72000,"gemini":null,"first":"-","final":"-","judgement":"right"},
+  {"code":"r020","id":"cord-train-0147","field":"subtotal","group":"only gemini differs","label":18182,"onDevice":18182,"gemini":15455,"first":"?","final":"?","judgement":"cannot tell"},
+  {"code":"r017","id":"cord-train-0088","field":"subtotal","group":"only on-device differs","label":45490,"onDevice":null,"gemini":45490,"first":"45490","final":"45490","judgement":"right"},
+  {"code":"r014","id":"cord-train-0509","field":"subtotal","group":"only gemini differs","label":null,"onDevice":null,"gemini":49090,"first":"-","final":"-","judgement":"right"},
+  {"code":"r006","id":"cord-train-0138","field":"subtotal","group":"only on-device differs","label":366000,"onDevice":null,"gemini":366000,"first":"366000","final":"366000","judgement":"right"},
+  {"code":"r002","id":"cord-train-0692","field":"total","group":"both differ, different answers","label":17001,"onDevice":17000,"gemini":1700,"first":"17001","final":"17001","judgement":"right"},
+  {"code":"r015","id":"cord-train-0558","field":"tax","group":"only on-device differs","label":107100,"onDevice":null,"gemini":107100,"first":"107100","final":"107100","judgement":"right"},
+  {"code":"r015","id":"cord-train-0558","field":"total","group":"only on-device differs","label":1178100,"onDevice":null,"gemini":1178100,"first":"1178100","final":"1178100","judgement":"right"},
+  {"code":"r013","id":"cord-train-0216","field":"cash","group":"only on-device differs","label":null,"onDevice":23000,"gemini":null,"first":"-","final":"-","judgement":"right"},
+  {"code":"r021","id":"cord-train-0413","field":"total","group":"only on-device differs","label":275000,"onDevice":null,"gemini":275000,"first":"275000","final":"275000","judgement":"right"},
+  {"code":"r001","id":"cord-train-0214","field":"tax","group":"only gemini differs","label":5300,"onDevice":5300,"gemini":null,"first":"5300","final":"5300","judgement":"right"},
+  {"code":"r037","id":"cord-train-0289","field":"cash","group":"only on-device differs","label":200000,"onDevice":null,"gemini":200000,"first":"200000","final":"200000","judgement":"right"},
+  {"code":"r035","id":"cord-train-0584","field":"total","group":"only on-device differs","label":79750,"onDevice":79500,"gemini":79750,"first":"79750","final":"79750","judgement":"right"},
+  {"code":"r015","id":"cord-train-0558","field":"subtotal","group":"only on-device differs","label":1071000,"onDevice":null,"gemini":1071000,"first":"1071000","final":"1071000","judgement":"right"},
+  {"code":"r047","id":"cord-train-0592","field":"tax","group":"both differ, different answers","label":null,"onDevice":4855,"gemini":4955,"first":"4955","final":"4955","judgement":"wrong"},
+  {"code":"r034","id":"cord-train-0057","field":"total","group":"only on-device differs","label":39000,"onDevice":null,"gemini":39000,"first":"39000","final":"39000","judgement":"right"},
+  {"code":"r026","id":"cord-train-0258","field":"subtotal","group":"only gemini differs","label":41000,"onDevice":41000,"gemini":null,"first":"41000","final":"41000","judgement":"right"},
+  {"code":"r019","id":"cord-train-0424","field":"subtotal","group":"only gemini differs","label":35000,"onDevice":35000,"gemini":null,"first":"35000","final":"35000","judgement":"right"},
+  {"code":"r024","id":"cord-train-0564","field":"subtotal","group":"only on-device differs","label":32727,"onDevice":null,"gemini":32727,"first":"32727","final":"32727","judgement":"right"},
+  {"code":"r032","id":"cord-train-0137","field":"subtotal","group":"only gemini differs","label":80000,"onDevice":80000,"gemini":null,"first":"80000","final":"80000","judgement":"right"},
+  {"code":"r036","id":"cord-train-0454","field":"cash","group":"only on-device differs","label":50000,"onDevice":60000,"gemini":50000,"first":"50000","final":"50000","judgement":"right"},
+  {"code":"r023","id":"cord-train-0132","field":"cash","group":"only gemini differs","label":null,"onDevice":null,"gemini":117999,"first":"?","final":"?","judgement":"cannot tell"},
+  {"code":"r037","id":"cord-train-0289","field":"total","group":"only on-device differs","label":185900,"onDevice":null,"gemini":185900,"first":"185900","final":"185900","judgement":"right"},
+  {"code":"r012","id":"cord-train-0053","field":"total","group":"only on-device differs","label":36000,"onDevice":null,"gemini":36000,"first":"?","final":"?","judgement":"cannot tell"},
+  {"code":"r043","id":"cord-train-0351","field":"tax","group":"only on-device differs","label":3137,"onDevice":31363,"gemini":3137,"first":"3137","final":"3137","judgement":"right"},
+  {"code":"r027","id":"cord-train-0613","field":"subtotal","group":"only on-device differs","label":241000,"onDevice":null,"gemini":241000,"first":"241000","final":"241000","judgement":"right"},
+  {"code":"r017","id":"cord-train-0088","field":"total","group":"only on-device differs","label":50039,"onDevice":45490,"gemini":50039,"first":"50039","final":"50039","judgement":"right"},
+  {"code":"r020","id":"cord-train-0147","field":"total","group":"only on-device differs","label":17001,"onDevice":17000,"gemini":17001,"first":"17001","final":"17001","judgement":"right"},
+  {"code":"r039","id":"cord-train-0388","field":"total","group":"only on-device differs","label":553200,"onDevice":null,"gemini":553200,"first":"553200","final":"553200","judgement":"right"},
+  {"code":"r021","id":"cord-train-0413","field":"tax","group":"only on-device differs","label":25000,"onDevice":null,"gemini":25000,"first":"25000","final":"25000","judgement":"right"},
+  {"code":"r007","id":"cord-train-0116","field":"tax","group":"only on-device differs","label":2727,"onDevice":2,"gemini":2727,"first":"2727","final":"2727","judgement":"right"},
+  {"code":"r010","id":"cord-train-0280","field":"total","group":"only gemini differs","label":25000,"onDevice":25000,"gemini":null,"first":"25000","final":"25000","judgement":"right"},
+  {"code":"r040","id":"cord-train-0433","field":"cash","group":"only on-device differs","label":125000,"onDevice":null,"gemini":125000,"first":"125000","final":"125000","judgement":"right"},
+  {"code":"r012","id":"cord-train-0053","field":"subtotal","group":"only on-device differs","label":36000,"onDevice":4,"gemini":36000,"first":"36000","final":"36000","judgement":"right"},
+  {"code":"r027","id":"cord-train-0613","field":"tax","group":"only on-device differs","label":25908,"onDevice":null,"gemini":25908,"first":"25908","final":"25908","judgement":"right"},
+  {"code":"r008","id":"cord-train-0640","field":"tax","group":"only gemini differs","label":4454,"onDevice":4454,"gemini":4455,"first":"4454","final":"4454","judgement":"right"},
+  {"code":"r037","id":"cord-train-0289","field":"subtotal","group":"only on-device differs","label":169000,"onDevice":null,"gemini":169000,"first":"169000","final":"169000","judgement":"right"},
+  {"code":"r027","id":"cord-train-0613","field":"total","group":"only on-device differs","label":284983,"onDevice":241000,"gemini":284983,"first":"284983","final":"284983","judgement":"right"},
+  {"code":"r003","id":"cord-train-0377","field":"subtotal","group":"only gemini differs","label":40000,"onDevice":40000,"gemini":null,"first":"40000","final":"40000","judgement":"right"},
+  {"code":"r016","id":"cord-train-0758","field":"cash","group":"only on-device differs","label":null,"onDevice":4500,"gemini":null,"first":"-","final":"-","judgement":"right"},
+  {"code":"r023","id":"cord-train-0132","field":"total","group":"only gemini differs","label":117999,"onDevice":117999,"gemini":107272,"first":"117999","final":"117999","judgement":"right"},
+  {"code":"r022","id":"cord-train-0361","field":"tax","group":"only on-device differs","label":null,"onDevice":25637,"gemini":null,"first":"-","final":"-","judgement":"right"},
+  {"code":"r046","id":"cord-train-0748","field":"subtotal","group":"only on-device differs","label":127678,"onDevice":null,"gemini":127678,"first":"127678","final":"127678","judgement":"right"},
+  {"code":"r044","id":"cord-train-0569","field":"cash","group":"only on-device differs","label":34000,"onDevice":null,"gemini":34000,"first":"34000","final":"34000","judgement":"right"},
+  {"code":"r024","id":"cord-train-0564","field":"total","group":"only on-device differs","label":36000,"onDevice":35000,"gemini":36000,"first":"36000","final":"36000","judgement":"right"},
+  {"code":"r029","id":"cord-train-0471","field":"cash","group":"only gemini differs","label":null,"onDevice":null,"gemini":50000,"first":"?","final":"?","judgement":"cannot tell"},
+  {"code":"r005","id":"cord-train-0534","field":"change","group":"only on-device differs","label":3500,"onDevice":3000,"gemini":3500,"first":"3500","final":"3500","judgement":"right"},
+  {"code":"r014","id":"cord-train-0509","field":"tax","group":"only on-device differs","label":4909,"onDevice":null,"gemini":4909,"first":"4909","final":"4909","judgement":"right"},
+  {"code":"r033","id":"cord-train-0596","field":"subtotal","group":"only gemini differs","label":42000,"onDevice":42000,"gemini":null,"first":"42000","final":"42000","judgement":"right"},
+  {"code":"r031","id":"cord-train-0588","field":"change","group":"only on-device differs","label":0,"onDevice":null,"gemini":0,"first":"0","final":"0","judgement":"right"},
+  {"code":"r002","id":"cord-train-0692","field":"subtotal","group":"only gemini differs","label":18182,"onDevice":18182,"gemini":1545,"first":"?","final":"?","judgement":"cannot tell"}
+ ]
+}

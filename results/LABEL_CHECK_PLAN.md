@@ -114,3 +114,24 @@ The rules for judging an amount, the two passes, what "cannot tell" means and th
 - **Two receipts to a sheet, not three**, so the print is larger.
 
 The corrected gap is given both ways, by the first readings alone and after the second look, because on the 300 the two differed. The judge is again an AI assistant that built this parser. It has seen none of these receipts, transcripts or answers, only the scores.
+
+## Result on the 304, added after the check
+
+**The corrected gap is 1.7 points (0.5 to 3.1), beside the measured 1.6 (0.4 to 3.0). Both are unsettled.** The first readings were committed as `fe6a297` and the second look as `7e30ae9`, both before unblinding.
+Every judgement is in [`label-check/result.json`](cord-sealed/label-check/result.json).
+
+| Group | Fields | Label right | Label wrong | Cannot tell |
+| --- | --- | --- | --- | --- |
+| Only on-device differs from the label | 46 | 43 | 0 | 3 |
+| Only Gemini differs from the label | 21 | 15 | 0 | 6 |
+| **The 67 together** | 67 | 58 | **0: 0.0% (0.0 to 5.4)** | 9 |
+| Both differ, different answers | 2 | 1 | 1 | 0 |
+
+- **The one wrong label** is the tax on `cord-train-0592`, printed `PB 1  4.955` and labelled as absent. Gemini read 4,955. The page read 4,855, one digit off, so only Gemini gains.
+- **The first readings and the second look agree here**, so there is one corrected gap and not two. Only that one field needed a second look.
+- **The nine that can't be told** are mostly cases the judging rules leave open: three subtotals printed twice, before and after a discount; a subtotal labelled `TA1`; a total labelled `PAID`; two payments whose method may be named on a blurred line; and a payment and its
+  change, both labelled only `JOOX`. CORD's label stands for all nine. Settled for the page wherever possible, the gap is 1.3 (0.1 to 2.6). Settled for Gemini, 2.5 (1.3 to 3.8). Both are unsettled too. The 2.5 is slightly too high: on one of
+  the subtotals Gemini's answer, 1,545, is neither printed amount.
+- **So the gap's side of the 2.0 limit depends on how those nine are read**, and the interval contains 2.0 in every case.
+
+With the one label corrected the page stays at 95.7% and Gemini at 97.4%. The 17 fields on which both gave the same answer against the label weren't checked. The limits above apply here too: one judge, an AI assistant that built this parser, and not a person.
