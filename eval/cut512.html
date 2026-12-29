@@ -26,9 +26,13 @@ try {
     const over = ids.length > LIMIT;
     cut += over;
     if (done.has(id)) continue;
-    const text = over ? tokenizer.decode(ids.slice(0, LIMIT), { skip_special_tokens: true }) : raw[0];
-    // Counted again from the text that is saved, so the limit is checked and not assumed.
-    const kept = count(text);
+    // Counted again from the text that is saved, so the limit is checked and not assumed. A cut inside a character can
+    // count as more tokens than were kept, and then one more is dropped.
+    let text = raw[0], kept = ids.length;
+    for (let n = LIMIT; over && kept > LIMIT && n > 0; n--) {
+      text = tokenizer.decode(ids.slice(0, n), { skip_special_tokens: true });
+      kept = count(text);
+    }
     if (kept > LIMIT) throw new Error(`${id} is still ${kept} tokens after the cut`);
     longest = Math.max(longest, kept);
     const saved = await fetch("/api/save", { method: "POST", body: JSON.stringify({ out, row: "first512", record: { id, row: "first512", tokens: ids.length, raw: [text] } }) });

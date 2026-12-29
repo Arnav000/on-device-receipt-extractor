@@ -196,10 +196,12 @@ test("record before needs the planned weights and model, and comes before any an
 test("half a saved line is named instead of being built on", () => {
   const file = path.join(tmp(), "x.jsonl");
   requireWhole(file);
-  for (const [text, line] of [['{"a":1}\n{"a"', 2], ['{"a":1}', 1], ['{"a"\n{"a":1}\n', 1]]) {
+  for (const [text, line] of [['{"a":1}\n{"a"', 2], ['{"a"\n{"a":1}\n', 1]]) {
     fs.writeFileSync(file, text);
     assert.throws(() => requireWhole(file), new RegExp(`line ${line} is incomplete`));
   }
+  fs.writeFileSync(file, '{"a":1}\n{"a":2}');
+  assert.throws(() => requireWhole(file), /line 2 is complete.*delete nothing/);
   fs.writeFileSync(file, '{"a":1}\r\n{"a":2}\n');
   requireWhole(file);
 });
@@ -236,7 +238,7 @@ test("an image Gemini rejects is counted by hand, blank after three starts, and 
   const { f, good, start, saved } = runner();
   let sent = 0;
   const post = async () => (sent++ < 3 ? { status: 400, json: { error: { message: "Unable to process input image" } } } : good);
-  assert.throws(() => geminiFailed(f, ["a", "b"]), /not rejected/);
+  assert.throws(() => geminiFailed(f, ["a", "b"]), /not a rejected image/);
   for (const n of [1, 2, 3]) {
     await assert.rejects(start(post));
     assert.equal(saved().length, 0);
@@ -246,6 +248,15 @@ test("an image Gemini rejects is counted by hand, blank after three starts, and 
   await start(post);
   assert.deepEqual(saved().map((r) => [r.id, r.unanswered ?? false]), [["a", true], ["b", false]]);
   assert.throws(() => geminiFailed(f, ["a", "b"]), /every receipt has an answer/);
+});
+
+test("an image rejected as too large counts like a 400, and a refused key, missing model or quota never does", () => {
+  for (const [status, counts] of [[413, true], [415, true], [401, false], [403, false], [404, false], [429, false], [500, false], [200, false], ["no response", false]]) {
+    const { f } = runner();
+    write(f.requests, [{ at: "2027-01-01T00:00:00Z", status }]);
+    if (counts) assert.deepEqual(geminiFailed(f, ["a", "b"]), { id: "a", n: 1 });
+    else assert.throws(() => geminiFailed(f, ["a", "b"]), /not a rejected image/, String(status));
+  }
 });
 
 test("requests are 4.5 seconds apart", async () => {

@@ -57,6 +57,8 @@ export function requireWhole(file) {
   text.split("\n").forEach((line, i, all) => {
     let whole = i < all.length - 1 || line === "";
     if (whole && line.trim()) try { JSON.parse(line); } catch { whole = false; }
+    if (!whole && i === all.length - 1) try { JSON.parse(line); whole = "no break"; } catch {}
+    if (whole === "no break") throw new Error(`${file}: line ${i + 1} is complete but has no line break after it. Add one and delete nothing`);
     if (!whole) throw new Error(`${file}: line ${i + 1} is incomplete. If it is the last line, delete it and start again; if not, stop`);
   });
 }
@@ -172,15 +174,17 @@ export function pageFailed(file, failures, id, want) {
   return n;
 }
 
-// The image Gemini rejected is the first one without an answer. eval/cloud.mjs stops at a 400 and nothing counts it, since a
-// bad key gives a 400 too: whoever reads the message decides. One rejected request can be counted once.
+// The image Gemini rejected is the first one without an answer. eval/cloud.mjs stops at any 4xx but 429 and nothing counts it,
+// since a bad key gives a 400 too: whoever reads the message decides. One rejected request can be counted once. A 401, 403 or
+// 404 is about the key or the model and never about an image.
 export function geminiFailed(f, want) {
   const answered = new Set(lines(f.gemini).map((r) => r.id));
   const id = want.find((x) => !answered.has(x)), last = lines(f.requests).at(-1), failures = lines(f.geminiFailures);
   if (!id) throw new Error("every receipt has an answer");
-  if (last?.status !== 400) throw new Error("the last request was not rejected with a 400");
+  const status = last?.status;
+  if (!(status >= 400 && status < 500) || [401, 403, 404, 429].includes(status)) throw new Error("the last request was not a rejected image");
   if (failures.some((r) => r.request === last.at)) throw new Error("that request is already counted: run gemini again");
-  fs.appendFileSync(f.geminiFailures, JSON.stringify({ id, at: new Date().toISOString(), error: "HTTP 400", request: last.at }) + "\n");
+  fs.appendFileSync(f.geminiFailures, JSON.stringify({ id, at: new Date().toISOString(), error: `HTTP ${status}`, request: last.at }) + "\n");
   const n = failures.filter((r) => r.id === id).length + 1;
   if (n >= GIVE_UP) fs.appendFileSync(f.gemini, JSON.stringify({ id, answer: "", model: CONFIG.model, promptSha256: PROMPT, unanswered: true }) + "\n");
   return { id, n };
