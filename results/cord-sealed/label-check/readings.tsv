@@ -1,0 +1,48 @@
+# code	subtotal	tax	total	cash	change note
+r001	-	5300	58000	100000	42000	the line under TAX 10%, its own label blurred
+r002	?	1546	17001	-	-	two lines labelled Subtotal, before and after a discount; FLAZZ is an e-wallet
+r003	40000	-	40000	40000	0	ITEMS :1 40,000 taken as the sum of the items
+r004	?	5810	63910	64000	90	two lines labelled Subtotal, before and after a discount
+r005	-	-	36500	40000	3500	
+r006	366000	38430	422730	-	-	Total 7 item is the sum of the items
+r007	27272	2727	29999	29999	-	digits partly under a stamp, confirmed by the sums
+r008	44545	4454	49000	50000	1000	
+r009	-	-	140000	150000	10000	
+r010	25000	-	25000	50000	25000	DUE is the amount to pay
+r011	-	-	36000	50000	14000	Tendered 50,000, then CASH 36,000
+r012	36000	-	?	-	0	PAID may be the total
+r013	20909	2091	23000	-	-	T-CASH is an e-wallet
+r014	-	4909	53999	54000	-	
+r015	1071000	107100	1178100	-	-	the second SUBTOTAL, after tax, is the amount to pay
+r016	24000	-	22500	-	-	TOTAL SALES
+r017	45490	4549	50039	-	0	TOTAL is before tax, Netto after
+r018	44999	4500	49500	-	500	paid by coupon; Sisa Bayar taken as the change
+r019	35000	-	35000	50000	15000	
+r020	?	1546	17001	-	-	two lines labelled Subtotal, before and after a discount
+r021	?	25000	275000	300000	25000	TA1 may be the subtotal or only the taxed amount
+r022	243000	-	282000	-	-	Others 25.637 is not labelled as a tax
+r023	107272	10727	117999	?	0	a blurred line may name the payment method
+r024	32727	3273	36000	50000	14000	the AMOUNT line under the rate is the tax
+r025	-	3909	43000	50000	7000	
+r026	41000	-	41000	41000	0	
+r027	241000	25908	284983	-	0	
+r028	86363	8636	94999	94999	5001	
+r029	-	-	30000	?	?	both lines are labelled only JOOX
+r030	16000	-	16000	16000	-	
+r031	106364	10636	117000	-	0	
+r032	80000	8000	88000	?	0	a blurred line may name the payment method
+r033	42000	-	42000	102000	60000	
+r034	39000	-	39000	39000	-	
+r035	72500	7250	79750	79500	20500	rounding line below Total Amount
+r036	-	?	45000	50000	5000	a blurred line under CHANGE may be the tax
+r037	169000	16900	185900	200000	14100	
+r038	52727	5273	58000	58000	42000	
+r039	481000	48100	553200	-	-	
+r040	113636	11364	125000	125000	5000	
+r041	225000	22500	247500	247500	-	
+r042	96363	9636	105999	105999	0	
+r043	31363	3137	34500	-	-	
+r044	-	-	34000	34000	?	the last line is cut off
+r045	332000	35690	392590	-	-	
+r046	127678	?	127678	-	-	the VAT amount can't be read
+r047	-	4955	54500	100000	45500	
