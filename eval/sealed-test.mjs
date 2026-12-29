@@ -1,8 +1,10 @@
 // Step 2 of results/CORD_FINAL_PLAN.md: the one test on the 304 sealed CORD training receipts.
 //
-// node eval/sealed-test.mjs check  <set>            frozen files, and exactly the planned receipts on disk
 // node eval/sealed-test.mjs record <set> before     save the API's model list and the weights' version
+// node eval/sealed-test.mjs ready  <set>            everything that must hold before a receipt is opened
+// node eval/sealed-test.mjs check  <set>            the same, and exactly the planned receipts on disk
 // node eval/sealed-test.mjs gemini <set>            ask Gemini for every receipt that has no answer
+// node eval/sealed-test.mjs gemini-failed <set>     count a rejected image, which gemini itself doesn't count
 // node eval/sealed-test.mjs page-failed <set> <id>  count an engine failure of the page; the third scores as blanks
 // node eval/sealed-test.mjs record <set> after      the same as before, once every answer is in
 // node eval/sealed-test.mjs score  <set> [--to <folder>]   score once
@@ -13,10 +15,11 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import crypto from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { FIELDS } from "../src/record.js";
-import { CONFIG } from "./cloud.mjs";
+import { CONFIG, promptFor } from "./cloud.mjs";
 import { loadRow, readJsonl, refuseHoldout, report } from "./score.mjs";
 import { PROMPT, models, runJson, verdict } from "./gemini-train-dev.mjs";
 
@@ -26,6 +29,7 @@ export const SETS = {
 };
 const PLAN = "results/CORD_FINAL_PLAN.md";
 const WEIGHTS = { repo: "onnx-community/GLM-OCR-ONNX", sha: "aea46198" };
+const VERSION = "3.5-flash-lite-07-2026"; // the cloud model's in the runs before this one
 const EARLIER = "2ff0847";
 const TOKENS = 512;
 const GIVE_UP = 3;
@@ -39,10 +43,24 @@ const files = (s) => ({
   cut: path.join(s.out, "first512", "predictions.jsonl"),
   gemini: path.join(s.out, "gemini", "cloud-json", "predictions.jsonl"),
   requests: path.join(s.out, "gemini", "requests.jsonl"),
+  geminiFailures: path.join(s.out, "gemini", "failures.jsonl"),
+  lock: path.join(s.out, "gemini", "running.lock"),
   pageFailures: path.join(s.out, "page-failures.jsonl"),
   models: (when) => path.join(s.out, "gemini", `models-${when}.json`),
   weights: (when) => path.join(s.out, `weights-${when}.json`),
 });
+
+// A stop in the middle of a save leaves half a line, which would break the next line saved after it.
+export function requireWhole(file) {
+  if (!fs.existsSync(file)) return;
+  const text = fs.readFileSync(file, "utf8");
+  text.split("\n").forEach((line, i, all) => {
+    let whole = i < all.length - 1 || line === "";
+    if (whole && line.trim()) try { JSON.parse(line); } catch { whole = false; }
+    if (!whole) throw new Error(`${file}: line ${i + 1} is incomplete. If it is the last line, delete it and start again; if not, stop`);
+  });
+}
+const requireWholeFiles = (f) => [f.page, f.pageFailures, f.cut, f.gemini, f.requests, f.geminiFailures].forEach(requireWhole);
 
 // The files and blobs under "What is frozen" in the plan, so the list has one home.
 export function frozenFiles(plan) {
@@ -93,8 +111,22 @@ export function requireCut(cut, page) {
 
 const planned = (set) => plannedIds(JSON.parse(fs.readFileSync("data/cord/train_split.json", "utf8")), set);
 
-function check(set) {
+// What must hold before a receipt is opened. The prompt is hashed as it is sent: line endings change it and not the blob.
+function ready(set) {
   requireFrozen();
+  if (crypto.createHash("sha256").update(promptFor("cloud-json")).digest("hex") !== PROMPT) throw new Error("the prompt is not the first run's");
+  if (set.part === "dev") return;
+  const f = files(set);
+  for (const file of [f.models("before"), f.weights("before")]) {
+    if (!fs.existsSync(file)) throw new Error("record before comes first");
+    if (git("status", "--porcelain", "--", file)) throw new Error(`${file} is not committed`);
+  }
+  requireModel(JSON.parse(fs.readFileSync(f.models("before"), "utf8")).models);
+}
+
+function check(set) {
+  ready(set);
+  requireWholeFiles(files(set));
   const want = planned(set);
   requireExactly("labels", readJsonl(path.join(set.dir, "gold.jsonl")).map((g) => g.id), want);
   requireExactly("images", fs.readdirSync(path.join(set.dir, "images")).map((f) => f.replace(/\.[^.]+$/, "")), want);
@@ -102,19 +134,25 @@ function check(set) {
   console.log(`${CONFIG.keyEnv} is ${process.env[CONFIG.keyEnv] ? "set" : "NOT SET"} here.`);
 }
 
-async function record(set, when) {
+async function weightsNow() {
+  const res = await fetch(`https://huggingface.co/api/models/${WEIGHTS.repo}`);
+  if (!res.ok) throw new Error(`weights: HTTP ${res.status}`);
+  return (await res.json()).sha;
+}
+
+export async function record(set, when, { sha = weightsNow, list = models, want = () => planned(set) } = {}) {
   if (!["before", "after"].includes(when)) throw new Error("record needs before or after");
   const f = files(set);
   if (fs.existsSync(f.weights(when))) throw new Error(`${f.weights(when)} is already saved`);
   if (when === "before" && (fs.existsSync(f.page) || fs.existsSync(f.gemini))) throw new Error("answers are already in: too late to record before");
-  if (when === "after") for (const [name, file] of [["page", f.page], ["gemini", f.gemini]]) requireExactly(name, lines(file).map((r) => r.id), planned(set));
-  const res = await fetch(`https://huggingface.co/api/models/${WEIGHTS.repo}`);
-  if (!res.ok) throw new Error(`weights: HTTP ${res.status}`);
-  const { sha } = await res.json();
-  if (when === "before" && !sha.startsWith(WEIGHTS.sha)) throw new Error(`the weights are at ${sha.slice(0, 8)}, not the planned ${WEIGHTS.sha}: stop`);
-  await models(f.models(when));
-  fs.writeFileSync(f.weights(when), JSON.stringify({ at: new Date().toISOString(), repo: WEIGHTS.repo, sha }) + "\n");
-  console.log(`weights: ${sha.slice(0, 8)}, ${sha.startsWith(WEIGHTS.sha) ? "as planned" : `NOT the planned ${WEIGHTS.sha}: there is no verdict`}`);
+  if (when === "after") for (const [name, file] of [["page", f.page], ["gemini", f.gemini]]) requireExactly(name, lines(file).map((r) => r.id), want());
+  const now = await sha();
+  if (when === "before" && !now.startsWith(WEIGHTS.sha)) throw new Error(`the weights are at ${now.slice(0, 8)}, not the planned ${WEIGHTS.sha}: stop`);
+  await list(f.models(when));
+  // Before the weights file, which is what marks this as done: a missing model can then be looked up again.
+  if (when === "before") requireModel(JSON.parse(fs.readFileSync(f.models(when), "utf8")).models);
+  fs.writeFileSync(f.weights(when), JSON.stringify({ at: new Date().toISOString(), repo: WEIGHTS.repo, sha: now }) + "\n");
+  console.log(`weights: ${now.slice(0, 8)}, ${now.startsWith(WEIGHTS.sha) ? "as planned" : `NOT the planned ${WEIGHTS.sha}: there is no verdict`}`);
 }
 
 // The plan's model, as the API lists it, or an error: a missing one is replaced by the plan's rule, not here.
@@ -132,6 +170,43 @@ export function pageFailed(file, failures, id, want) {
   const n = lines(failures).filter((r) => r.id === id).length;
   if (n >= GIVE_UP) fs.appendFileSync(file, JSON.stringify({ id, row: "canvas1", raw: [""], unanswered: true }) + "\n");
   return n;
+}
+
+// The image Gemini rejected is the first one without an answer. eval/cloud.mjs stops at a 400 and nothing counts it, since a
+// bad key gives a 400 too: whoever reads the message decides. One rejected request can be counted once.
+export function geminiFailed(f, want) {
+  const answered = new Set(lines(f.gemini).map((r) => r.id));
+  const id = want.find((x) => !answered.has(x)), last = lines(f.requests).at(-1), failures = lines(f.geminiFailures);
+  if (!id) throw new Error("every receipt has an answer");
+  if (last?.status !== 400) throw new Error("the last request was not rejected with a 400");
+  if (failures.some((r) => r.request === last.at)) throw new Error("that request is already counted: run gemini again");
+  fs.appendFileSync(f.geminiFailures, JSON.stringify({ id, at: new Date().toISOString(), error: "HTTP 400", request: last.at }) + "\n");
+  const n = failures.filter((r) => r.id === id).length + 1;
+  if (n >= GIVE_UP) fs.appendFileSync(f.gemini, JSON.stringify({ id, answer: "", model: CONFIG.model, promptSha256: PROMPT, unanswered: true }) + "\n");
+  return { id, n };
+}
+
+// One start at a time. The lock of a start that was killed is taken over.
+export async function alone(lock, work, alive = (pid) => { try { process.kill(pid, 0); return true; } catch (err) { return err.code === "EPERM"; } }) {
+  fs.mkdirSync(path.dirname(lock), { recursive: true });
+  if (fs.existsSync(lock)) {
+    const pid = Number(fs.readFileSync(lock, "utf8"));
+    if (pid && alive(pid)) throw new Error(`already running as process ${pid} (${lock})`);
+    fs.rmSync(lock);
+  }
+  fs.writeFileSync(lock, String(process.pid), { flag: "wx" });
+  try { return await work(); } finally { fs.rmSync(lock, { force: true }); }
+}
+
+export function requireInTime(requests, now = Date.now()) {
+  const first = Math.min(...requests.map((r) => Date.parse(r.at)));
+  if (now - first > WEEK) throw new Error("more than seven days since the first request: the plan says there is no verdict, and that is published");
+}
+
+// Asks about the model, which reads no receipt. Offline or with a bad key a start ends here, so it can't count against one.
+async function requireApi() {
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${CONFIG.model}`, { headers: { "x-goog-api-key": process.env[CONFIG.keyEnv] ?? "" } }).catch((err) => { throw new Error(`can't reach the API, nothing counted: ${err.message}`); });
+  if (!res.ok) throw new Error(`the API answered HTTP ${res.status} for ${CONFIG.model}, nothing counted`);
 }
 
 // Why there can be no verdict, whatever the gap: the plan's rules on time and on the weights.
@@ -159,23 +234,25 @@ async function earlierParser() {
   return import(pathToFileURL(file));
 }
 
-async function score(set, to = set.out) {
+export async function score(set, { to = set.out, want = planned(set), frozen = requireFrozen, parser = earlierParser, B = 10000, log = console.log } = {}) {
   const rehearsal = set.part === "dev";
   if (rehearsal && path.resolve(to) === path.resolve(set.out)) throw new Error("a rehearsal needs --to, so it can't overwrite the published scores");
+  if (!rehearsal && to !== set.out) throw new Error("the sealed score has one place, and --to is for a rehearsal");
   if (fs.existsSync(path.join(to, "scores.json"))) throw new Error(`${to} already has a score: it is worked out once`);
-  requireFrozen();
+  frozen();
   const f = files(set);
-  const { gold, page, gemini, rows } = gather(set, planned(set), f);
+  requireWholeFiles(f);
+  const { gold, page, gemini, rows } = gather(set, want, f);
   const weights = ["before", "after"].map(f.weights);
   if (!rehearsal) for (const file of [...weights, ...["before", "after"].map(f.models)]) if (!fs.existsSync(file)) throw new Error(`${file} is missing`);
   const requests = lines(f.requests);
   const stop = noVerdict({ requests, weights: rehearsal ? null : weights.map((w) => JSON.parse(fs.readFileSync(w, "utf8"))) });
 
-  const { recordFromLines } = await earlierParser();
+  const { recordFromLines } = await parser();
   const blank = Object.fromEntries(FIELDS.map((x) => [x, null]));
   // The earlier parser's record goes in as a finished answer, so report() doesn't parse it again.
   const before = Object.fromEntries(Object.entries(rows.cut).map(([id, r]) => [id, { answer: JSON.stringify(recordFromLines(r.transcripts[0]) ?? blank) }]));
-  const r = report({ [ON_DEVICE]: rows[ON_DEVICE], [GEMINI]: rows[GEMINI], [BEFORE]: before }, gold, { gaps: [[ON_DEVICE, GEMINI], [BEFORE, GEMINI], [BEFORE, ON_DEVICE]], title: set.title });
+  const r = report({ [ON_DEVICE]: rows[ON_DEVICE], [GEMINI]: rows[GEMINI], [BEFORE]: before }, gold, { gaps: [[ON_DEVICE, GEMINI], [BEFORE, GEMINI], [BEFORE, ON_DEVICE]], title: set.title, B });
 
   const flips = { fixed: 0, broken: 0 };
   r.scored[ON_DEVICE].forEach((d, i) => d.fields.forEach((x, j) => {
@@ -184,42 +261,51 @@ async function score(set, to = set.out) {
     if (!x.correct && old.correct) flips.broken++;
   }));
   const version = (when) => JSON.parse(fs.readFileSync(f.models(when), "utf8")).models.find((m) => m.name === `models/${CONFIG.model}`)?.version ?? "missing";
+  const versions = [version("before"), version("after")];
+  const changed = versions.every((v) => v === VERSION) ? "" : ` **A changed model:** the earlier runs had ${VERSION}.`;
   const unanswered = (saved) => saved.filter((x) => x.unanswered).map((x) => x.id).join(", ") || "none";
   const gap = r.json.gaps[0];
   const result = stop ? `No verdict: ${stop}.` : `Verdict: **${verdict(gap)}**, from the first gap's unrounded interval, ${gap.lo} to ${gap.hi}.`;
   const md = [r.md, rehearsal ? `${result} A rehearsal's verdict means nothing.` : result, "",
     `Against the earlier parser, the frozen one fixes ${flips.fixed} fields and breaks ${flips.broken}.`, "",
     `Unanswered receipts, scored as five blanks. Page: ${unanswered(page)}. Gemini: ${unanswered(gemini)}. Requests sent: ${requests.length}.`, "",
-    `${CONFIG.model} was version ${version("before")} before the run and ${version("after")} after it.`, ""].join("\n");
+    `${CONFIG.model} was version ${versions[0]} before the run and ${versions[1]} after it.${changed}`, ""].join("\n");
   fs.mkdirSync(to, { recursive: true });
   fs.writeFileSync(path.join(to, "scores.md"), md);
   fs.writeFileSync(path.join(to, "scores.json"), JSON.stringify({ ...r.json, noVerdict: stop, verdict: stop ? null : verdict(gap), flips }, null, 2) + "\n");
-  console.log(md);
+  log(md);
 }
 
 async function main(argv) {
   const [cmd, name, ...rest] = argv;
   const set = SETS[name];
-  const usage = "usage: node eval/sealed-test.mjs check|record|gemini|page-failed|score sealed --holdout | rehearsal  [...]";
+  const usage = "usage: node eval/sealed-test.mjs record|ready|check|gemini|gemini-failed|page-failed|score sealed --holdout | rehearsal  [...]";
   if (!set) throw new Error(usage);
   const args = rest.filter((a) => a !== "--holdout");
   refuseHoldout(set.dir, rest.includes("--holdout"));
   if (set === SETS.rehearsal && !["check", "score"].includes(cmd)) throw new Error("a rehearsal only checks and scores: it sends nothing and saves no answer");
   if (cmd === "check") return check(set);
+  if (cmd === "ready") { ready(set); return console.log("Ready: frozen files, prompt, model list and weights are as planned, and committed."); }
   if (cmd === "record") return record(set, args[0]);
   if (cmd === "gemini") {
     check(set);
-    const before = files(set).models("before");
-    if (!fs.existsSync(before)) throw new Error("record before comes first");
-    requireModel(JSON.parse(fs.readFileSync(before, "utf8")).models);
-    return runJson({ dir: set.dir, out: path.join(set.out, "gemini") });
+    const f = files(set);
+    requireInTime(lines(f.requests));
+    await requireApi();
+    return alone(f.lock, () => runJson({ dir: set.dir, out: path.join(set.out, "gemini") }));
+  }
+  if (cmd === "gemini-failed") {
+    const f = files(set);
+    requireWholeFiles(f);
+    const { id, n } = await alone(f.lock, () => geminiFailed(f, planned(set)));
+    return console.log(n >= GIVE_UP ? `${id}: failure ${n}, now counted as five blanks` : `${id}: failure ${n} of ${GIVE_UP}. Run gemini again.`);
   }
   if (cmd === "page-failed") {
     const f = files(set);
     const n = pageFailed(f.page, f.pageFailures, args[0], planned(set));
     return console.log(n >= GIVE_UP ? `${args[0]}: failure ${n}, now counted as five blanks` : `${args[0]}: failure ${n} of ${GIVE_UP}. Start the page again.`);
   }
-  if (cmd === "score") return score(set, args[0] === "--to" ? args[1] : undefined);
+  if (cmd === "score") return score(set, args[0] === "--to" ? { to: args[1] } : {});
   throw new Error(usage);
 }
 
