@@ -276,3 +276,7 @@ does better or worse. Chrome's built-in model, the page's other route, has never
 Section names that the plans and code comments cite in `results/README.md` are now in NOTES.md.
 
 Data: CORD (Park et al., 2019), CC-BY-4.0. SROIE (Huang et al., 2019); public copies say CC-BY-4.0, not confirmed at the source.
+
+**SROIE's receipt text is not in this repository.** Its transcripts were taken out of the saved answers on 2026-12-30, before anything was published, because of that licence and because they hold shops' and cashiers' details. The amounts read, the labels of the totals
+and the scores are still here, but rescoring SROIE needs the receipts read again. Shop names and numbers quoted from SROIE in the notes, tests and code comments were swapped for made-up ones. This was done in every commit, so commits from the first SROIE score on have new IDs. Their order,
+dates and scores are as they were, and the IDs quoted in these files are the new ones.
