@@ -39,43 +39,106 @@ const $ = (id) => document.getElementById(id);
 const schema = await (await fetch("./schema/receipt.schema.json")).json();
 const showProgress = (p) => ($("status").textContent = `Downloading model: ${Math.round(p * 100)}%`);
 
-// Chrome's built-in model when the device has it, otherwise GLM-OCR on WebGPU.
+// GLM-OCR on WebGPU wherever it can run: it is the reader the measured accuracy belongs to. Otherwise Chrome's built-in
+// model, which has never been tested here.
 let engine = null;
+let ready = false; // GLM-OCR is in the browser's cache or has been downloaded in this visit
+let failed = false; // the download or the load went wrong, and only a reload can try again
+let waiting = null; // a receipt dropped before the download was agreed to
+
+// What the three weight files add up to on Hugging Face, plus about 6 MB of small files.
+const DOWNLOAD = "2.2 GB";
+const DOWNLOADED = "Reader: GLM-OCR on WebGPU. It is already downloaded.";
+const WEIGHTS = ["decoder_model_merged_fp16", "embed_tokens_fp16", "vision_encoder_fp16"];
+
+// The model is fp16, so WebGPU alone isn't enough: the graphics chip needs 16-bit shaders.
+async function canRunGlmOcr() {
+  if (!webgpu.webgpuSupported()) return false;
+  try {
+    return (await navigator.gpu.requestAdapter())?.features.has("shader-f16") ?? false;
+  } catch {
+    return false;
+  }
+}
+
+// transformers.js keeps what it downloads in this cache. Looking there needs no network.
+async function downloaded() {
+  try {
+    if (!(await caches.has("transformers-cache"))) return false;
+    const urls = (await (await caches.open("transformers-cache")).keys()).map((k) => k.url);
+    return WEIGHTS.every((w) => urls.some((u) => u.includes("GLM-OCR-ONNX") && u.endsWith(`/${w}.onnx_data`)));
+  } catch {
+    return false;
+  }
+}
 
 async function render() {
+  if (await canRunGlmOcr()) {
+    ready = await downloaded();
+    engine = {
+      name: "webgpu",
+      prepare: () => webgpu.load((file, p) => {
+        if (!ready) $("status").textContent = `Downloading ${file}: ${Math.round(p * 100)}%`;
+      }),
+      extract: webgpu.extract,
+    };
+    $("support").textContent = ready
+      ? DOWNLOADED
+      : `Reader: GLM-OCR on WebGPU. It needs a one-time download of about ${DOWNLOAD}, which starts only when you click the button.`;
+    $("prepare").textContent = `Download the model (about ${DOWNLOAD})`;
+    $("prepare").hidden = ready;
+    return;
+  }
   const a = await chrome.availability();
   if (a !== "missing" && a !== "unavailable") {
     engine = { name: "chrome", prepare: () => chrome.session(showProgress), extract: chrome.extract };
-    $("support").textContent = {
-      downloadable: "Chrome's on-device model needs a one-time download. Chrome only starts it after a click.",
-      downloading: "Chrome's on-device model is downloading.",
-      available: "Chrome's on-device model is ready.",
+    ready = true; // Chrome handles its own download
+    $("support").textContent = "Reader: Chrome's built-in model, because GLM-OCR can't run in this browser. This reader is untested: the project's accuracy figures don't apply to it. " + {
+      downloadable: "It needs a one-time download. Chrome only starts it after a click.",
+      downloading: "It is downloading.",
+      available: "It is ready.",
     }[a];
     $("prepare").hidden = a !== "downloadable";
-  } else if (webgpu.webgpuSupported()) {
-    engine = {
-      name: "webgpu",
-      prepare: () => webgpu.load((file, p) => ($("status").textContent = `Downloading ${file}: ${Math.round(p * 100)}%`)),
-      extract: webgpu.extract,
-    };
-    $("support").textContent = "Chrome's built-in model isn't available here, so this uses GLM-OCR on WebGPU. It downloads about 2.2 GB the first time.";
-    $("prepare").hidden = false;
   } else {
-    $("support").textContent = "This browser has neither Chrome's built-in model nor WebGPU. Use a recent desktop Chrome or Edge.";
+    $("support").textContent = "This browser can't run GLM-OCR (it needs WebGPU with 16-bit shaders) and has no built-in model. Use a recent desktop Chrome or Edge.";
   }
 }
 
 $("prepare").addEventListener("click", async () => {
-  await engine.prepare();
+  $("prepare").disabled = true;
+  try {
+    await engine.prepare();
+  } catch (err) {
+    failed = true;
+    $("status").textContent = `The model didn't load: ${err.message}. Reload the page to try again.`;
+    return;
+  }
+  ready = true;
+  if (engine.name === "webgpu") $("support").textContent = DOWNLOADED;
   $("status").textContent = "Model ready.";
   $("prepare").hidden = true;
+  if (waiting) read(waiting);
 });
 
+// Dropping a receipt never starts the big download by itself.
+function read(file) {
+  if (!engine || failed) return;
+  if (!ready) {
+    waiting = file;
+    $("status").textContent = $("prepare").disabled
+      ? "Your receipt will be read when the download finishes."
+      : `Your receipt will be read once the model is here. Click the button to download it (about ${DOWNLOAD}).`;
+    return;
+  }
+  waiting = null;
+  extract(file).catch((err) => ($("status").textContent = `Failed: ${err.message}`));
+}
+
 async function extract(file) {
-  if (!engine) return;
   $("preview").src = URL.createObjectURL(file);
   $("preview").hidden = false;
   $("result").textContent = "";
+  $("status").textContent = "Loading the model...";
   await engine.prepare();
   const out = await engine.extract(file, schema, {
     samples: SAMPLES,
@@ -100,7 +163,7 @@ const drop = $("drop");
 drop.addEventListener("click", () => $("file").click());
 $("file").addEventListener("change", (e) => {
   const f = e.target.files[0];
-  if (f) extract(f).catch((err) => ($("status").textContent = `Failed: ${err.message}`));
+  if (f) read(f);
 });
 drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
 drop.addEventListener("dragleave", () => drop.classList.remove("over"));
@@ -108,7 +171,7 @@ drop.addEventListener("drop", (e) => {
   e.preventDefault();
   drop.classList.remove("over");
   const f = e.dataTransfer.files[0];
-  if (f) extract(f).catch((err) => ($("status").textContent = `Failed: ${err.message}`));
+  if (f) read(f);
 });
 render();
 </script>

@@ -24,16 +24,16 @@ The page must be served over http (modules don't load from `file://`). Use a rec
 python -m http.server 8080 --bind 127.0.0.1
 ```
 
-Open http://127.0.0.1:8080/. The page picks one of two readers by itself, and the line under the heading says which:
+Open http://127.0.0.1:8080/. The line under the heading says which reader you get:
 
-| What the page says | Reader | Tested? |
+| Reader | When | Tested? |
 | --- | --- | --- |
-| "...this uses GLM-OCR on WebGPU" | GLM-OCR, a download of about 2.2 GB the first time | **Yes. The 95.7% belongs to this reader.** It takes about 14 s a receipt on an RTX 4060 laptop |
-| "Chrome's on-device model..." | Chrome's built-in model | **No. It has never been run here, and none of the results in this repository apply to it** |
+| GLM-OCR on WebGPU | whenever the browser can run it: WebGPU, on a graphics chip with 16-bit shaders | **Yes. The 95.7% belongs to this reader** |
+| Chrome's built-in model | only when GLM-OCR can't run and the browser offers one (Chrome 148 or later, on some devices) | **No. It has never been run here, and none of the results in this repository apply to it.** The page says so too |
 
-**The page prefers Chrome's built-in model whenever the browser offers it** (Chrome 148 or later, on some devices), and it has no switch yet. If yours does, you get the untested reader.
+GLM-OCR needs a one-time download of about 2.2 GB. It starts only when you click **Download the model**. A receipt you drop first is kept and read once the model is there. After that the browser keeps the model, and the page doesn't ask again.
 
-The first time, click **Download the on-device model**, then drop in a receipt.
+The page reads each receipt three times and shows the first reading. One receipt took about half a minute on a laptop's built-in AMD graphics.
 
 ## Measure it
 
@@ -43,7 +43,7 @@ The first time, click **Download the on-device model**, then drop in a receipt.
    .venv/Scripts/python -m pip install datasets pillow
    .venv/Scripts/python data/prepare_cord.py --split test --limit 50
    ```
-2. Serve the folder as above, open http://127.0.0.1:8080/eval/run.html in Chrome, click **Start**, and save `predictions.jsonl` into this folder. Add `?n=12` to the URL to run only the first 12 receipts. This page picks its reader the same way: check that its log says `engine: GLM-OCR on WebGPU`, the reader the results here are for.
+2. Serve the folder as above, open http://127.0.0.1:8080/eval/run.html in Chrome, click **Start**, and save `predictions.jsonl` into this folder. Add `?n=12` to the URL to run only the first 12 receipts. This page still prefers Chrome's built-in model where there is one: check that its log says `engine: GLM-OCR on WebGPU`, the reader the results here are for.
 3. Draw the curve:
    ```
    node eval/curve.mjs predictions.jsonl data/cord/test/gold.jsonl results
