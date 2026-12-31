@@ -1,5 +1,7 @@
 # On-device receipt extractor
 
+**[Try it in your browser](https://arnav000.github.io/on-device-receipt-extractor/)**: three sample receipts, no download needed.
+
 Drop a photo of a receipt on a web page and get back five amounts: subtotal, tax, total, cash and change. The model runs inside your browser, so the receipt never leaves your computer. Amounts the page has reason to doubt are marked for a person to check.
 
 The question behind it: how much accuracy do you give up by keeping the receipt private, compared with sending it to a cloud model?
@@ -38,11 +40,13 @@ The full report, with earlier tests and a check of the labels themselves, is in 
 
 ## Try it
 
+Open the [live page](https://arnav000.github.io/on-device-receipt-extractor/), or run it yourself:
+
 ```
 python -m http.server 8080 --bind 127.0.0.1
 ```
 
-Open http://127.0.0.1:8080/.
+and open http://127.0.0.1:8080/. Either way:
 
 - **Without a download:** three sample receipts open at once, in any modern browser. One is read correctly, one has a mistake the page flags, and one has a mistake it misses. The model's text was saved earlier; the code that picks out the amounts runs live.
 - **With your own receipt:** use a recent desktop Chrome or Edge, on a graphics chip that supports WebGPU with 16-bit shaders. The model is a one-time download of about 2.2 GB and starts only when you click the button. A receipt took about half a minute on a laptop's built-in AMD graphics.
