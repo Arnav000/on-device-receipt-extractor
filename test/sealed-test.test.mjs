@@ -240,6 +240,7 @@ test("an image Gemini rejects is counted by hand, blank after three starts, and 
   const post = async () => (sent++ < 3 ? { status: 400, json: { error: { message: "Unable to process input image" } } } : good);
   assert.throws(() => geminiFailed(f, ["a", "b"]), /not a rejected image/);
   for (const n of [1, 2, 3]) {
+    await new Promise((r) => setTimeout(r, 5)); // requests are told apart by their time, to the millisecond
     await assert.rejects(start(post));
     assert.equal(saved().length, 0);
     assert.deepEqual(geminiFailed(f, ["a", "b"]), { id: "a", n });
