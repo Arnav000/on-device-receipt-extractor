@@ -91,3 +91,7 @@ node eval/curve.mjs predictions.jsonl data/cord/test/gold.jsonl results
 - **Receipts:** CORD, by Park et al., "CORD: A Consolidated Receipt Dataset for Post-OCR Parsing", 2019, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). What was changed is in [`NOTICE.md`](NOTICE.md).
 - **Model:** GLM-OCR by Z.ai, MIT licence, in the [ONNX build](https://huggingface.co/onnx-community/GLM-OCR-ONNX) by onnx-community. The weights are downloaded from Hugging Face and aren't in this repository.
 - **Second dataset:** SROIE, by Huang et al., 2019. Its images and text aren't included, only the totals and scores.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). Material from CORD stays under CC BY 4.0, and other third-party material keeps its own terms: see [`NOTICE.md`](NOTICE.md).
