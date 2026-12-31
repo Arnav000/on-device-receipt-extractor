@@ -12,6 +12,9 @@
   table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
   td, th { border-bottom: 1px solid #ddd; padding: .4rem .5rem; text-align: left; }
   .review { color: #b40; font-weight: 600; }
+  h2 { font-size: 1.1rem; margin-top: 1.5rem; }
+  footer { margin-top: 2rem; color: #666; font-size: 13px; }
+  #samples button { margin: 0 .5rem .5rem 0; }
   #status { min-height: 1.5em; color: #555; }
   pre { background: #f5f5f5; padding: .75rem; overflow: auto; font-size: 12px; }
 </style>
@@ -19,6 +22,12 @@
 <body>
 <h1>Receipt extractor</h1>
 <p>The model runs in this browser. Nothing is uploaded: open the network tab while it works to check.</p>
+<section>
+<h2>See a result now, no download</h2>
+<p>Three receipts read earlier on an RTX 4060 laptop. The model's text is saved; the code that picks out the amounts runs live here. They come from the receipts used to build this, so they show how it behaves, not how accurate it is.</p>
+<div id="samples"></div>
+</section>
+<h2>Read your own receipt</h2>
 <p id="support"></p>
 <button id="prepare" hidden>Download the on-device model</button>
 <div id="drop" tabindex="0">Drop a receipt image here, or click to choose one</div>
@@ -26,9 +35,10 @@
 <p id="status"></p>
 <img id="preview" alt="" hidden>
 <div id="result"></div>
+<footer>Sample receipts: <a href="https://github.com/clovaai/cord">CORD</a>, Park et al., 2019, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, resized and saved as JPEG.</footer>
 
 <script type="module">
-import { FIELDS } from "./src/record.js";
+import { FIELDS, combineRenderings } from "./src/record.js";
 import * as chrome from "./src/chrome.js";
 import * as webgpu from "./src/webgpu.js";
 
@@ -134,7 +144,35 @@ function read(file) {
   extract(file).catch((err) => ($("status").textContent = `Failed: ${err.message}`));
 }
 
+// Saved model text, read by the live parser. Buttons are off while a real receipt is being read, so
+// its result can't land on top of a sample.
+const sampleButtons = (off) => $("samples").querySelectorAll("button").forEach((b) => (b.disabled = off));
+async function listSamples() {
+  const samples = await (await fetch("./samples/samples.json")).json();
+  for (const s of samples) {
+    const b = document.createElement("button");
+    b.textContent = s.title;
+    b.addEventListener("click", () => {
+      $("preview").src = `./samples/${s.image}`;
+      $("preview").hidden = false;
+      $("status").textContent = `Saved sample. ${s.note}`;
+      show({ raw: s.raw, ...combineRenderings(s.raw) }, s.label);
+      $("status").scrollIntoView({ behavior: "smooth" }); // on a phone the result is below the fold
+    });
+    $("samples").append(b);
+  }
+}
+
 async function extract(file) {
+  sampleButtons(true);
+  try {
+    await readReceipt(file);
+  } finally {
+    sampleButtons(false);
+  }
+}
+
+async function readReceipt(file) {
   $("preview").src = URL.createObjectURL(file);
   $("preview").hidden = false;
   $("result").textContent = "";
@@ -144,17 +182,22 @@ async function extract(file) {
     samples: SAMPLES,
     onSample: (i) => ($("status").textContent = `Reading the receipt, sample ${i + 1} of ${SAMPLES}...`),
   });
-  const raw = out.raw;
   $("status").textContent = `${out.parsed} of ${out.samples} samples parsed.`;
+  show(out);
+}
+
+// label is given for a sample only: what the receipt really prints.
+function show(out, label) {
+  const raw = out.raw;
   const rows = FIELDS.map((f) => {
     const { value, confidence } = out.fields[f];
     const flag = confidence < REVIEW_BELOW ? `<span class="review">review</span>` : "ok";
-    return `<tr><td>${f}</td><td>${value ?? "—"}</td><td>${confidence.toFixed(2)}</td><td>${flag}</td></tr>`;
+    return `<tr><td>${f}</td><td>${value ?? "—"}</td><td>${confidence.toFixed(2)}</td><td>${flag}</td>${label ? `<td>${label[f] ?? "—"}${label[f] === value ? "" : ` <span class="review">wrong</span>`}</td>` : ""}</tr>`;
   }).join("");
   const checks = out.checks.map((c) => `<li>${c.name}: ${c.ok ? "passes" : "<b>fails</b>"}</li>`).join("") +
     (out.arithmetic ? `<li>item lines + tax = total: ${out.arithmetic.status === "fail" ? "<b>fails</b>" : out.arithmetic.status === "pass" ? "passes" : `not checked (${out.arithmetic.reason})`}</li>` : "");
   $("result").innerHTML =
-    `<table><tr><th>Field</th><th>Value</th><th>Confidence</th><th></th></tr>${rows}</table>` +
+    `<table><tr><th>Field</th><th>Value</th><th>Confidence</th><th></th>${label ? "<th>On the receipt</th>" : ""}</tr>${rows}</table>` +
     (checks ? `<ul>${checks}</ul>` : "") +
     `<details><summary>Raw samples</summary><pre>${raw.map((r) => r.replace(/</g, "&lt;")).join("\n\n")}</pre></details>`;
 }
@@ -173,6 +216,7 @@ drop.addEventListener("drop", (e) => {
   const f = e.dataTransfer.files[0];
   if (f) read(f);
 });
+listSamples().catch(() => ($("samples").textContent = "The samples didn't load."));
 render();
 </script>
 </body>

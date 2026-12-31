@@ -1,0 +1,56 @@
+[
+ {
+  "id": "cord-validation-0002",
+  "title": "All five right",
+  "note": "Every amount is printed and read correctly.",
+  "image": "cord-validation-0002.jpg",
+  "label": {
+   "subtotal": 18181,
+   "tax": 1818,
+   "total": 20000,
+   "cash": 100000,
+   "change": 80000
+  },
+  "raw": [
+   "1 S-0valtine\n50%\n20,000 20,000\n\nPB1: 1,818\nSubtotal: 18,181\nTotal: 20,000\nCash: 100,000\n\nCHANGE: 80,000\n\n10% Tax Included",
+   "1 S-0valtine\n50%\n20,000 20,000\n\nPB1: 1,818\nSubtotal: 18,181\nTotal: 20,000\nCash: 100,000\n\nCHANGE: 80,000\n\n10% Tax Included",
+   "1 S-Ovaltine\n50%\n20,000 20,000\n\nPB1: 1,818\nSubtotal: 18,181\nTotal: 20,000\nCash: 100,000\nCHANGE: 80,000\n\n10% Tax Included"
+  ]
+ },
+ {
+  "id": "cord-test-0020",
+  "title": "A mistake it flags",
+  "note": "The model misread the faint total as 377,059. The items, service charge and tax don't add up to that, so the total is sent for review.",
+  "image": "cord-test-0020.jpg",
+  "label": {
+   "subtotal": 325600,
+   "tax": 34351,
+   "total": 377859,
+   "cash": null,
+   "change": null
+  },
+  "raw": [
+   "1 cashew nuts chkn 64,500\n1 garlic pepper beef 79,500\n1 red curry beef 69,500\n1 phad thai 64,500\n4 steamed rice 47,600\n\nSUBTOTAL 325,600\nService chrg 17,908\n10% PB1 34,351\n\nTOTAL 377,059",
+   "1 cashew nuts chkn 64,500\n1 garlic pepper beef 79,500\n1 red curry beef 69,500\n1 phad thai 64,500\n4 steamed rice 47,600\n\nSUBTOTAL 325,600\nService chrg 17,908\nTOTAL 377,859\n\n<",
+   "Café & Coffee 61.40\nCoffee with milk 23.10\nCoffee with cream 21.50\nFruit Tea 1.90\nLemonade 9.70\n\n100.40\n11.70\n31.85\n\nTOTAL 372.45 V"
+  ]
+ },
+ {
+  "id": "cord-test-0027",
+  "title": "A mistake it misses",
+  "note": "The amount paid is on a line the model read as CHARGE5. The parser doesn't take that label as cash, so it leaves cash blank and flags nothing.",
+  "image": "cord-test-0027.jpg",
+  "label": {
+   "subtotal": 56000,
+   "tax": 5600,
+   "total": 61600,
+   "cash": 61600,
+   "change": null
+  },
+  "raw": [
+   "PKT AYAM 33,000\nGULAI OTAK 23,000\n2.00 ITEMS\nSUBTOTAL 56,000\nTAX 10% 5,600\nTOTAL 61,600\nCHARGE5 61,600",
+   "PKT AYAM 33,000\nGULAI OTAK 23,000\n2.00 ITEMS\nSUBTOTAL 56,000\nTAX 10% 5,600\nTOTAL 61,600\nCHARGE5 61,600",
+   "EXT AYAM 33,000\nDULAI OTAK 23,000\n2.00 ITEMS\nSUBTOTAL 56,000\nMAX 10X 5,600\nTOTAL 61,600\nTOTAL 61,600"
+  ]
+ }
+]
